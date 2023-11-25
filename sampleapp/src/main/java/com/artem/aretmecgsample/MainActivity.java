@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
+import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
@@ -27,12 +28,12 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates {
     Animation startAnimation;
-    String imageBase64,rawEcgData;
+    String imageBase64Graph, rawEcgData;
     LinearLayout llTest, llResult;
-    SubsamplingScaleImageView ivEcgGraph;
+    SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
     Button btnRetry;
     TextView tvMeasurement;
-    private Button btn_connect, btn_start, btn_transmit,btnGenerateEcgStrip;
+    private Button btn_connect, btn_start, btn_transmit, btnGenerateEcgStrip;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser artemECGVisualiser;
 
@@ -50,7 +51,7 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
         btnGenerateEcgStrip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgStrip(rawEcgData,"\n");
+                ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgStrip(rawEcgData, "\n");
             }
         });
         btn_transmit.setOnClickListener(new View.OnClickListener() {
@@ -101,6 +102,7 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
         ArtemUsbEcgDeviceHelper.getInstance().reset();
         llTest.setVisibility(View.VISIBLE);
         llResult.setVisibility(View.GONE);
+        ivEcgStrip.recycle();
     }
 
     private void init() {
@@ -119,6 +121,7 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
         llTest.setVisibility(View.VISIBLE);
         llResult.setVisibility(View.GONE);
         ivEcgGraph = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIV);
+        ivEcgStrip = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIVStrip);
         btnRetry = (Button) findViewById(R.id.EcgGraphBtnRetry);
         tvMeasurement = (TextView) findViewById(R.id.tvMeasurement);
     }
@@ -170,42 +173,38 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
 
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
-        imageBase64 = base64GraphImage;
+        imageBase64Graph = base64GraphImage;
         ArtemUsbEcgDeviceHelper.getInstance().startMeasurementCalculation();
     }
 
     @Override
     public void onEcgStripGraphGenerated(String base64PngImage, String base64StripGraphImage) {
-        imageBase64 = base64StripGraphImage;
+        _showEcgStrip(base64StripGraphImage);
     }
 
     @Override
     public void onRecordedRawEcgData(String rawEcgData) {
-        this.rawEcgData=rawEcgData;
+        this.rawEcgData = rawEcgData;
     }
 
     @Override
     public void onMeasurementData(InterpretationResult interpretationResult) {
 
-        _showEcgGraph(interpretationResult, imageBase64);
+        _showEcgGraph(interpretationResult, imageBase64Graph);
 
     }
 
     private void _showEcgGraph(InterpretationResult interpretationResult, String imageBase64) {
-
-        byte[] decodedString = Base64.decode(imageBase64, Base64.DEFAULT);
-        Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-        ivEcgGraph.setImage(ImageSource.bitmap(decodedByte));
-        String measurements = interpretationResult.jsonString().replaceAll(",", ",\n")
-                .replaceAll("\\{", "")
-                .replaceAll("\\}", "")
-                .replaceAll("\"", "")
-                .replaceAll(",", "")
-                .replaceAll(":", " : ");
+        ivEcgGraph.setImage(ImageSource.bitmap(GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG)));
+        String measurements = interpretationResult.jsonString().replaceAll(",", ",\n").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll("\"", "").replaceAll(",", "").replaceAll(":", " : ");
         tvMeasurement.setText("Measurement : \n" + measurements);
         llResult.setVisibility(View.VISIBLE);
         llTest.setVisibility(View.GONE);
 
+    }
+
+    private void _showEcgStrip(String imageBase64) {
+        ivEcgStrip.setImage(ImageSource.bitmap(GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG)));
     }
 
     @Override
