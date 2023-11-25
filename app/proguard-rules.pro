@@ -19,6 +19,27 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
--keepclassmembers class com.artem.artemecgdevice.helper.HospitronicConstants{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
 public *;
 }
+-keepclasseswithmembers class com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper{
+public *;
+private *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates{
+public *;
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.interpretation.InterpretationResult{
+public *;
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.GraphHelper{
+public *;
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser{
+public *;
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates{
+public *;
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates{
+public *;
+}
+-keep class **$Properties

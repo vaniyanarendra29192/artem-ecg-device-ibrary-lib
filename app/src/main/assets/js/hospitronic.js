@@ -3,6 +3,7 @@ var printscal = 3.36;
 var height = (100 * printscal);
 var contextObjectlistIm = [];
 var dataCounter = 0;
+
 $(document).ready(function($) {
     canvas = document.getElementById("myCanvasGraph");
     ctx = canvas.getContext('2d');

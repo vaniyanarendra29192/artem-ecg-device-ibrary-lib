@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ArtemEcgDeviceLibrary"
 include(":app")
-include(":ArtemEcgDeviceLibrary")
+include(":sampleapp")
