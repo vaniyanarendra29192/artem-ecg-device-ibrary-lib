@@ -410,8 +410,6 @@ public class Interpretation1 {
             val = (qons[qcnt - 1] - qons[0]) / (qcnt - 1);
             // tanaDetails[lead].hrat = ((60000.0 / (val * 8.25))*2);
             Log.d(AppLog.appLogTag, "hrat:-" + ((60000.0 / (val * 8.25)) * 2));
-
-            //  tanaDetails.get(lead).setHrat(intercommonhret);
             tanaDetails.get(lead).setHrat((60000.0 / (val * 8.25)) * 2);
             // if(tanaDetails[lead].hrat > 0)
             if (tanaDetails.get(lead).getHrat() > 0) {
