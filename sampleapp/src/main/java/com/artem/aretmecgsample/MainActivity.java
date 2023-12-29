@@ -1,11 +1,9 @@
 package com.artem.aretmecgsample;
 
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Base64;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -191,6 +189,16 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
     public void onMeasurementData(InterpretationResult interpretationResult) {
 
         _showEcgGraph(interpretationResult, imageBase64Graph);
+
+    }
+
+    @Override
+    public void onNewPlottingDataAvailable(String newPlottingData) {
+
+    }
+
+    @Override
+    public void onGenerateEcgDataAvailable(String newPlottingData) {
 
     }
 

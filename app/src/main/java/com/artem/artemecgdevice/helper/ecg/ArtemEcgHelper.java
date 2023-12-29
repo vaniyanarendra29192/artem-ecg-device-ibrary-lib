@@ -98,7 +98,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     @Override
     public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {
         _artemECGVisualiser = visualiser;
-        _artemECGVisualiser = setArtemEcgVisualiserSettings(_artemECGVisualiser);
+        setArtemEcgVisualiserSettings(_artemECGVisualiser);
         _loadLivePlottingViewInVisualiser();
     }
 
@@ -154,7 +154,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             List<List<String>> _tempList = new ArrayList<>();
             while (!_fileEcgSamplesWithScale.isEmpty()) {
                 if (_tempList.size() == 200) {
-                    _artemStripECGVisualiser.loadUrl("javascript:savePageFimalImage_ECG_Strip('" + new Gson().toJson(_tempList) + "')");
+                    _artemStripECGVisualiser.loadUrl(ArtemVisualiserConstants.generateEcgStripImageJS(new Gson().toJson(_tempList)));
                     _tempList.clear();
                 } else {
                     _tempList.add(_fileEcgSamplesWithScale.pop());
@@ -169,6 +169,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     private void _updateVisualiserForGenerateEcg(String plottingData) {
+        this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
         if (null != _artemECGVisualiser) {
             _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.generateEcgImageJS(plottingData));
         }
@@ -181,6 +182,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     private void _updateVisualiserForLivePlotting(String plottingData) {
+        this.artemEcgUpdates.onNewPlottingDataAvailable(plottingData);
         if (null != _artemECGVisualiser) {
             _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.plottingEcgJS(plottingData));
         }

@@ -12,4 +12,8 @@ public interface ArtemEcgUpdates {
 
     void onMeasurementData(InterpretationResult interpretationResult);
 
+    void onNewPlottingDataAvailable(String newPlottingData);
+
+    void onGenerateEcgDataAvailable(String newPlottingData);
+
 }
