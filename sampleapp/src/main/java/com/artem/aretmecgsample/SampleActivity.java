@@ -4,6 +4,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -24,21 +25,22 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
-public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates {
+public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates {
     Animation startAnimation;
     String imageBase64Graph, rawEcgData;
-    LinearLayout llTest, llResult;
+    LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView;
     SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
-    Button btnRetry;
-    TextView tvMeasurement;
-    private Button btn_connect, btn_start, btn_transmit, btnGenerateEcgStrip;
+    Button btnEcgTestProcessRetry;
+    TextView tvEcgDeviceMeasurements;
+    private Button btnStartEcgDevice, btnGenerateEcgGraph, btnGenerateEcgStrip;
+    private TextView tvEcgDeviceConnectionInformation;
     private long mLastClickTime = 0;
-    private ArtemECGVisualiser artemECGVisualiser;
+    private ArtemECGVisualiser ecgVisualiser;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_sample);
         init();
         clearAll();
         initArtemECGVisualiser();
@@ -52,7 +54,7 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
                 ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgStrip(rawEcgData, "\n");
             }
         });
-        btn_transmit.setOnClickListener(new View.OnClickListener() {
+        btnGenerateEcgGraph.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -65,20 +67,20 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
                 Runtime.getRuntime().gc();
                 System.gc();
                 ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgGraphWithVisualiser();
-                btn_start.setEnabled(false);
-                btn_transmit.setEnabled(false);
-                btn_start.setTextColor(Color.parseColor("#9E9E9E"));
-                btn_transmit.setTextColor(Color.parseColor("#9E9E9E"));
-                btn_transmit.clearAnimation();
+                btnStartEcgDevice.setEnabled(false);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setTextColor(Color.parseColor("#9E9E9E"));
+                btnGenerateEcgGraph.setTextColor(Color.parseColor("#9E9E9E"));
+                btnGenerateEcgGraph.clearAnimation();
                 System.gc();
             }
         });
 
-        btn_start.setOnClickListener(new View.OnClickListener() {
+        btnStartEcgDevice.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-                if (btn_start.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
+                if (btnStartEcgDevice.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
                     ArtemUsbEcgDeviceHelper.getInstance().startDevice();
                 } else {
                     ArtemUsbEcgDeviceHelper.getInstance().stopDevice();
@@ -86,7 +88,7 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
             }
         });
 
-        btnRetry.setOnClickListener(new View.OnClickListener() {
+        btnEcgTestProcessRetry.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 resetView();
@@ -98,8 +100,8 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
 
     private void resetView() {
         ArtemUsbEcgDeviceHelper.getInstance().reset();
-        llTest.setVisibility(View.VISIBLE);
-        llResult.setVisibility(View.GONE);
+        llEcgDeviceTestView.setVisibility(View.VISIBLE);
+        llEcgDeviceTestResultView.setVisibility(View.GONE);
         ivEcgStrip.recycle();
     }
 
@@ -107,21 +109,27 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
         ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
         ArtemUsbEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
         ArtemUsbEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
-        btn_start = (Button) findViewById(R.id.btn_start);
-        btn_connect = (Button) findViewById(R.id.btn_connect_usb);
-        btnGenerateEcgStrip = (Button) findViewById(R.id.generateEcgStrip);
-        btn_start.setVisibility(View.GONE);
-        btn_transmit = (Button) findViewById(R.id.btn_transmit_usb);
-        btn_transmit.setVisibility(View.GONE);
+
+        tvEcgDeviceConnectionInformation = (TextView) findViewById(R.id.tvDeviceConnectionInformation);
+        btnStartEcgDevice = (Button) findViewById(R.id.btnStartDevice);
+        btnGenerateEcgGraph = (Button) findViewById(R.id.btnGenerateEcgGraph);
+        btnGenerateEcgStrip = (Button) findViewById(R.id.btnGenerateEcgStrip);
+
+        llEcgDeviceTestView = (LinearLayout) findViewById(R.id.llDeviceTestView);
+        llEcgDeviceTestResultView = (LinearLayout) findViewById(R.id.llDeviceResultView);
+
         startAnimation = AnimationUtils.loadAnimation(getApplicationContext(), R.anim.blinking_animation);
-        llTest = (LinearLayout) findViewById(R.id.llTest);
-        llResult = (LinearLayout) findViewById(R.id.llResult);
-        llTest.setVisibility(View.VISIBLE);
-        llResult.setVisibility(View.GONE);
+
         ivEcgGraph = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIV);
         ivEcgStrip = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIVStrip);
-        btnRetry = (Button) findViewById(R.id.EcgGraphBtnRetry);
-        tvMeasurement = (TextView) findViewById(R.id.tvMeasurement);
+        btnEcgTestProcessRetry = (Button) findViewById(R.id.EcgGraphBtnRetry);
+        tvEcgDeviceMeasurements = (TextView) findViewById(R.id.tvMeasurement);
+
+        llEcgDeviceTestView.setVisibility(View.VISIBLE);
+        llEcgDeviceTestResultView.setVisibility(View.GONE);
+        btnStartEcgDevice.setVisibility(View.GONE);
+        btnGenerateEcgGraph.setVisibility(View.GONE);
+        tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
     }
 
     private void clearAll() {
@@ -129,43 +137,44 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
     }
 
     private void initArtemECGVisualiser() {
-        artemECGVisualiser = findViewById(R.id.artemECGVisualiser);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgVisualiser(artemECGVisualiser);
+        ecgVisualiser = findViewById(R.id.Visualiser);
+        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgVisualiser(ecgVisualiser);
+
     }
 
     private void _onSerialPortClosed() {
-        btn_start.setText("Start Capture ECG");
-        btn_start.startAnimation(startAnimation);
-        btn_transmit.clearAnimation();
-        btn_transmit.setEnabled(false);
+        btnStartEcgDevice.setText("Start Capture ECG");
+        btnStartEcgDevice.startAnimation(startAnimation);
+        btnGenerateEcgGraph.clearAnimation();
+        btnGenerateEcgGraph.setEnabled(false);
 
     }
 
     private void _onSerialPortConnected() {
-        btn_start.setText("Stop Capture ECG");
-        btn_transmit.setEnabled(true);
-        btn_start.clearAnimation();
-        btn_transmit.startAnimation(startAnimation);
+        btnStartEcgDevice.setText("Stop Capture ECG");
+        btnGenerateEcgGraph.setEnabled(true);
+        btnStartEcgDevice.clearAnimation();
+        btnGenerateEcgGraph.startAnimation(startAnimation);
     }
 
     private void _onUsbAttached() {
-        btn_connect.setVisibility(View.GONE);
-        btn_start.setText("Start Capture ECG");
-        btn_start.setVisibility(View.VISIBLE);
-        btn_transmit.setEnabled(false);
-        btn_start.startAnimation(startAnimation);
-        btn_transmit.clearAnimation();
-        btn_transmit.setVisibility(View.VISIBLE);
-        btn_start.setVisibility(View.VISIBLE);
+        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
+        btnStartEcgDevice.setText("Start Capture ECG");
+        btnStartEcgDevice.setVisibility(View.VISIBLE);
+        btnGenerateEcgGraph.setEnabled(false);
+        btnStartEcgDevice.startAnimation(startAnimation);
+        btnGenerateEcgGraph.clearAnimation();
+        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
+        btnStartEcgDevice.setVisibility(View.VISIBLE);
     }
 
     private void _onDeviceDetached() {
-        btn_connect.setText("Please reconnect device to capture ECG");
-        btn_connect.setVisibility(View.VISIBLE);
-        btn_start.setVisibility(View.GONE);
-        btn_transmit.setVisibility(View.GONE);
-        btn_transmit.clearAnimation();
-        btn_start.clearAnimation();
+        tvEcgDeviceConnectionInformation.setText("Please reconnect device to capture ECG");
+        tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
+        btnStartEcgDevice.setVisibility(View.GONE);
+        btnGenerateEcgGraph.setVisibility(View.GONE);
+        btnGenerateEcgGraph.clearAnimation();
+        btnStartEcgDevice.clearAnimation();
     }
 
 
@@ -205,9 +214,9 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
     private void _showEcgGraph(InterpretationResult interpretationResult, String imageBase64) {
         ivEcgGraph.setImage(ImageSource.bitmap(GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG)));
         String measurements = interpretationResult.jsonString().replaceAll(",", ",\n").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll("\"", "").replaceAll(",", "").replaceAll(":", " : ");
-        tvMeasurement.setText("Measurement : \n" + measurements);
-        llResult.setVisibility(View.VISIBLE);
-        llTest.setVisibility(View.GONE);
+        tvEcgDeviceMeasurements.setText("Measurement : \n" + measurements);
+        llEcgDeviceTestResultView.setVisibility(View.VISIBLE);
+        llEcgDeviceTestView.setVisibility(View.GONE);
 
     }
 
@@ -236,14 +245,17 @@ public class MainActivity extends AppCompatActivity implements ArtemEcgUpdates, 
 
     @Override
     public void onPlottingWebpageLoadComplete() {
-        btn_start.setText("Start Capture ECG");
-        btn_transmit.setText("Generate ECG");
-        btn_start.setVisibility(View.VISIBLE);
-        btn_connect.setText("Device Connected");
-        btn_connect.setVisibility(View.GONE);
-        btn_start.setEnabled(true);
-        btn_transmit.setVisibility(View.VISIBLE);
-        btn_transmit.setEnabled(false);
+        btnStartEcgDevice.setText("Start Capture ECG");
+        btnGenerateEcgGraph.setText("Generate ECG");
+        btnStartEcgDevice.setVisibility(View.VISIBLE);
+        tvEcgDeviceConnectionInformation.setText("Please connect device to capture ECG");
+        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
+        btnStartEcgDevice.setEnabled(true);
+        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
+        btnGenerateEcgGraph.setEnabled(false);
+        btnStartEcgDevice.setVisibility(View.GONE);
+        btnGenerateEcgGraph.setVisibility(View.GONE);
+        tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
     }
 
     @Override

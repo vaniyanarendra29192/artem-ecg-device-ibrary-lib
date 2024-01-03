@@ -66,17 +66,15 @@ public class UsbService extends Service {
         @Override
         public void onReceive(Context arg0, Intent arg1) {
             if (arg1.getAction().equals(ACTION_USB_PERMISSION)) {
-                usbPermissionGranted = arg1.getExtras().getBoolean(UsbManager.EXTRA_PERMISSION_GRANTED);
-
-                Intent intent;
-                if (usbPermissionGranted) // User accepted our USB connection. Try to open the device as a serial port
-                {
-                    intent = new Intent(ACTION_USB_PERMISSION_GRANTED);
-                } else // User not accepted our USB connection. Send an Intent to the Main Activity
-                {
-                    intent = new Intent(ACTION_USB_PERMISSION_NOT_GRANTED);
+                if(usbManager.openDevice(device) != null){
+                    usbPermissionGranted = true;
+                    arg1.setAction(ACTION_USB_PERMISSION_GRANTED);
+                    arg0.sendBroadcast(arg1);
                 }
-                arg0.sendBroadcast(intent);
+                else{
+                    arg1.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);
+                    arg0.sendBroadcast(arg1);
+                }
             } else if (arg1.getAction().equals(ACTION_USB_ATTACHED)) {
                 if (!serialPortConnected) {
                     findSerialPortDevice(); // A USB device has been attached. Try to open it as a Serial port
@@ -266,26 +264,21 @@ public class UsbService extends Service {
         filter.addAction(ACTION_USB_PERMISSION);
         filter.addAction(ACTION_USB_DETACHED);
         filter.addAction(ACTION_USB_ATTACHED);
-        registerReceiver(usbReceiver, filter);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(usbReceiver, filter, Context.RECEIVER_EXPORTED);
+        }
+        else{
+            registerReceiver(usbReceiver, filter);
+        }
     }
 
     /*
      * Request user permission. The response will be received in the BroadcastReceiver
      */
     private void requestUserPermission() {
-//        System.out.println("call ::: requestUserPermission ::: "+device.getManufacturerName());
-        //   new PrefManager(ElrTechnician.mContext).setManufactureName(device.getManufacturerName()
-        //   .toString());
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Log.d(TAG, String.format("requestUserPermission(%X:%X)", device.getVendorId(), device.getProductId(), device.toString()));
-            PendingIntent mPendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), FLAG_MUTABLE);
-            usbManager.requestPermission(device, mPendingIntent);
-        } else {
-            Log.d(TAG, String.format("requestUserPermission(%X:%X)", device.getVendorId(), device.getProductId(), device.toString()));
-            PendingIntent mPendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), FLAG_MUTABLE);
-            usbManager.requestPermission(device, mPendingIntent);
-        }
+        PendingIntent mPendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), PendingIntent.FLAG_IMMUTABLE);
+        usbManager.requestPermission(device, mPendingIntent);
     }
 
 

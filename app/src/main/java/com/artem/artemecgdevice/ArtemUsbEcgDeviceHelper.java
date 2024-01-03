@@ -148,7 +148,6 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_DETACHED);
                     }
-                    reset();
                     break;
                 case UsbService.MESSAGE_FROM_SERIAL_PORT:
                     artemEcgHelper.addRawCdcEcgDataToSamples((byte[]) msg.obj);
