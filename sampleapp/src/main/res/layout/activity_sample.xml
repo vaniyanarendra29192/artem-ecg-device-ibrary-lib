@@ -84,14 +84,136 @@
             android:layout_height="3dip"
             android:background="@drawable/drop_shadow" />
 
+        <LinearLayout
+            android:id="@+id/llMultiParaVital"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/_5sdp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMeasureSPO2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="SPO2"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+
+                <TextView
+                    android:id="@+id/tvSpo2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="SPO2"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+                <TextView
+                    android:id="@+id/tvPulse"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="Pulse"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/_5sdp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMeasureBP"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="BP"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:id="@+id/tvSystolic"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="Systolic"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+                <TextView
+                    android:id="@+id/tvDiastolic"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="Diastolic"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/_5sdp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMeasureTemperature"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="TEMP"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+
+                <TextView
+                    android:id="@+id/tvTemperature"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="Temperature"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_14sdp"
+                    android:visibility="invisible"
+                    android:text="Temperature"
+                    android:gravity="center"
+                    android:textColor="@color/black"
+                    android:layout_weight="1"/>
+
+
+            </LinearLayout>
+
+        </LinearLayout>
         <FrameLayout
             android:id="@+id/mdbelr_home_ll_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="8.2"
+            android:layout_weight="6"
             android:background="@color/colorPageGrey"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
 
             <com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser
                 android:id="@+id/Visualiser"

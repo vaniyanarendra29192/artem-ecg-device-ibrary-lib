@@ -1,7 +1,5 @@
 package com.artem.artemecgdevice.helper.usbmanager;
 
-import static android.app.PendingIntent.FLAG_MUTABLE;
-
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -38,7 +36,9 @@ public class UsbService extends Service {
     public static final String ACTION_USB_DISCONNECTED = "com.felhr.usbservice.USB_DISCONNECTED";
     public static final String ACTION_CDC_DRIVER_NOT_WORKING = "com.felhr.connectivityservices.ACTION_CDC_DRIVER_NOT_WORKING";
     public static final String ACTION_USB_DEVICE_NOT_WORKING = "com.felhr.connectivityservices.ACTION_USB_DEVICE_NOT_WORKING";
-    public static final int MESSAGE_FROM_SERIAL_PORT = 0;
+    public static final int MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG = 0;
+    public static final int MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA = 1010;
+
     public static final int MESSAGE_USB_ATTACHED = 213;
     public static final int MESSAGE_USB_DETACHED = 214;
     public static final int MESSAGE_FROM_SERIAL_PORT_FTDI = 1111;
@@ -66,12 +66,11 @@ public class UsbService extends Service {
         @Override
         public void onReceive(Context arg0, Intent arg1) {
             if (arg1.getAction().equals(ACTION_USB_PERMISSION)) {
-                if(usbManager.openDevice(device) != null){
+                if (usbManager.openDevice(device) != null) {
                     usbPermissionGranted = true;
                     arg1.setAction(ACTION_USB_PERMISSION_GRANTED);
                     arg0.sendBroadcast(arg1);
-                }
-                else{
+                } else {
                     arg1.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);
                     arg0.sendBroadcast(arg1);
                 }
@@ -97,6 +96,7 @@ public class UsbService extends Service {
             }
         }
     };
+    private DeviceType artemDevice;
     /*
      *  Data received from serial port will be received here. Just populate onReceivedData with your code
      *  In this particular example. byte stream is converted to String and send to UI thread to
@@ -105,9 +105,13 @@ public class UsbService extends Service {
     private UsbSerialInterface.UsbReadCallback mCallback = new UsbSerialInterface.UsbReadCallback() {
         @Override
         public void onReceivedData(byte[] arg0) {
-
-            if (mHandler != null)
-                mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT, arg0).sendToTarget();
+            if (mHandler != null) {
+                if (artemDevice == DeviceType.ECG) {
+                    mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG, arg0).sendToTarget();
+                } else if (artemDevice == DeviceType.MULTIPARA) {
+                    mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA, arg0).sendToTarget();
+                }
+            }
         }
     };
 
@@ -187,11 +191,12 @@ public class UsbService extends Service {
         }
     }
 
-    public void serialPortOpen(Context context) {
+    public void serialPortOpen(Context context, DeviceType artemDevice) {
         if (usbPermissionGranted) {
             Intent intent = new Intent(ACTION_USB_PERMISSION_GRANTED);
             context.sendBroadcast(intent);
             connection = usbManager.openDevice(device);
+            this.artemDevice = artemDevice;
             new ConnectionThread().start();
         } else {
             requestPermission();
@@ -201,7 +206,6 @@ public class UsbService extends Service {
     public void requestPermission() {
         requestUserPermission();
     }
-
 
 
     /*
@@ -267,8 +271,7 @@ public class UsbService extends Service {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(usbReceiver, filter, Context.RECEIVER_EXPORTED);
-        }
-        else{
+        } else {
             registerReceiver(usbReceiver, filter);
         }
     }
@@ -317,7 +320,6 @@ public class UsbService extends Service {
                     } else {
                         serialPort.read(mCallback);
                     }
-
                     serialPort.getCTS(ctsCallback);
                     serialPort.getDSR(dsrCallback);
 

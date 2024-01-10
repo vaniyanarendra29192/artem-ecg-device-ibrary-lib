@@ -2,6 +2,7 @@ package com.artem.artemecgdevice.helper.ecg;
 
 import android.content.Context;
 import android.os.Handler;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -10,6 +11,7 @@ import android.webkit.WebView;
 import com.artem.artemecgdevice.helper.ecg.filter.FilterHelper;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgDeviceSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
+import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
 import com.artem.artemecgdevice.helper.interpretation.EcgsLeadData;
 import com.artem.artemecgdevice.helper.interpretation.QRS;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
@@ -20,6 +22,7 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ArtemWebClient;
 import com.google.gson.Gson;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -40,6 +43,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private final List<String> _listCollectingData = new ArrayList<>();
     private LinkedList<List<String>> _fileEcgSamplesWithScale;
     private ArtemEcgUpdates artemEcgUpdates;
+    private ArtemMultiParaUpdates artemMultiParaUpdates;
     private ArtemVisualiserUpdates artemVisualiserUpdates;
     private Runnable runEcgMeasurements;
     private FilterHelper _filterHelper = new FilterHelper();
@@ -137,6 +141,11 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     @Override
+    public void setArtemMultiParaUpdatesCallback(ArtemMultiParaUpdates artemMultiParaUpdates) {
+        this.artemMultiParaUpdates = artemMultiParaUpdates;
+    }
+
+    @Override
     public void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates) {
         this.artemVisualiserUpdates = artemVisualiserUpdates;
     }
@@ -223,6 +232,22 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
 
     public void addRawCdcEcgDataToSamples(byte[] rawEcgBytes) {
         _rawEcgSamples.add(_rawECGDataParser.cdcRawEcgDataToSamples(rawEcgBytes));
+    }
+
+    public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
+        if(!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))){
+            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
+            if (artemMultiParaDeviceSample.getTemperature() != 0 ) {
+                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+            }
+            if (artemMultiParaDeviceSample.getSystolic() != 0) {
+                this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+            }
+            if (artemMultiParaDeviceSample.getSpo2() != 0) {
+                this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+            }
+            _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+        }
     }
 
     public void reset() {

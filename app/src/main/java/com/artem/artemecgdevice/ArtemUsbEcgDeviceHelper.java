@@ -1,5 +1,8 @@
 package com.artem.artemecgdevice;
 
+import static com.artem.artemecgdevice.helper.usbmanager.UsbService.MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG;
+import static com.artem.artemecgdevice.helper.usbmanager.UsbService.MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -10,8 +13,11 @@ import android.os.Message;
 
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
+import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.usbmanager.UsbService;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
@@ -29,17 +35,20 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
     private UsbService _usbService;
     private ServiceConnection _usbConnection;
 
-    private ArtemUsbEcgDeviceHelper(Context context) {
+    private DeviceType deviceType;
+
+    private ArtemUsbEcgDeviceHelper(Context context, DeviceType deviceType) {
         super();
         this.mContext = context;
+        this.deviceType = deviceType;
         _setServiceConnection();
         _mHandler = new _UsbDeviceHandler(this);
         _startUsbService();
     }
 
-    public static synchronized ArtemUsbEcgDeviceHelper initialize(Context activity) {
+    public static synchronized ArtemUsbEcgDeviceHelper initialize(Context activity, DeviceType deviceType) {
         if (_helperInstance == null) {
-            _helperInstance = new ArtemUsbEcgDeviceHelper(activity);
+            _helperInstance = new ArtemUsbEcgDeviceHelper(activity, deviceType);
         }
         return _helperInstance;
     }
@@ -68,6 +77,10 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         super.setArtemEcgUpdatesCallback(artemEcgUpdates);
     }
 
+    public void setArtemMultiParaUpdatesCallback(ArtemMultiParaUpdates artemMultiParaUpdates) {
+        super.setArtemMultiParaUpdatesCallback(artemMultiParaUpdates);
+    }
+
     public void setArtemUsbDeviceUpdatesCallback(ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
         this.artemUsbDeviceUpdates = artemUsbDeviceUpdates;
     }
@@ -88,10 +101,18 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
 
     public void startDevice() {
         if (_usbService != null) {
-            _usbService.serialPortOpen(mContext);
+            _usbService.serialPortOpen(mContext, this.deviceType);
         } else {
             _startUsbService();
         }
+    }
+
+    public DeviceType getDeviceType() {
+        return this.deviceType;
+    }
+
+    public void sendMultiParaCommand(MultiParaCommand command) {
+        _usbService.write(command.getBytes());
     }
 
     public void stopDevice() {
@@ -117,15 +138,13 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         super.reset();
     }
 
-
     public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {
         super.setArtemEcgVisualiser(visualiser);
     }
 
-    public void startGeneratingEcgStrip(String rawEcgData,String dataSeparator) {
-        super.startGeneratingEcgStrip(rawEcgData,dataSeparator,mContext);
+    public void startGeneratingEcgStrip(String rawEcgData, String dataSeparator) {
+        super.startGeneratingEcgStrip(rawEcgData, dataSeparator, mContext);
     }
-
 
     private class _UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
@@ -133,7 +152,6 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         public _UsbDeviceHandler(ArtemEcgHelper artemEcgHelper) {
             this.artemEcgHelper = artemEcgHelper;
         }
-
 
         @Override
         public void handleMessage(Message msg) {
@@ -149,8 +167,11 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_DETACHED);
                     }
                     break;
-                case UsbService.MESSAGE_FROM_SERIAL_PORT:
+                case MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG:
                     artemEcgHelper.addRawCdcEcgDataToSamples((byte[]) msg.obj);
+                    break;
+                case MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA:
+                    artemEcgHelper.addRawMultiParaDataToSamples((byte[]) msg.obj);
                     break;
                 case UsbService.MESSAGE_FROM_SERIAL_PORT_FTDI:
                     artemEcgHelper.addRawFtdiEcgDataToSamples((byte[]) msg.obj);

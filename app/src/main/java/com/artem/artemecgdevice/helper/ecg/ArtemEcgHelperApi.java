@@ -13,6 +13,8 @@ public interface ArtemEcgHelperApi {
 
     void setArtemEcgUpdatesCallback(ArtemEcgUpdates artemEcgUpdates);
 
+    void setArtemMultiParaUpdatesCallback(ArtemMultiParaUpdates artemMultiParaUpdates);
+
     void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates);
 
     void startGeneratingEcgGraphWithVisualiser();

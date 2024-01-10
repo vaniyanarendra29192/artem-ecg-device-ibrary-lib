@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -16,24 +15,27 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
+import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
-public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates {
+public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     Animation startAnimation;
     String imageBase64Graph, rawEcgData;
-    LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView;
+    LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView, llMultiParaVitalView;
     SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
     Button btnEcgTestProcessRetry;
     TextView tvEcgDeviceMeasurements;
-    private Button btnStartEcgDevice, btnGenerateEcgGraph, btnGenerateEcgStrip;
-    private TextView tvEcgDeviceConnectionInformation;
+    private Button btnStartEcgDevice, btnGenerateEcgGraph, btnGenerateEcgStrip, btnSPO2, btnBloodPressure, btnTemperature;
+    private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
 
@@ -95,7 +97,26 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
             }
         });
 
+        btnTemperature.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startTemperature);
+            }
+        });
 
+        btnBloodPressure.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startBloodPressure);
+            }
+        });
+
+        btnSPO2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startSpo2Heart);
+            }
+        });
     }
 
     private void resetView() {
@@ -109,6 +130,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
         ArtemUsbEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
         ArtemUsbEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
+        ArtemUsbEcgDeviceHelper.getInstance().setArtemMultiParaUpdatesCallback(this);
 
         tvEcgDeviceConnectionInformation = (TextView) findViewById(R.id.tvDeviceConnectionInformation);
         btnStartEcgDevice = (Button) findViewById(R.id.btnStartDevice);
@@ -117,6 +139,8 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
         llEcgDeviceTestView = (LinearLayout) findViewById(R.id.llDeviceTestView);
         llEcgDeviceTestResultView = (LinearLayout) findViewById(R.id.llDeviceResultView);
+        llMultiParaVitalView = (LinearLayout) findViewById(R.id.llMultiParaVital);
+        llMultiParaVitalView.setVisibility(View.GONE);
 
         startAnimation = AnimationUtils.loadAnimation(getApplicationContext(), R.anim.blinking_animation);
 
@@ -130,6 +154,15 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnStartEcgDevice.setVisibility(View.GONE);
         btnGenerateEcgGraph.setVisibility(View.GONE);
         tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
+
+        tvSpo2 = (TextView) findViewById(R.id.tvSpo2);
+        tvPulse = (TextView) findViewById(R.id.tvPulse);
+        tvSystolic = (TextView) findViewById(R.id.tvSystolic);
+        tvDiastolic = (TextView) findViewById(R.id.tvDiastolic);
+        tvTemperature = (TextView) findViewById(R.id.tvTemperature);
+        btnBloodPressure = (Button) findViewById(R.id.btnMeasureBP);
+        btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
+        btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
     }
 
     private void clearAll() {
@@ -155,6 +188,14 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnGenerateEcgGraph.setEnabled(true);
         btnStartEcgDevice.clearAnimation();
         btnGenerateEcgGraph.startAnimation(startAnimation);
+        llMultiParaVitalView.setVisibility(View.VISIBLE);
+        if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.MULTIPARA) {
+            ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startMultiPara);
+            llMultiParaVitalView.setVisibility(View.VISIBLE);
+        }
+        else if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.ECG) {
+            llMultiParaVitalView.setVisibility(View.GONE);
+        }
     }
 
     private void _onUsbAttached() {
@@ -265,11 +306,34 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     @Override
     public void onGenerateEcgStripWebpageLoadComplete() {
-
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
+    public void onSpo2PulseAvailable(int spo2, int pulse) {
+        _setSpo2PulseText(spo2, pulse);
+    }
+
+    @Override
+    public void onTemperatureData(int temperature) {
+        _setTemperatureText(temperature);
+    }
+
+    @Override
+    public void onBloodPressureData(int systolic, int diastolic, int mean) {
+        _setBloodPressureText(systolic, diastolic, mean);
+    }
+
+    private void _setSpo2PulseText(int spo2, int pulse) {
+        this.tvSpo2.setText("SPO2 : " + spo2);
+        this.tvPulse.setText("Pulse : " + pulse);
+    }
+
+    private void _setBloodPressureText(int systolic, int diastolic, int mean) {
+        this.tvSystolic.setText("Systolic : " + systolic);
+        this.tvDiastolic.setText("Diastolic : " + diastolic);
+    }
+
+    private void _setTemperatureText(int temperature) {
+        this.tvTemperature.setText("Temperature : " + temperature);
     }
 }
