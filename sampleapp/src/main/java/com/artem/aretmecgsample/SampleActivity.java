@@ -20,6 +20,7 @@ import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
 import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
@@ -192,8 +193,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.MULTIPARA) {
             ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startMultiPara);
             llMultiParaVitalView.setVisibility(View.VISIBLE);
-        }
-        else if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.ECG) {
+        } else if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.ECG) {
             llMultiParaVitalView.setVisibility(View.GONE);
         }
     }
@@ -203,6 +203,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnStartEcgDevice.setText("Start Capture ECG");
         btnStartEcgDevice.setVisibility(View.VISIBLE);
         btnGenerateEcgGraph.setEnabled(false);
+        btnStartEcgDevice.setEnabled(true);
         btnStartEcgDevice.startAnimation(startAnimation);
         btnGenerateEcgGraph.clearAnimation();
         btnGenerateEcgGraph.setVisibility(View.VISIBLE);
@@ -210,7 +211,6 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     private void _onDeviceDetached() {
-        tvEcgDeviceConnectionInformation.setText("Please reconnect device to capture ECG");
         tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
         btnStartEcgDevice.setVisibility(View.GONE);
         btnGenerateEcgGraph.setVisibility(View.GONE);
@@ -287,16 +287,22 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     public void onPlottingWebpageLoadComplete() {
         btnStartEcgDevice.setText("Start Capture ECG");
-        btnGenerateEcgGraph.setText("Generate ECG");
-        btnStartEcgDevice.setVisibility(View.VISIBLE);
-        tvEcgDeviceConnectionInformation.setText("Please connect device to capture ECG");
-        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
-        btnStartEcgDevice.setEnabled(true);
-        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
-        btnGenerateEcgGraph.setEnabled(false);
-        btnStartEcgDevice.setVisibility(View.GONE);
-        btnGenerateEcgGraph.setVisibility(View.GONE);
-        tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
+        btnStartEcgDevice.setTextColor(Color.parseColor("#254D99"));
+        btnGenerateEcgGraph.setTextColor(Color.parseColor("#254D99"));
+        _setCaptureECGView(ArtemUsbEcgDeviceHelper.getInstance().getUsbConnectionStatus());
+
+    }
+
+    private void _setCaptureECGView(ConnectionStatus status) {
+        switch (status) {
+            case CONNECTED:
+                _onUsbAttached();
+                break;
+            case DISCONNECTED:
+                _onDeviceDetached();
+                break;
+            default:
+        }
     }
 
     @Override

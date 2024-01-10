@@ -14,6 +14,6 @@ public class SampleApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        ArtemUsbEcgDeviceHelper.initialize(getApplicationContext(), DeviceType.MULTIPARA);
+        ArtemUsbEcgDeviceHelper.initialize(getApplicationContext(), DeviceType.ECG);
     }
 }

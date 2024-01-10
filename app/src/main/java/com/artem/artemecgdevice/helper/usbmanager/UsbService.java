@@ -284,6 +284,18 @@ public class UsbService extends Service {
         usbManager.requestPermission(device, mPendingIntent);
     }
 
+    public ConnectionStatus getSerialPortStatus() {
+        if (this.serialPort != null) {
+            if (this.serialPort.isOpen()) {
+                return ConnectionStatus.CONNECTED;
+            } else {
+                return ConnectionStatus.DISCONNECTED;
+            }
+        } else {
+            return ConnectionStatus.DISCONNECTED;
+        }
+    }
+
 
     public class UsbBinder extends Binder {
         public UsbService getService() {

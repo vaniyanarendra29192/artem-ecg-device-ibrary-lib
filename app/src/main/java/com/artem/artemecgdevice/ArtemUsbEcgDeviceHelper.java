@@ -16,6 +16,7 @@ import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
 import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.usbmanager.UsbService;
@@ -130,12 +131,15 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
     }
 
     public void startMeasurementCalculation() {
-        stopDevice();
         super.startMeasurementCalculation();
     }
 
     public void reset() {
         super.reset();
+    }
+
+    public ConnectionStatus getUsbConnectionStatus() {
+        return this._usbService.getSerialPortStatus();
     }
 
     public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {
