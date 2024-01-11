@@ -42,4 +42,20 @@ public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates{
 public *;
 }
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.DeviceType{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand{
+public *;
+}
+-allowaccessmodification
+-useuniqueclassmembernames
+-keeppackagenames
+
 -keep class **$Properties
