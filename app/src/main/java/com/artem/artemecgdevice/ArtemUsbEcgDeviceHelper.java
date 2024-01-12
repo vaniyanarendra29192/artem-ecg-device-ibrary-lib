@@ -64,6 +64,7 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
             public void onServiceConnected(ComponentName arg0, IBinder arg1) {
                 _usbService = ((UsbService.UsbBinder) arg1).getService();
                 _usbService.setHandler(_mHandler);
+                _usbService.checkForPortConnection();
             }
 
             @Override
@@ -139,7 +140,7 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
     }
 
     public ConnectionStatus getUsbConnectionStatus() {
-        return this._usbService.getSerialPortStatus();
+        return this._usbService.isDeviceConnected();
     }
 
     public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {

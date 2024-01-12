@@ -64,34 +64,29 @@ public class UsbService extends Service {
      */
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
-        public void onReceive(Context arg0, Intent arg1) {
+        public void onReceive(Context context, Intent arg1) {
             if (arg1.getAction().equals(ACTION_USB_PERMISSION)) {
                 if (usbManager.openDevice(device) != null) {
                     usbPermissionGranted = true;
                     arg1.setAction(ACTION_USB_PERMISSION_GRANTED);
-                    arg0.sendBroadcast(arg1);
+                    context.sendBroadcast(arg1);
                 } else {
                     arg1.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);
-                    arg0.sendBroadcast(arg1);
+                    context.sendBroadcast(arg1);
                 }
             } else if (arg1.getAction().equals(ACTION_USB_ATTACHED)) {
-                if (!serialPortConnected) {
-                    findSerialPortDevice(); // A USB device has been attached. Try to open it as a Serial port
-                }
-                if (mHandler != null) {
-                    mHandler.obtainMessage(MESSAGE_USB_ATTACHED, arg0).sendToTarget();
-                }
+                checkForPortConnection();
             } else if (arg1.getAction().equals(ACTION_USB_DETACHED)) {
                 // Usb device was disconnected. send an intent to the Main Activity
                 usbPermissionGranted = false;
                 Intent intent = new Intent(ACTION_USB_DISCONNECTED);
-                arg0.sendBroadcast(intent);
+                context.sendBroadcast(intent);
                 if (serialPortConnected) {
                     serialPort.close();
                 }
                 serialPortConnected = false;
                 if (mHandler != null) {
-                    mHandler.obtainMessage(MESSAGE_USB_DETACHED, arg0).sendToTarget();
+                    mHandler.obtainMessage(MESSAGE_USB_DETACHED, context).sendToTarget();
                 }
             }
         }
@@ -114,7 +109,6 @@ public class UsbService extends Service {
             }
         }
     };
-
     private UsbSerialInterface.UsbReadCallback mCallbackFTDI =
             new UsbSerialInterface.UsbReadCallback() {
                 @Override
@@ -143,6 +137,15 @@ public class UsbService extends Service {
                 mHandler.obtainMessage(DSR_CHANGE).sendToTarget();
         }
     };
+
+    public void checkForPortConnection() {
+        if (!serialPortConnected) {
+            findSerialPortDevice(); // A USB device has been attached. Try to open it as a Serial port
+        }
+        if (mHandler != null) {
+            mHandler.obtainMessage(MESSAGE_USB_ATTACHED, context).sendToTarget();
+        }
+    }
 
     /*
      * onCreate will be executed when service is started. It configures an IntentFilter to listen for
@@ -284,13 +287,10 @@ public class UsbService extends Service {
         usbManager.requestPermission(device, mPendingIntent);
     }
 
-    public ConnectionStatus getSerialPortStatus() {
-        if (this.serialPort != null) {
-            if (this.serialPort.isOpen()) {
-                return ConnectionStatus.CONNECTED;
-            } else {
-                return ConnectionStatus.DISCONNECTED;
-            }
+    public ConnectionStatus isDeviceConnected() {
+        if (usbPermissionGranted) {
+            return ConnectionStatus.CONNECTED;
+
         } else {
             return ConnectionStatus.DISCONNECTED;
         }
