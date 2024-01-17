@@ -27,6 +27,7 @@ public class ArtemWebClient extends WebViewClient {
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
         if (Objects.equals(url, ArtemVisualiserConstants.plottingWebAsset)) {
+            ArtemUsbEcgDeviceHelper.getInstance().stopGeneratingEcgGraph();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onPlottingWebpageLoadComplete();
             }

@@ -27,4 +27,33 @@ public class ArtemECGVisualiser extends WebView {
     public ArtemECGVisualiser(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
     }
+
+    public void addDataToView(ViewTypeVisualiser type, String data) {
+        switch (type) {
+            case livePlotting:
+                this.loadUrl(ArtemVisualiserConstants.plottingEcgJS(data));
+                break;
+            case generateGraph:
+                this.loadUrl(ArtemVisualiserConstants.generateEcgImageJS(data));
+                break;
+            case generateGraphStrip:
+                this.loadUrl(ArtemVisualiserConstants.generateEcgStripImageJS(data));
+                break;
+        }
+    }
+
+    public void changeView(ViewTypeVisualiser type) {
+        switch (type) {
+            case livePlotting:
+                this.loadUrl(ArtemVisualiserConstants.plottingWebAsset);
+                break;
+            case generateGraph:
+                this.loadUrl(ArtemVisualiserConstants.generateGraphWebAsset);
+                break;
+            case generateGraphStrip:
+                this.loadUrl(ArtemVisualiserConstants.generateStripGraphWebAsset);
+                break;
+        }
+    }
+
 }

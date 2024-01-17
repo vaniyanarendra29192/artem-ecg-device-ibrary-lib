@@ -20,6 +20,7 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemGenerateStripEcgJSInterfa
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ArtemWebClient;
+import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.google.gson.Gson;
 
 import java.nio.charset.StandardCharsets;
@@ -153,7 +154,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     @Override
     public void startGeneratingEcgGraphWithVisualiser() {
         if (null != _artemECGVisualiser) {
-            _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.generateGraphWebAsset);
+            _artemECGVisualiser.changeView(ViewTypeVisualiser.generateGraph);
         }
     }
 
@@ -163,7 +164,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             List<List<String>> _tempList = new ArrayList<>();
             while (!_fileEcgSamplesWithScale.isEmpty()) {
                 if (_tempList.size() == 200) {
-                    _artemStripECGVisualiser.loadUrl(ArtemVisualiserConstants.generateEcgStripImageJS(new Gson().toJson(_tempList)));
+                    _artemStripECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraphStrip, new Gson().toJson(_tempList));
                     _tempList.clear();
                 } else {
                     _tempList.add(_fileEcgSamplesWithScale.pop());
@@ -180,20 +181,20 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private void _updateVisualiserForGenerateEcg(String plottingData) {
         this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
         if (null != _artemECGVisualiser) {
-            _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.generateEcgImageJS(plottingData));
+            _artemECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraph, plottingData);
         }
     }
 
     private void _loadLivePlottingViewInVisualiser() {
         if (_artemECGVisualiser != null) {
-            _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.plottingWebAsset);
+            _artemECGVisualiser.changeView(ViewTypeVisualiser.livePlotting);
         }
     }
 
     private void _updateVisualiserForLivePlotting(String plottingData) {
         this.artemEcgUpdates.onNewPlottingDataAvailable(plottingData);
         if (null != _artemECGVisualiser) {
-            _artemECGVisualiser.loadUrl(ArtemVisualiserConstants.plottingEcgJS(plottingData));
+            _artemECGVisualiser.addDataToView(ViewTypeVisualiser.livePlotting, plottingData);
         }
     }
 
@@ -215,7 +216,17 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     public void startGeneratingEcgGraph() {
+        _ecgGenerateHasStarted = false;
+        _rawEcgSamples.clear();
+        _plottingDataList.clear();
+        _efWithoutScaleList.clear();
+        _listCollectingData.clear();
+        _sampleCounter = 0;
         _ecgGenerateHasStarted = true;
+    }
+
+    public void stopGeneratingEcgGraph() {
+        _ecgGenerateHasStarted = false;
     }
 
     @Override
@@ -223,7 +234,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         _artemStripECGVisualiser = setArtemEcgVisualiserSettings(new ArtemECGVisualiser(context));
         final List<ArtemEcgFileSample> ecgSamplesWithoutScale = _rawECGDataParser.fileRawEcgDataToSamples(rawEcgData, dataSeparator);
         _fileEcgSamplesWithScale = ecgSamplesWithoutScale.stream().map(element -> Collections.singletonList(Arrays.stream(element.getDoubleArray()).map(elementSingle -> _filterHelper.scale(elementSingle)).mapToObj(String::valueOf).collect(Collectors.joining(",")))).collect(Collectors.toCollection(LinkedList::new));
-        _artemStripECGVisualiser.loadUrl(ArtemVisualiserConstants.generateStripGraphWebAsset);
+        _artemStripECGVisualiser.changeView(ViewTypeVisualiser.generateGraphStrip);
     }
 
     public void addRawFtdiEcgDataToSamples(byte[] rawEcgBytes) {
@@ -235,9 +246,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
-        if(!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))){
+        if (!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
-            if (artemMultiParaDeviceSample.getTemperature() != 0 ) {
+            if (artemMultiParaDeviceSample.getTemperature() != 0) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
             }
             if (artemMultiParaDeviceSample.getSystolic() != 0) {

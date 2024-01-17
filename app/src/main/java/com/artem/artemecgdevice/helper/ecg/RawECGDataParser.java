@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 public class RawECGDataParser {
     StringBuilder sampleBuilder = new StringBuilder();
     String buffer = "";
-    List<String> listIgnores = Arrays.asList("readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
+    List<String> listIgnores = Arrays.asList(""," ","readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
 
     public List<ArtemEcgDeviceSample> ftdiRawEcgDataToSamples(byte[] rawEcgBytes) {
         sampleBuilder.append(buffer).append(new String(rawEcgBytes, StandardCharsets.UTF_8));

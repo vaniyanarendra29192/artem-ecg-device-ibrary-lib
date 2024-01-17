@@ -54,6 +54,9 @@ public *;
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand{
 public *;
 }
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser{
+public *;
+}
 -allowaccessmodification
 -useuniqueclassmembernames
 -keeppackagenames

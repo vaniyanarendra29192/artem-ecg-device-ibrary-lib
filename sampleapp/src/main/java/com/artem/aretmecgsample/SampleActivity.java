@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -26,6 +25,7 @@ import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
+import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
@@ -122,7 +122,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     private void resetView() {
-        ArtemUsbEcgDeviceHelper.getInstance().reset();
+        ecgVisualiser.changeView(ViewTypeVisualiser.livePlotting);
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);
         ivEcgStrip.recycle();
@@ -297,7 +297,11 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     private void _setCaptureECGView(ConnectionStatus status) {
         switch (status) {
             case CONNECTED:
-                _onUsbAttached();
+                if (ArtemUsbEcgDeviceHelper.getInstance().isSerialPortConnected()) {
+                    _onSerialPortConnected();
+                } else {
+                    _onUsbAttached();
+                }
                 break;
             case DISCONNECTED:
                 _onDeviceDetached();

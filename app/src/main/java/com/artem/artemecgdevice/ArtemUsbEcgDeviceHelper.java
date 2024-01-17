@@ -32,11 +32,11 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
     private static ArtemUsbEcgDeviceHelper _helperInstance = null;
     private final _UsbDeviceHandler _mHandler;
     private final Context mContext;
+    private final DeviceType deviceType;
     private ArtemUsbDeviceUpdates artemUsbDeviceUpdates;
     private UsbService _usbService;
     private ServiceConnection _usbConnection;
-
-    private DeviceType deviceType;
+    private boolean _isSerialPortConnected;
 
     private ArtemUsbEcgDeviceHelper(Context context, DeviceType deviceType) {
         super();
@@ -151,6 +151,10 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         super.startGeneratingEcgStrip(rawEcgData, dataSeparator, mContext);
     }
 
+    public boolean isSerialPortConnected() {
+        return _isSerialPortConnected;
+    }
+
     private class _UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
 
@@ -171,6 +175,7 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_DETACHED);
                     }
+                    artemEcgHelper.reset();
                     break;
                 case MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG:
                     artemEcgHelper.addRawCdcEcgDataToSamples((byte[]) msg.obj);
@@ -186,12 +191,14 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CONNECTED);
                     }
                     artemEcgHelper.startRunnableThreadsForPlotting();
+                    _isSerialPortConnected = true;
                     break;
                 case UsbService.SERIAL_PORT_CLOSED:
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CLOSED);
                     }
                     artemEcgHelper.stopRunnableThreadsForPlotting();
+                    _isSerialPortConnected = false;
                     break;
             }
         }
