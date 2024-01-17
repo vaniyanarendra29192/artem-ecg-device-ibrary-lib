@@ -2,17 +2,17 @@ package com.artem.artemecgdevice.helper.ecg.samplemodels;
 
 public class ArtemMultiParaDeviceSample {
     private ArtemEcgDeviceSample artemEcgDeviceSample;
-    private int temperature,systolic,diastolic,mean,spo2,pulse;
+    private int systolic,diastolic,mean,spo2,pulse;
+    double temperature;
 
-
-    public ArtemMultiParaDeviceSample(ArtemEcgDeviceSample artemEcgDeviceSample, int temperature, int systolic, int diastolic, int mean, int spo2, int pulse) {
+    public ArtemMultiParaDeviceSample(ArtemEcgDeviceSample artemEcgDeviceSample, int systolic, int diastolic, int mean, int spo2, int pulse, double temperature) {
         this.artemEcgDeviceSample = artemEcgDeviceSample;
-        this.temperature = temperature;
         this.systolic = systolic;
         this.diastolic = diastolic;
         this.mean = mean;
         this.spo2 = spo2;
         this.pulse = pulse;
+        this.temperature = temperature;
     }
 
     public ArtemMultiParaDeviceSample() {
@@ -25,14 +25,6 @@ public class ArtemMultiParaDeviceSample {
 
     public void setArtemEcgDeviceSample(ArtemEcgDeviceSample artemEcgDeviceSample) {
         this.artemEcgDeviceSample = artemEcgDeviceSample;
-    }
-
-    public int getTemperature() {
-        return temperature;
-    }
-
-    public void setTemperature(int temperature) {
-        this.temperature = temperature;
     }
 
     public int getSystolic() {
@@ -73,5 +65,13 @@ public class ArtemMultiParaDeviceSample {
 
     public void setPulse(int pulse) {
         this.pulse = pulse;
+    }
+
+    public double getTemperature() {
+        return temperature;
+    }
+
+    public void setTemperature(double temperature) {
+        this.temperature = temperature;
     }
 }

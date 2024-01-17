@@ -4,6 +4,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -28,6 +29,8 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
+
+import java.text.DecimalFormat;
 
 public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     Animation startAnimation;
@@ -325,8 +328,12 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     @Override
-    public void onTemperatureData(int temperature) {
-        _setTemperatureText(temperature);
+    public void onTemperatureData(double temperature) {
+        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
+    }
+
+    private double getTemperatureCelsiusToFahrenheit(double temp) {
+        return   temp * 9 / 5 + 32;
     }
 
     @Override
@@ -344,7 +351,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(int temperature) {
+    private void _setTemperatureText(double temperature) {
         this.tvTemperature.setText("Temperature : " + temperature);
     }
 }
