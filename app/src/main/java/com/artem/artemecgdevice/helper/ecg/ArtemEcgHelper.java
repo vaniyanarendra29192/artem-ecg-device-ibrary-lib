@@ -248,7 +248,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
-            if (artemMultiParaDeviceSample.getTemperature() != 0.0) {
+            if (!artemMultiParaDeviceSample.getTemperature().equals("0")) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
             }
             if (artemMultiParaDeviceSample.getSystolic() != 0) {

@@ -7,7 +7,6 @@ import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
 
 import java.nio.charset.StandardCharsets;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -98,6 +97,10 @@ public class RawECGDataParser {
         return val1 << 16 | val2 << 8 | val3;
     }
 
+    int _applyLeftShiftOperationTemperature(int val1, int val2) {
+        return val1 << 8 | val2;
+    }
+
     int _applyXOROperation(int value) {
         return value ^ 0x800000;
     }
@@ -151,11 +154,18 @@ public class RawECGDataParser {
                 int ch8_XOR = _applyXOROperation(ch8);
                 int byte24 = _convertHexToInt(rawByteArray[24]);
                 int byte25 = _convertHexToInt(rawByteArray[25]);
+                int temperatureCalculated = _applyLeftShiftOperationTemperature(byte25, byte24);
+                String temperatureStore = "0";
+                if (_applyLeftShiftOperationTemperature(byte25, byte24) != 0) {
+                    temperatureStore = "" + temperatureCalculated;
+                    temperatureStore = temperatureStore.substring(0, 2) + "." + temperatureStore.substring(2);
+                }
                 int byte26 = _convertHexToInt(rawByteArray[26]);
                 int byte27 = _convertHexToInt(rawByteArray[27]);
                 int byte28 = _convertHexToInt(rawByteArray[28]);
                 int byte29 = _convertHexToInt(rawByteArray[29]);
                 int byte30 = _convertHexToInt(rawByteArray[30]);
+
                 int[] sample = _stringToIntArrayCdcRawData("A," + ch1_XOR + "," + ch2_XOR + "," + ch3_XOR + "," + ch4_XOR + "," + ch5_XOR + "," + ch6_XOR + "," + ch7_XOR + "," + ch8_XOR);
                 ArtemEcgDeviceSample artemEcgDeviceSample;
                 if (sample.length == 8) {
@@ -163,7 +173,7 @@ public class RawECGDataParser {
                 } else {
                     artemEcgDeviceSample = new ArtemEcgDeviceSample();
                 }
-                return new ArtemMultiParaDeviceSample(artemEcgDeviceSample, byte26, byte27, byte28, byte30, byte29, getTemperatureInCelsius(byte24, byte25));
+                return new ArtemMultiParaDeviceSample(artemEcgDeviceSample, byte26, byte27, byte28, byte30, byte29, temperatureStore);
             }
         } catch (Exception e) {
             return new ArtemMultiParaDeviceSample();
@@ -171,8 +181,4 @@ public class RawECGDataParser {
         return new ArtemMultiParaDeviceSample();
     }
 
-    private double getTemperatureInCelsius(int byte24, int byte25) {
-        int temperature = byte25 << 8 | byte24;
-        return Double.parseDouble(new DecimalFormat("##.##").format((temperature / 100f)));
-    }
 }

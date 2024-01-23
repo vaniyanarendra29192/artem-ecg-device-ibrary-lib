@@ -3,9 +3,9 @@ package com.artem.artemecgdevice.helper.ecg.samplemodels;
 public class ArtemMultiParaDeviceSample {
     private ArtemEcgDeviceSample artemEcgDeviceSample;
     private int systolic,diastolic,mean,spo2,pulse;
-    double temperature;
+    String temperature;
 
-    public ArtemMultiParaDeviceSample(ArtemEcgDeviceSample artemEcgDeviceSample, int systolic, int diastolic, int mean, int spo2, int pulse, double temperature) {
+    public ArtemMultiParaDeviceSample(ArtemEcgDeviceSample artemEcgDeviceSample, int systolic, int diastolic, int mean, int spo2, int pulse, String temperature) {
         this.artemEcgDeviceSample = artemEcgDeviceSample;
         this.systolic = systolic;
         this.diastolic = diastolic;
@@ -67,11 +67,11 @@ public class ArtemMultiParaDeviceSample {
         this.pulse = pulse;
     }
 
-    public double getTemperature() {
+    public String getTemperature() {
         return temperature;
     }
 
-    public void setTemperature(double temperature) {
+    public void setTemperature(String temperature) {
         this.temperature = temperature;
     }
 }

@@ -31,6 +31,7 @@ import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 import java.text.DecimalFormat;
+import java.time.LocalDate;
 
 public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     Animation startAnimation;
@@ -328,12 +329,16 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     @Override
-    public void onTemperatureData(double temperature) {
+    public void onTemperatureData(String temperature) {
+
+
         _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
     }
 
-    private double getTemperatureCelsiusToFahrenheit(double temp) {
-        return   temp * 9 / 5 + 32;
+    private Double getTemperatureCelsiusToFahrenheit(String temp) {
+        Double a = Double.parseDouble(String.valueOf(temp));
+        Double b = a * 9 / 5 + 32;
+        return b;
     }
 
     @Override
@@ -352,6 +357,6 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     private void _setTemperatureText(double temperature) {
-        this.tvTemperature.setText("Temperature : " + temperature);
+        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
     }
 }
