@@ -2,7 +2,6 @@ package com.artem.artemecgdevice.helper.ecg;
 
 import android.content.Context;
 import android.os.Handler;
-import android.util.Log;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -54,6 +53,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private Runnable _plottingRunnable;
     private Runnable _dataProcessingRunnable;
     private ArtemECGVisualiser _artemStripECGVisualiser;
+    private String temperatureOld = "0";
 
     protected ArtemEcgHelper() {
         _setRunnableMeasurements();
@@ -248,8 +248,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
-            if (!artemMultiParaDeviceSample.getTemperature().equals("0")) {
+            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
             }
             if (artemMultiParaDeviceSample.getSystolic() != 0) {
                 this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());

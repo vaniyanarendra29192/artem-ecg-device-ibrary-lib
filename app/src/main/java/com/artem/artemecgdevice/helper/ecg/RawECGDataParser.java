@@ -156,7 +156,7 @@ public class RawECGDataParser {
                 int byte25 = _convertHexToInt(rawByteArray[25]);
                 int temperatureCalculated = _applyLeftShiftOperationTemperature(byte25, byte24);
                 String temperatureStore = "0";
-                if (_applyLeftShiftOperationTemperature(byte25, byte24) != 0) {
+                if (temperatureCalculated != 0) {
                     temperatureStore = "" + temperatureCalculated;
                     temperatureStore = temperatureStore.substring(0, 2) + "." + temperatureStore.substring(2);
                 }

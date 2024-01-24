@@ -31,7 +31,6 @@ import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 import java.text.DecimalFormat;
-import java.time.LocalDate;
 
 public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     Animation startAnimation;
@@ -330,8 +329,6 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     @Override
     public void onTemperatureData(String temperature) {
-
-
         _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
     }
 
