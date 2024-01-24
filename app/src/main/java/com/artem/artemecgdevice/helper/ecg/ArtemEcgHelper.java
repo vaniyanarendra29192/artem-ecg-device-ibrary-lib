@@ -54,6 +54,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private Runnable _dataProcessingRunnable;
     private ArtemECGVisualiser _artemStripECGVisualiser;
     private String temperatureOld = "0";
+    private int spo2Old = 0, pulseOld = 0;
 
     protected ArtemEcgHelper() {
         _setRunnableMeasurements();
@@ -255,8 +256,10 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             if (artemMultiParaDeviceSample.getSystolic() != 0) {
                 this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
             }
-            if (artemMultiParaDeviceSample.getSpo2() != 0) {
+            if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
                 this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+                spo2Old = artemMultiParaDeviceSample.getSpo2();
+                pulseOld = artemMultiParaDeviceSample.getPulse();
             }
             _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
         }
