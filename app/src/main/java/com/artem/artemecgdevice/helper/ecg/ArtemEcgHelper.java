@@ -239,15 +239,19 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     public void addRawFtdiEcgDataToSamples(byte[] rawEcgBytes) {
-        _rawEcgSamples.addAll(_rawECGDataParser.ftdiRawEcgDataToSamples(rawEcgBytes));
+        if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
+            _rawEcgSamples.addAll(_rawECGDataParser.ftdiRawEcgDataToSamples(rawEcgBytes));
+        }
     }
 
     public void addRawCdcEcgDataToSamples(byte[] rawEcgBytes) {
-        _rawEcgSamples.add(_rawECGDataParser.cdcRawEcgDataToSamples(rawEcgBytes));
+        if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
+            _rawEcgSamples.add(_rawECGDataParser.cdcRawEcgDataToSamples(rawEcgBytes));
+        }
     }
 
     public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
-        if (!_rawECGDataParser.listIgnores.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
+        if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
             if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
