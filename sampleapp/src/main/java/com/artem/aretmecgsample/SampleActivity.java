@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -50,7 +49,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         setContentView(R.layout.activity_sample);
         init();
         clearAll();
-        initArtemECGVisualiser();
+        initECGVisualiserAndCallBacks();
         setUpClickListeners();
     }
 
@@ -132,34 +131,24 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     }
 
     private void init() {
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemMultiParaUpdatesCallback(this);
-
         tvEcgDeviceConnectionInformation = (TextView) findViewById(R.id.tvDeviceConnectionInformation);
         btnStartEcgDevice = (Button) findViewById(R.id.btnStartDevice);
         btnGenerateEcgGraph = (Button) findViewById(R.id.btnGenerateEcgGraph);
         btnGenerateEcgStrip = (Button) findViewById(R.id.btnGenerateEcgStrip);
-
         llEcgDeviceTestView = (LinearLayout) findViewById(R.id.llDeviceTestView);
         llEcgDeviceTestResultView = (LinearLayout) findViewById(R.id.llDeviceResultView);
         llMultiParaVitalView = (LinearLayout) findViewById(R.id.llMultiParaVital);
         llMultiParaVitalView.setVisibility(View.GONE);
-
         startAnimation = AnimationUtils.loadAnimation(getApplicationContext(), R.anim.blinking_animation);
-
         ivEcgGraph = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIV);
         ivEcgStrip = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIVStrip);
         btnEcgTestProcessRetry = (Button) findViewById(R.id.EcgGraphBtnRetry);
         tvEcgDeviceMeasurements = (TextView) findViewById(R.id.tvMeasurement);
-
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);
         btnStartEcgDevice.setVisibility(View.GONE);
         btnGenerateEcgGraph.setVisibility(View.GONE);
         tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
-
         tvSpo2 = (TextView) findViewById(R.id.tvSpo2);
         tvPulse = (TextView) findViewById(R.id.tvPulse);
         tvSystolic = (TextView) findViewById(R.id.tvSystolic);
@@ -174,10 +163,16 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         ArtemUsbEcgDeviceHelper.getInstance().reset();
     }
 
-    private void initArtemECGVisualiser() {
+    private void initECGVisualiserAndCallBacks() {
         ecgVisualiser = findViewById(R.id.Visualiser);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgVisualiser(ecgVisualiser);
-
+        /**
+         * we can set callbacks individual as well
+         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
+         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
+         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
+         * */
+        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgVisualiser(ecgVisualiser,this,this,this);
+        ArtemUsbEcgDeviceHelper.getInstance().setArtemMultiParaUpdatesCallback(this);
     }
 
     private void _onSerialPortClosed() {

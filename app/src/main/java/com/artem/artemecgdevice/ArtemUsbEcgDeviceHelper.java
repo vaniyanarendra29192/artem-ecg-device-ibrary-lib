@@ -143,7 +143,10 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         return this._usbService.isDeviceConnected();
     }
 
-    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {
+    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates,ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
+        this.artemUsbDeviceUpdates = artemUsbDeviceUpdates;
+        super.setArtemEcgUpdatesCallback(artemEcgUpdates);
+        super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
         super.setArtemEcgVisualiser(visualiser);
     }
 
