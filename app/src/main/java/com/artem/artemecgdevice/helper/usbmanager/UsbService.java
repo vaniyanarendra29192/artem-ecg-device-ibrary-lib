@@ -38,10 +38,8 @@ public class UsbService extends Service {
     public static final String ACTION_USB_DEVICE_NOT_WORKING = "com.felhr.connectivityservices.ACTION_USB_DEVICE_NOT_WORKING";
     public static final int MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG = 0;
     public static final int MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA = 1010;
-
     public static final int MESSAGE_USB_ATTACHED = 213;
     public static final int MESSAGE_USB_DETACHED = 214;
-    public static final int MESSAGE_FROM_SERIAL_PORT_FTDI = 1111;
     public static final int CTS_CHANGE = 1;
     public static final int DSR_CHANGE = 2;
     public static final int SERIAL_PORT_CONNECTED = 5;
@@ -109,14 +107,7 @@ public class UsbService extends Service {
             }
         }
     };
-    private UsbSerialInterface.UsbReadCallback mCallbackFTDI =
-            new UsbSerialInterface.UsbReadCallback() {
-                @Override
-                public void onReceivedData(byte[] arg0) {
-                    if (mHandler != null)
-                        mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_FTDI, arg0).sendToTarget();
-                }
-            };
+
     /*
      * State changes in the CTS line will be received here
      */
@@ -327,11 +318,7 @@ public class UsbService extends Service {
                      * UsbSerialInterface.FLOW_CONTROL_DSR_DTR only for CP2102 and FT232
                      */
                     serialPort.setFlowControl(UsbSerialInterface.FLOW_CONTROL_OFF);
-                    if (device.getManufacturerName().equals("FTDI")) {
-                        serialPort.read(mCallbackFTDI);
-                    } else {
-                        serialPort.read(mCallback);
-                    }
+                    serialPort.read(mCallback);
                     serialPort.getCTS(ctsCallback);
                     serialPort.getDSR(dsrCallback);
 

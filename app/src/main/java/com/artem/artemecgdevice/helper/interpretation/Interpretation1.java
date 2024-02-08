@@ -119,7 +119,13 @@ public class Interpretation1 {
 
         }
         anaaxis(poAxis);
-        return new InterpretationResult(String.valueOf(tanaDetails.get(1).getHrat()).split("\\.")[0], Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getSt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getRr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQtc()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getQrs()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getTaxis()))).toString());
+
+        String strHr = String.valueOf(intercommonhret).split("\\.")[0];
+        if (strHr.equals("0")) {
+            strHr = String.valueOf(tanaDetails.get(1).getHrat()).split("\\.")[0];
+        }
+        return new InterpretationResult(strHr, Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getSt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getRr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQtc()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getQrs()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getTaxis()))).toString());
+
 
     }
 

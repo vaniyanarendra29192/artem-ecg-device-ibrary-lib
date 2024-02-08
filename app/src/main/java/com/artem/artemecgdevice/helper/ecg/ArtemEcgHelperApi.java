@@ -17,13 +17,12 @@ public interface ArtemEcgHelperApi {
 
     void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates);
 
-    void startGeneratingEcgGraphWithVisualiser();
+    void startCollectingDataWithVisualiser();
 
     void startGeneratingEcgStripGraph();
 
-    void startMeasurementCalculation();
 
-    void startGeneratingEcgGraph();
+    void startCollectingData();
 
     void startGeneratingEcgStrip(String rawEcgData, String dataSeparator, Context context);
 

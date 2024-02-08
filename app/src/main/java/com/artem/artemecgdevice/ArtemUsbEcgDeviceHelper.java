@@ -123,17 +123,14 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         }
     }
 
-    public void startGeneratingEcgGraphWithVisualiser() {
-        super.startGeneratingEcgGraphWithVisualiser();
+    public void startCollectingDataWithVisualiser() {
+        super.startCollectingDataWithVisualiser();
     }
 
-    public void startGeneratingEcgGraph() {
-        super.startGeneratingEcgGraph();
+    public void startCollectingData() {
+        super.startCollectingData();
     }
 
-    public void startMeasurementCalculation() {
-        super.startMeasurementCalculation();
-    }
 
     public void reset() {
         super.reset();
@@ -143,7 +140,7 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         return this._usbService.isDeviceConnected();
     }
 
-    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates,ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
+    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates, ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
         this.artemUsbDeviceUpdates = artemUsbDeviceUpdates;
         super.setArtemEcgUpdatesCallback(artemEcgUpdates);
         super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
@@ -154,9 +151,11 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
         super.startGeneratingEcgStrip(rawEcgData, dataSeparator, mContext);
     }
 
+
     public boolean isSerialPortConnected() {
         return _isSerialPortConnected;
     }
+
 
     private class _UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
@@ -181,13 +180,10 @@ public class ArtemUsbEcgDeviceHelper extends ArtemEcgHelper {
                     artemEcgHelper.reset();
                     break;
                 case MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG:
-                    artemEcgHelper.addRawCdcEcgDataToSamples((byte[]) msg.obj);
+                    artemEcgHelper.processEcgData((byte[]) msg.obj);
                     break;
                 case MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA:
                     artemEcgHelper.addRawMultiParaDataToSamples((byte[]) msg.obj);
-                    break;
-                case UsbService.MESSAGE_FROM_SERIAL_PORT_FTDI:
-                    artemEcgHelper.addRawFtdiEcgDataToSamples((byte[]) msg.obj);
                     break;
                 case UsbService.SERIAL_PORT_CONNECTED:
                     if (artemUsbDeviceUpdates != null) {

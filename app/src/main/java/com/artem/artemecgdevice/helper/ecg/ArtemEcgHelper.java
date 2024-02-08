@@ -40,16 +40,15 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private final RawECGDataParser _rawECGDataParser = new RawECGDataParser();
     private final ConcurrentLinkedQueue<String> _plottingDataList = new ConcurrentLinkedQueue<>();
     private final List<double[]> _efWithoutScaleList = new ArrayList<>();
-    private final List<String> _listCollectingData = new ArrayList<>();
+    private final ConcurrentLinkedQueue<String> _listCollectingData = new ConcurrentLinkedQueue<>();
     private LinkedList<List<String>> _fileEcgSamplesWithScale;
     private ArtemEcgUpdates artemEcgUpdates;
     private ArtemMultiParaUpdates artemMultiParaUpdates;
     private ArtemVisualiserUpdates artemVisualiserUpdates;
-    private Runnable runEcgMeasurements;
+
     private FilterHelper _filterHelper = new FilterHelper();
-    private int _sampleCounter = 0;
     private ArtemECGVisualiser _artemECGVisualiser;
-    private boolean _ecgGenerateHasStarted = false;
+    private CurrentEcgProcessState _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
     private Runnable _plottingRunnable;
     private Runnable _dataProcessingRunnable;
     private ArtemECGVisualiser _artemStripECGVisualiser;
@@ -57,7 +56,6 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private int spo2Old = 0, pulseOld = 0;
 
     protected ArtemEcgHelper() {
-        _setRunnableMeasurements();
         _setPlottingRunnable();
         _setDataProcessingRunnable();
     }
@@ -74,7 +72,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private void _setPlottingRunnable() {
         _plottingRunnable = () -> {
             try {
-                if (!_ecgGenerateHasStarted) {
+                if (_currentEcgProcessState == CurrentEcgProcessState.LivePlotting) {
                     if (_plottingDataList.size() >= 1) {
                         List<String> tempList = new ArrayList<>();
                         while (!_plottingDataList.isEmpty()) {
@@ -153,7 +151,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     @Override
-    public void startGeneratingEcgGraphWithVisualiser() {
+    public void startCollectingDataWithVisualiser() {
         if (null != _artemECGVisualiser) {
             _artemECGVisualiser.changeView(ViewTypeVisualiser.generateGraph);
         }
@@ -174,17 +172,6 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
     }
 
-    @Override
-    public void startMeasurementCalculation() {
-        _nativeHandler.postDelayed(runEcgMeasurements, 0);
-    }
-
-    private void _updateVisualiserForGenerateEcg(String plottingData) {
-        this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
-        if (null != _artemECGVisualiser) {
-            _artemECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraph, plottingData);
-        }
-    }
 
     private void _loadLivePlottingViewInVisualiser() {
         if (_artemECGVisualiser != null) {
@@ -200,34 +187,69 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     private void _applyScalingFilterAndAddIntoPlottingList(ArtemEcgDeviceSample leadArray) {
-        if (!_ecgGenerateHasStarted) {
-            _plottingDataList.add(_commaSeparatedString(_filterHelper.getEcgFilteredSamples(leadArray, true)));
-        } else {
-            if (_sampleCounter != 5000) {
+        if (_currentEcgProcessState == CurrentEcgProcessState.LivePlotting) {
+            _plottingDataList.add(StringUtils.commaSeparatedString(_filterHelper.getEcgFilteredSamples(leadArray, true)));
+        } else if (_currentEcgProcessState == CurrentEcgProcessState.CollectingData) {
+            if (_efWithoutScaleList.size() < 5000) {
                 double[] filteredSample = _filterHelper.getEcgFilteredSamples(leadArray, false);
                 _efWithoutScaleList.add(filteredSample);
                 _listCollectingData.add(Arrays.stream(filteredSample).map(element -> _filterHelper.scale(element)).mapToObj(String::valueOf).collect(Collectors.joining(",")));
-                if (_listCollectingData.size() == 200) {
-                    _updateVisualiserForGenerateEcg(new Gson().toJson(_listCollectingData));
-                    _listCollectingData.clear();
-                }
-                _sampleCounter++;
+            } else if (_efWithoutScaleList.size() == 5000) {
+                _currentEcgProcessState = CurrentEcgProcessState.MeasurementCalculation;
+                stopRunnableThreadsForPlotting();
+                _calculateHrMeasurements();
             }
         }
     }
 
-    public void startGeneratingEcgGraph() {
-        _ecgGenerateHasStarted = false;
+    private void _calculateHrMeasurements() {
+        QRS qrs = new QRS();
+        try {
+            EcgsLeadData[] ecgLeadSamples = new EcgsLeadData[5000];
+            StringBuilder ecgRawDataBuilder = new StringBuilder();
+            for (int index = 0; index < _efWithoutScaleList.size(); index++) {
+                double[] withoutScaleSamples = _efWithoutScaleList.get(index);
+                ecgLeadSamples[index] = new EcgsLeadData(Arrays.stream(withoutScaleSamples).mapToInt(element -> (int) (element * 0.05)).toArray());
+                ecgRawDataBuilder.append(StringUtils.commaSeparatedString(withoutScaleSamples)).append("\n");
+            }
+            qrs._init(ecgLeadSamples);
+
+            artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs());
+            artemEcgUpdates.onRecordedRawEcgData(ecgRawDataBuilder.toString());
+            passDataToVisualiserForGenerateGraphCallbackUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void startCollectingData() {
         _rawEcgSamples.clear();
         _plottingDataList.clear();
         _efWithoutScaleList.clear();
         _listCollectingData.clear();
-        _sampleCounter = 0;
-        _ecgGenerateHasStarted = true;
+        _currentEcgProcessState = CurrentEcgProcessState.CollectingData;
     }
 
-    public void stopGeneratingEcgGraph() {
-        _ecgGenerateHasStarted = false;
+    private void passDataToVisualiserForGenerateGraphCallbackUpdate() {
+        _currentEcgProcessState = CurrentEcgProcessState.GeneratingGraph;
+        List<String> tempList = new ArrayList<>();
+        while (!_listCollectingData.isEmpty()) {
+            tempList.add(_listCollectingData.poll());
+            if (tempList.size() == 200) {
+                String plottingData = new Gson().toJson(tempList);
+                this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
+                if (null != _artemECGVisualiser) {
+                    _artemECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraph, plottingData);
+                }
+                tempList.clear();
+            }
+        }
+        _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
+    }
+
+
+    public void _changeCurrentEcgProcessState() {
+        _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
     }
 
     @Override
@@ -238,15 +260,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         _artemStripECGVisualiser.changeView(ViewTypeVisualiser.generateGraphStrip);
     }
 
-    public void addRawFtdiEcgDataToSamples(byte[] rawEcgBytes) {
+    public void processEcgData(byte[] rawEcgBytes) {
         if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
             _rawEcgSamples.addAll(_rawECGDataParser.ftdiRawEcgDataToSamples(rawEcgBytes));
-        }
-    }
-
-    public void addRawCdcEcgDataToSamples(byte[] rawEcgBytes) {
-        if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
-            _rawEcgSamples.add(_rawECGDataParser.cdcRawEcgDataToSamples(rawEcgBytes));
         }
     }
 
@@ -272,37 +288,14 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     public void reset() {
         _nativeHandler.removeCallbacks(_plottingRunnable);
         _nativeHandler.removeCallbacks(_dataProcessingRunnable);
-        _ecgGenerateHasStarted = false;
+        _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
         _rawEcgSamples.clear();
         _plottingDataList.clear();
         _efWithoutScaleList.clear();
         _listCollectingData.clear();
         _filterHelper = new FilterHelper();
-        _sampleCounter = 0;
         _loadLivePlottingViewInVisualiser();
     }
 
-    private String _commaSeparatedString(double[] doubleArray) {
-        return Arrays.stream(doubleArray).mapToObj(String::valueOf).collect(Collectors.joining(","));
-    }
 
-    private void _setRunnableMeasurements() {
-        runEcgMeasurements = () -> {
-            QRS qrs = new QRS();
-            try {
-                EcgsLeadData[] ecgLeadSamples = new EcgsLeadData[5000];
-                StringBuilder ecgRawDataBuilder = new StringBuilder();
-                for (int index = 0; index < _efWithoutScaleList.size(); index++) {
-                    double[] withoutScaleSamples = _efWithoutScaleList.get(index);
-                    ecgLeadSamples[index] = new EcgsLeadData(Arrays.stream(withoutScaleSamples).mapToInt(element -> (int) (element * 0.05)).toArray());
-                    ecgRawDataBuilder.append(_commaSeparatedString(withoutScaleSamples)).append("\n");
-                }
-                qrs._init(ecgLeadSamples);
-                artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs());
-                artemEcgUpdates.onRecordedRawEcgData(ecgRawDataBuilder.toString());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        };
-    }
 }

@@ -52,14 +52,6 @@ public class RawECGDataParser {
         }).toArray();
     }
 
-    public ArtemEcgDeviceSample cdcRawEcgDataToSamples(byte[] rawEcgBytes) {
-        int[] sample = _stringToIntArrayCdcRawData(new String(rawEcgBytes, StandardCharsets.UTF_8));
-        if (sample.length == 8) {
-            return new ArtemEcgDeviceSample(sample);
-        } else {
-            return new ArtemEcgDeviceSample();
-        }
-    }
 
     public ArtemMultiParaDeviceSample multiParaRawDataToSamples(byte[] rawMultiParaBytes) {
         return _rawByteToString(_decodeMultiParaRawData(rawMultiParaBytes));

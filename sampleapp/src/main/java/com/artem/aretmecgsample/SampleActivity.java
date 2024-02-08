@@ -34,6 +34,7 @@ import java.text.DecimalFormat;
 public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     Animation startAnimation;
     String imageBase64Graph, rawEcgData;
+    InterpretationResult interpretationResult;
     LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView, llMultiParaVitalView;
     SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
     Button btnEcgTestProcessRetry;
@@ -72,7 +73,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
                 System.runFinalization();
                 Runtime.getRuntime().gc();
                 System.gc();
-                ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgGraphWithVisualiser();
+                ArtemUsbEcgDeviceHelper.getInstance().startCollectingDataWithVisualiser();
                 btnStartEcgDevice.setEnabled(false);
                 btnGenerateEcgGraph.setEnabled(false);
                 btnStartEcgDevice.setTextColor(Color.parseColor("#9E9E9E"));
@@ -221,7 +222,15 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
         imageBase64Graph = base64GraphImage;
-        ArtemUsbEcgDeviceHelper.getInstance().startMeasurementCalculation();
+        ArtemUsbEcgDeviceHelper.getInstance().stopDevice();
+        this.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                _showEcgGraph(interpretationResult, imageBase64Graph);
+            }
+        });
+
+
     }
 
     @Override
@@ -236,9 +245,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     @Override
     public void onMeasurementData(InterpretationResult interpretationResult) {
-
-        _showEcgGraph(interpretationResult, imageBase64Graph);
-
+        this.interpretationResult =interpretationResult;
     }
 
     @Override

@@ -27,12 +27,12 @@ public class ArtemWebClient extends WebViewClient {
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
         if (Objects.equals(url, ArtemVisualiserConstants.plottingWebAsset)) {
-            ArtemUsbEcgDeviceHelper.getInstance().stopGeneratingEcgGraph();
+            ArtemUsbEcgDeviceHelper.getInstance()._changeCurrentEcgProcessState();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onPlottingWebpageLoadComplete();
             }
         } else if (Objects.equals(url, ArtemVisualiserConstants.generateGraphWebAsset)) {
-            ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgGraph();
+            ArtemUsbEcgDeviceHelper.getInstance().startCollectingData();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onGenerateEcgWebpageLoadComplete();
             }
