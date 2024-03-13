@@ -1,7 +1,9 @@
 package com.artem.aretmecgsample.sampleActivity.multipara;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
@@ -14,7 +16,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
@@ -32,9 +36,13 @@ import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.text.DecimalFormat;
 
-public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
+public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
     private InterpretationResult interpretationResult;
@@ -46,6 +54,11 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+    private StringBuilder deviceRawDataBuilder = new StringBuilder();
+    private Button btnStartRecording, btnStopRecording;
+    private boolean isRecordingStart;
+    private File saveFile;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +73,26 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     }
 
     private void setUpClickListeners() {
+        btnStartRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = true;
+                Toast.makeText(getApplicationContext(), "Start File Recording...", Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnStopRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = false;
+                Toast.makeText(getApplicationContext(), "Stop File Recording...", Toast.LENGTH_SHORT).show();
+                boolean isFileSaved = saveDeviceRawEcgDataToTextFile(deviceRawDataBuilder.toString());
+                if (isFileSaved) {
+                    deviceRawDataBuilder.setLength(0);
+                    shareFile(saveFile);
+                    Toast.makeText(getApplicationContext(), "File SuccessFully", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
         tvEcgDeviceConnectionInformation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -168,6 +201,8 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
         btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
         btnStartEcgDevice.startAnimation(startAnimation);
+        btnStartRecording = (Button) findViewById(R.id.btnStartRecording);
+        btnStopRecording = (Button) findViewById(R.id.btnStopRecording);
     }
 
 
@@ -300,6 +335,14 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         _setBloodPressureText(systolic, diastolic, mean);
     }
 
+    @Override
+    public void onNewMultiParaRawData(String rawData) {
+        if (isRecordingStart) {
+            deviceRawDataBuilder.append(rawData);
+        }
+
+    }
+
     private void _setSpo2PulseText(int spo2, int pulse) {
         this.tvSpo2.setText("SPO2 : " + spo2);
         this.tvPulse.setText("Pulse : " + pulse);
@@ -342,9 +385,34 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     }
 
+    private boolean saveDeviceRawEcgDataToTextFile(String rawEcgData) {
 
-    @Override
-    public void onUsbStatusChangeEvent(ArtemUsbDeviceStatus status) {
-
+        try {
+            FileStorageHelper _fileStorageHelper = new FileStorageHelper();
+            _fileStorageHelper.createDirectory();
+            saveFile = new File(_fileStorageHelper.getPath(),   System.currentTimeMillis() + ".txt");
+            if (!saveFile.exists()) {
+                saveFile.createNewFile();
+            }
+            FileOutputStream fOut = new FileOutputStream(saveFile, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(rawEcgData);
+            myOutWriter.close();
+            fOut.close();
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    private void shareFile(File file) {
+        Intent share = new Intent();
+        Uri apkURI = FileProvider.getUriForFile(BluetoothMultiParaActivity.this, BluetoothMultiParaActivity.this.getApplicationContext().getPackageName() + ".provider", file);
+        share.setDataAndType(apkURI, "application/pdf");
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setAction(Intent.ACTION_SEND);
+        share.putExtra(Intent.EXTRA_STREAM, apkURI);
+        Intent intent = Intent.createChooser(share, "Share Report");
+        startActivity(intent);
     }
 }

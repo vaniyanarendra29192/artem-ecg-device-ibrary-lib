@@ -1,7 +1,9 @@
 package com.artem.aretmecgsample.sampleActivity.multipara;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -10,9 +12,12 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
@@ -30,6 +35,10 @@ import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.text.DecimalFormat;
 
 public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
@@ -44,6 +53,10 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+    private StringBuilder deviceRawDataBuilder = new StringBuilder();
+    private Button btnStartRecording, btnStopRecording;
+    private boolean isRecordingStart;
+    private File saveFile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +68,26 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     }
 
     private void setUpClickListeners() {
+        btnStartRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = true;
+                Toast.makeText(getApplicationContext(), "Start File Recording...", Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnStopRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = false;
+                Toast.makeText(getApplicationContext(), "Stop File Recording...", Toast.LENGTH_SHORT).show();
+                boolean isFileSaved = saveDeviceRawEcgDataToTextFile(deviceRawDataBuilder.toString());
+                if (isFileSaved) {
+                    deviceRawDataBuilder.setLength(0);
+                    shareFile(saveFile);
+                    Toast.makeText(getApplicationContext(), "File SuccessFully", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
         btnGenerateEcgStrip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -158,6 +191,9 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         btnBloodPressure = (Button) findViewById(R.id.btnMeasureBP);
         btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
         btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
+        btnStartRecording = (Button) findViewById(R.id.btnStartRecording);
+        btnStopRecording = (Button) findViewById(R.id.btnStopRecording);
+
     }
 
     private void initECGVisualiserAndCallBacks() {
@@ -341,6 +377,14 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         _setBloodPressureText(systolic, diastolic, mean);
     }
 
+    @Override
+    public void onNewMultiParaRawData(String rawData) {
+        if (isRecordingStart) {
+            deviceRawDataBuilder.append(rawData);
+        }
+
+    }
+
     private void _setSpo2PulseText(int spo2, int pulse) {
         this.tvSpo2.setText("SPO2 : " + spo2);
         this.tvPulse.setText("Pulse : " + pulse);
@@ -354,4 +398,36 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     private void _setTemperatureText(double temperature) {
         this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
     }
+
+    private boolean saveDeviceRawEcgDataToTextFile(String rawEcgData) {
+
+        try {
+            FileStorageHelper _fileStorageHelper = new FileStorageHelper();
+            _fileStorageHelper.createDirectory();
+            saveFile = new File(_fileStorageHelper.getPath(),   System.currentTimeMillis() + ".txt");
+            if (!saveFile.exists()) {
+                saveFile.createNewFile();
+            }
+            FileOutputStream fOut = new FileOutputStream(saveFile, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(rawEcgData);
+            myOutWriter.close();
+            fOut.close();
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    private void shareFile(File file) {
+        Intent share = new Intent();
+        Uri apkURI = FileProvider.getUriForFile(UsbMultiParaActivity.this, UsbMultiParaActivity.this.getApplicationContext().getPackageName() + ".provider", file);
+        share.setDataAndType(apkURI, "application/pdf");
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setAction(Intent.ACTION_SEND);
+        share.putExtra(Intent.EXTRA_STREAM, apkURI);
+        Intent intent = Intent.createChooser(share, "Share Report");
+        startActivity(intent);
+    }
+
 }

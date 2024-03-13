@@ -235,6 +235,8 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     public void onSerialRead(byte[] data) {
         switch (this.deviceType) {
             case MULTIPARA:
+     //           Log.d("Raw Data Length : ", String.valueOf(data.length));
+     //           Log.d("Raw Data  : ", new String(data));
                 _bluetoothMultiParaRawDataConversion(data);
                 break;
             case ECG:

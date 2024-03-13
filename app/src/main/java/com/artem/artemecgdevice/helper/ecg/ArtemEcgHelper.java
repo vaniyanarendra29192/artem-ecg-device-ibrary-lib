@@ -381,6 +381,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     public void usbMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
+            this.artemMultiParaUpdates.onNewMultiParaRawData(artemMultiParaDeviceSample.getArtemEcgDeviceSample().toString()+","+artemMultiParaDeviceSample.getTemperature()+","+artemMultiParaDeviceSample.getSystolic()+","+artemMultiParaDeviceSample.getDiastolic()+","+artemMultiParaDeviceSample.getMean()+","+artemMultiParaDeviceSample.getPulse()+","+artemMultiParaDeviceSample.getSpo2()+"\n");
             if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
                 this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
@@ -404,6 +405,8 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     public void _bluetoothMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
         List<ArtemMultiParaDeviceSample> list = _rawECGDataParser._bluetoothMultiParaRawDataToSamples(rawMultiParaBytes);
         for (ArtemMultiParaDeviceSample artemMultiParaDeviceSample : list) {
+            this.artemMultiParaUpdates.onNewMultiParaRawData(artemMultiParaDeviceSample.getArtemEcgDeviceSample().toString()+","+artemMultiParaDeviceSample.getTemperature()+","+artemMultiParaDeviceSample.getSystolic()+","+artemMultiParaDeviceSample.getDiastolic()+","+artemMultiParaDeviceSample.getMean()+","+artemMultiParaDeviceSample.getPulse()+","+artemMultiParaDeviceSample.getSpo2()+"\n");
+
 
             if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());

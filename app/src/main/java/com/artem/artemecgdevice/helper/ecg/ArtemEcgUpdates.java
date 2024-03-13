@@ -16,4 +16,5 @@ public interface ArtemEcgUpdates {
 
     void onGenerateEcgDataAvailable(String newPlottingData);
 
+
 }
