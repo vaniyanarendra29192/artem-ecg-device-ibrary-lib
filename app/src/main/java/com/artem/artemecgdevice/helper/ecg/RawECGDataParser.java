@@ -1,11 +1,14 @@
 package com.artem.artemecgdevice.helper.ecg;
 
-import android.util.Base64;
-
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgDeviceSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
 
+import org.apache.commons.codec.binary.Base64;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,12 +20,17 @@ import java.util.stream.Collectors;
  *Created By Ankit
  **/
 public class RawECGDataParser {
-    StringBuilder sampleBuilder = new StringBuilder();
-    String buffer = "";
+    private final StringBuilder sampleBuilder = new StringBuilder();
     List<String> listIgnoresMultiPara = Arrays.asList("", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
     List<String> listIgnoresECG = Arrays.asList("", " ");
+    private byte[] bluetoothBufferArray = new byte[0];
+    private String buffer = "";
 
-    public List<ArtemEcgDeviceSample> ftdiRawEcgDataToSamples(byte[] rawEcgBytes) {
+    /**
+     * Description : USB Communication Mode
+     * ECG Raw data To Sample
+     */
+    public List<ArtemEcgDeviceSample> _usbEcgRawDataToSamples(byte[] rawEcgBytes) {
         sampleBuilder.append(buffer).append(new String(rawEcgBytes, StandardCharsets.UTF_8));
         if (sampleBuilder.length() > 10) {
             LinkedList<String> sampleList = new LinkedList<>(Arrays.asList(sampleBuilder.toString().split("@")));
@@ -30,7 +38,7 @@ public class RawECGDataParser {
             List<ArtemEcgDeviceSample> rawEcgSamples = new ArrayList<>();
 
             for (int index = 0; index < sampleList.size(); index++) {
-                int[] sample = _stringToIntArrayFTDI(sampleList.get(index));
+                int[] sample = _stringToIntArray(sampleList.get(index));
                 if (sample.length == 8) {
                     rawEcgSamples.add(new ArtemEcgDeviceSample(sample));
                 }
@@ -38,71 +46,71 @@ public class RawECGDataParser {
             sampleBuilder.setLength(0);
             return rawEcgSamples;
         }
-
         return new ArrayList<>();
     }
 
-    private int[] _stringToIntArrayFTDI(String sample) {
-        return Arrays.stream(sample.trim().replace("A,", "").split(",")).mapToInt(element -> {
-            try {
-                return Integer.parseInt(element);
-            } catch (NumberFormatException ex) {
-                return -1;
+    /**
+     * Description : Bluetooth Communication Mode
+     * ECG Raw data To Sample
+     */
+    public List<ArtemEcgDeviceSample> _bluetoothEcgRawDataToSamples(byte[] rawMultiParaBytes) {
+        List<ArtemEcgDeviceSample> sampleList = new ArrayList<>();
+        try {
+            ByteArrayOutputStream collectedBytesSample = new ByteArrayOutputStream();
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            byteArrayOutputStream.write(bluetoothBufferArray);
+            byteArrayOutputStream.write(rawMultiParaBytes);
+            for (byte byteSample : byteArrayOutputStream.toByteArray()) {
+                collectedBytesSample.write(byteSample);
+                if (byteSample == 10) {
+                    sampleList.add(_bluetoothEcgRawBytesParsing(_decodeBytes(collectedBytesSample.toByteArray())));
+                    collectedBytesSample.reset();
+                }
             }
-        }).toArray();
+            bluetoothBufferArray = collectedBytesSample.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return sampleList;
     }
 
-
-    public ArtemMultiParaDeviceSample multiParaRawDataToSamples(byte[] rawMultiParaBytes) {
-        return _rawByteToString(_decodeMultiParaRawData(rawMultiParaBytes));
+    /**
+     * Description : USB Communication Mode
+     * MultiPara Raw data To Sample
+     */
+    public ArtemMultiParaDeviceSample _usbMultiParaRawDataToSamples(byte[] rawMultiParaBytes) {
+        return _multiParaRawDataParsing(_decodeBytes(rawMultiParaBytes));
     }
 
-    private byte[] _decodeMultiParaRawData(byte[] rawMultiParaBytes) {
-        return Base64.decode((byte[]) rawMultiParaBytes, Base64.DEFAULT);
-    }
-
-    private int[] _stringToIntArrayCdcRawData(String sample) {
-        return Arrays.stream(sample.replace("A,", "").replace(",@\n", "").split(",")).mapToInt(element -> {
-            try {
-                return Integer.parseInt(element);
-            } catch (NumberFormatException ex) {
-                return -1;
+    /**
+     * Description : Bluetooth Communication Mode
+     * MultiPara Raw data To Sample
+     */
+    public List<ArtemMultiParaDeviceSample> _bluetoothMultiParaRawDataToSamples(byte[] rawMultiParaBytes) {
+        List<ArtemMultiParaDeviceSample> sampleList = new ArrayList<>();
+        try {
+            ByteArrayOutputStream collectedBytesSample = new ByteArrayOutputStream();
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            byteArrayOutputStream.write(bluetoothBufferArray);
+            byteArrayOutputStream.write(rawMultiParaBytes);
+            for (byte byteSample : byteArrayOutputStream.toByteArray()) {
+                collectedBytesSample.write(byteSample);
+                if (byteSample == 10) {
+                    sampleList.add(_multiParaRawDataParsing(_decodeBytes(collectedBytesSample.toByteArray())));
+                    collectedBytesSample.reset();
+                }
             }
-        }).toArray();
+
+            bluetoothBufferArray = collectedBytesSample.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
+        return sampleList;
     }
 
-    private int[] _stringToIntArrayFileRawData(String sample) {
-        return Arrays.stream(sample.split(",")).mapToInt(element -> {
-            try {
-                return (int) Double.parseDouble(element);
-            } catch (NumberFormatException ex) {
-                return -1;
-            }
-        }).toArray();
-    }
-
-
-    public List<ArtemEcgFileSample> fileRawEcgDataToSamples(String rawEcgString, String dataSeparator) {
-        return Arrays.stream(rawEcgString.split(dataSeparator)).map(element -> new ArtemEcgFileSample(_stringToIntArrayFileRawData(element))).collect(Collectors.toList());
-    }
-
-    int _applyLeftShiftOperation(int val1, int val2, int val3) {
-        return val1 << 16 | val2 << 8 | val3;
-    }
-
-    int _applyLeftShiftOperationTemperature(int val1, int val2) {
-        return val1 << 8 | val2;
-    }
-
-    int _applyXOROperation(int value) {
-        return value ^ 0x800000;
-    }
-
-    int _convertHexToInt(byte value) {
-        return value & 0xFF;
-    }
-
-    public ArtemMultiParaDeviceSample _rawByteToString(byte[] rawByteArray) {
+    public ArtemMultiParaDeviceSample _multiParaRawDataParsing(byte[] rawByteArray) {
         try {
             if (rawByteArray.length != 0) {
                 int byte0 = _convertHexToInt(rawByteArray[0]);
@@ -129,22 +137,14 @@ public class RawECGDataParser {
                 int byte21 = _convertHexToInt(rawByteArray[21]);
                 int byte22 = _convertHexToInt(rawByteArray[22]);
                 int byte23 = _convertHexToInt(rawByteArray[23]);
-                int ch1 = _applyLeftShiftOperation(byte0, byte1, byte2);
-                int ch2 = _applyLeftShiftOperation(byte3, byte4, byte5);
-                int ch3 = _applyLeftShiftOperation(byte6, byte7, byte8);
-                int ch4 = _applyLeftShiftOperation(byte9, byte10, byte11);
-                int ch5 = _applyLeftShiftOperation(byte12, byte13, byte14);
-                int ch6 = _applyLeftShiftOperation(byte15, byte16, byte17);
-                int ch7 = _applyLeftShiftOperation(byte18, byte19, byte20);
-                int ch8 = _applyLeftShiftOperation(byte21, byte22, byte23);
-                int ch1_XOR = _applyXOROperation(ch1);
-                int ch2_XOR = _applyXOROperation(ch2);
-                int ch3_XOR = _applyXOROperation(ch3);
-                int ch4_XOR = _applyXOROperation(ch4);
-                int ch5_XOR = _applyXOROperation(ch5);
-                int ch6_XOR = _applyXOROperation(ch6);
-                int ch7_XOR = _applyXOROperation(ch7);
-                int ch8_XOR = _applyXOROperation(ch8);
+                int ch1 = _applyLeftShiftOperationWithXOR(byte0, byte1, byte2);
+                int ch2 = _applyLeftShiftOperationWithXOR(byte3, byte4, byte5);
+                int ch3 = _applyLeftShiftOperationWithXOR(byte6, byte7, byte8);
+                int ch4 = _applyLeftShiftOperationWithXOR(byte9, byte10, byte11);
+                int ch5 = _applyLeftShiftOperationWithXOR(byte12, byte13, byte14);
+                int ch6 = _applyLeftShiftOperationWithXOR(byte15, byte16, byte17);
+                int ch7 = _applyLeftShiftOperationWithXOR(byte18, byte19, byte20);
+                int ch8 = _applyLeftShiftOperationWithXOR(byte21, byte22, byte23);
                 int byte24 = _convertHexToInt(rawByteArray[24]);
                 int byte25 = _convertHexToInt(rawByteArray[25]);
                 int temperatureCalculated = _applyLeftShiftOperationTemperature(byte25, byte24);
@@ -158,20 +158,76 @@ public class RawECGDataParser {
                 int byte28 = _convertHexToInt(rawByteArray[28]);
                 int byte29 = _convertHexToInt(rawByteArray[29]);
                 int byte30 = _convertHexToInt(rawByteArray[30]);
-
-                int[] sample = _stringToIntArrayCdcRawData("A," + ch1_XOR + "," + ch2_XOR + "," + ch3_XOR + "," + ch4_XOR + "," + ch5_XOR + "," + ch6_XOR + "," + ch7_XOR + "," + ch8_XOR);
-                ArtemEcgDeviceSample artemEcgDeviceSample;
-                if (sample.length == 8) {
-                    artemEcgDeviceSample = new ArtemEcgDeviceSample(sample);
-                } else {
-                    artemEcgDeviceSample = new ArtemEcgDeviceSample();
-                }
+                int[] sample = {ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8};
+                ArtemEcgDeviceSample artemEcgDeviceSample = new ArtemEcgDeviceSample(sample);
                 return new ArtemMultiParaDeviceSample(artemEcgDeviceSample, byte26, byte27, byte28, byte30, byte29, temperatureStore);
             }
         } catch (Exception e) {
             return new ArtemMultiParaDeviceSample();
         }
         return new ArtemMultiParaDeviceSample();
+    }
+
+    public ArtemEcgDeviceSample _bluetoothEcgRawBytesParsing(byte[] rawByteArray) {
+        try {
+            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(rawByteArray);
+            while (byteArrayInputStream.available() > 0) {
+                int ch1 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch2 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch3 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch4 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch5 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch6 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch7 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int ch8 = _applyLeftShiftOperationWithXOR(byteArrayInputStream.read(), byteArrayInputStream.read(), byteArrayInputStream.read());
+                int[] sample = {ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8};
+                return new ArtemEcgDeviceSample(sample);
+            }
+
+        } catch (Exception e) {
+            return new ArtemEcgDeviceSample();
+        }
+        return new ArtemEcgDeviceSample();
+    }
+
+    private int[] _stringToIntArray(String sample) {
+        return Arrays.stream(sample.trim().replace("A,", "").split(",")).mapToInt(element -> {
+            try {
+                return Integer.parseInt(element);
+            } catch (NumberFormatException ex) {
+                return -1;
+            }
+        }).toArray();
+    }
+
+    private byte[] _decodeBytes(byte[] bytes) {
+        return Base64.decodeBase64(bytes);
+    }
+
+    private int[] _stringToIntArrayFileRawData(String sample) {
+        return Arrays.stream(sample.split(",")).mapToInt(element -> {
+            try {
+                return (int) Double.parseDouble(element);
+            } catch (NumberFormatException ex) {
+                return -1;
+            }
+        }).toArray();
+    }
+
+    public List<ArtemEcgFileSample> fileRawEcgDataToSamples(String rawEcgString, String dataSeparator) {
+        return Arrays.stream(rawEcgString.split(dataSeparator)).map(element -> new ArtemEcgFileSample(_stringToIntArrayFileRawData(element))).collect(Collectors.toList());
+    }
+
+    int _applyLeftShiftOperationWithXOR(int val1, int val2, int val3) {
+        return (val1 << 16 | val2 << 8 | val3) ^ 0x800000;
+    }
+
+    int _applyLeftShiftOperationTemperature(int val1, int val2) {
+        return val1 << 8 | val2;
+    }
+
+    int _convertHexToInt(byte value) {
+        return value & 0xFF;
     }
 
 }

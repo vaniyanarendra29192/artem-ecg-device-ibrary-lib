@@ -4,14 +4,15 @@ plugins {
 
 android {
     namespace = "com.artem.artemecgdevice"
-    compileSdk = 33
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 29
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
+        multiDexEnabled = true
         setProperty("archivesBaseName", "artem_ecg_device_library")
     }
 
@@ -50,6 +51,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.4.3"
@@ -66,6 +68,7 @@ dependencies {
     implementation("com.squareup.okio:okio:3.6.0")
     implementation("com.annimon:stream:1.2.2")
     implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
-    implementation("androidx.activity:activity-compose:1.8.1")
+    implementation(files("libs/commons-codec-1.10.jar"))
+    implementation("androidx.multidex:multidex:2.0.1")
+
 }

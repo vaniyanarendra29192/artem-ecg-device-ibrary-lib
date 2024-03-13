@@ -16,7 +16,6 @@ public class ArtemMultiParaDeviceSample {
     }
 
     public ArtemMultiParaDeviceSample() {
-
     }
 
     public ArtemEcgDeviceSample getArtemEcgDeviceSample() {

@@ -12,15 +12,25 @@
         <activity
             android:name=".DeviceSelectionActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <activity
-            android:name=".SampleActivity"
+            android:name=".sampleActivity.ecg.UsbEcgActivity"
             android:exported="true" />
+        <activity
+            android:name=".sampleActivity.multipara.UsbMultiParaActivity"
+            android:exported="true" />
+        <activity
+            android:name=".sampleActivity.multipara.BluetoothMultiParaActivity"
+            android:exported="true" />
+        <activity
+            android:name=".sampleActivity.ecg.BluetoothEcgActivity"
+            android:exported="true" />
+
 
     </application>
 

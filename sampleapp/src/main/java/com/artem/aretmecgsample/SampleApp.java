@@ -1,10 +1,10 @@
 package com.artem.aretmecgsample;
 
 
-
 import android.app.Application;
 
-import com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper;
+import com.artem.artemecgdevice.ArtemBluetoothDeviceHelper;
+import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 
 /***
@@ -14,6 +14,6 @@ public class SampleApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        ArtemUsbEcgDeviceHelper.initialize(getApplicationContext(), DeviceType.ECG);
+        ArtemDeviceHelper.initialize(getApplicationContext());
     }
 }

@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 /***
  *Created By Ankit
  **/
+
 public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private final Handler _nativeHandler = new Handler();
     private final LinkedList<ArtemEcgDeviceSample> _rawEcgSamples = new LinkedList<>();
@@ -45,7 +46,6 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private ArtemEcgUpdates artemEcgUpdates;
     private ArtemMultiParaUpdates artemMultiParaUpdates;
     private ArtemVisualiserUpdates artemVisualiserUpdates;
-
     private FilterHelper _filterHelper = new FilterHelper();
     private ArtemECGVisualiser _artemECGVisualiser;
     private CurrentEcgProcessState _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
@@ -55,20 +55,18 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     private String temperatureOld = "0";
     private int spo2Old = 0, pulseOld = 0;
 
+
+    /**
+     * Constructor
+     */
     protected ArtemEcgHelper() {
         _setPlottingRunnable();
         _setDataProcessingRunnable();
     }
 
-    private void _setDataProcessingRunnable() {
-        _dataProcessingRunnable = () -> {
-            while (_rawEcgSamples.size() != 0) {
-                _applyScalingFilterAndAddIntoPlottingList(_rawEcgSamples.removeFirst());
-            }
-            _nativeHandler.postDelayed(_dataProcessingRunnable, 0);
-        };
-    }
-
+    /**
+     * set Runnable For Plotting.
+     */
     private void _setPlottingRunnable() {
         _plottingRunnable = () -> {
             try {
@@ -89,16 +87,22 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         };
     }
 
-    public void startRunnableThreadsForPlotting() {
-        _nativeHandler.postDelayed(_dataProcessingRunnable, 0);
-        _nativeHandler.postDelayed(_plottingRunnable, 0);
+    /**
+     * set Runnable For Data Processing..
+     */
+    private void _setDataProcessingRunnable() {
+        _dataProcessingRunnable = () -> {
+            while (_rawEcgSamples.size() != 0) {
+                _applyScalingFilterAndAddIntoPlottingList(_rawEcgSamples.removeFirst());
+            }
+            _nativeHandler.postDelayed(_dataProcessingRunnable, 0);
+        };
     }
 
-    public void stopRunnableThreadsForPlotting() {
-        _nativeHandler.removeCallbacks(_dataProcessingRunnable);
-        _nativeHandler.removeCallbacks(_plottingRunnable);
-    }
-
+    /**
+     * Description : set ArtemEcgVisualiser &  JS Interface in Native Application
+     * also set Live Plotting URL in webview
+     */
     @Override
     public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser) {
         _artemECGVisualiser = visualiser;
@@ -106,10 +110,24 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         _loadLivePlottingViewInVisualiser();
     }
 
+    /**
+     * Description : Load live plotting URL in Visualiser
+     * Case 1 : when initialize the Visualiser.
+     * Case 2 : when reset the library.
+     */
+    private void _loadLivePlottingViewInVisualiser() {
+        if (_artemECGVisualiser != null) {
+            _artemECGVisualiser.changeView(ViewTypeVisualiser.livePlotting);
+        }
+    }
+
+    /**
+     * Description : set ArtemEcgVisualiser properties
+     */
     private ArtemECGVisualiser setArtemEcgVisualiserSettings(ArtemECGVisualiser visualiser) {
         visualiser.getSettings().setJavaScriptEnabled(true);
         visualiser.setWebChromeClient(new WebChromeClient());
-        visualiser.setWebViewClient(new ArtemWebClient(this.artemVisualiserUpdates));
+        visualiser.setWebViewClient(new ArtemWebClient(this.artemVisualiserUpdates, this));
         visualiser.getSettings().setLoadsImagesAutomatically(true);
         visualiser.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         visualiser.getSettings().setLoadWithOverviewMode(true);
@@ -135,21 +153,67 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         return visualiser;
     }
 
+
+    /**
+     * set callback for ECG
+     * e.g : onEcgGraphGenerated, onEcgStripGraphGenerated, onRecordedRawEcgData,
+     * onMeasurementData, onNewPlottingDataAvailable, onGenerateEcgDataAvailable
+     */
+
     @Override
     public void setArtemEcgUpdatesCallback(ArtemEcgUpdates artemEcgUpdates) {
         this.artemEcgUpdates = artemEcgUpdates;
     }
 
+    /**
+     * set callback for ECG
+     * e.g : onSpo2PulseAvailable, onTemperatureData, onBloodPressureData.
+     */
     @Override
     public void setArtemMultiParaUpdatesCallback(ArtemMultiParaUpdates artemMultiParaUpdates) {
         this.artemMultiParaUpdates = artemMultiParaUpdates;
     }
 
+    /**
+     * set callback for ECG
+     * e.g : onPlottingWebpageLoadComplete, onGenerateEcgWebpageLoadComplete, onGenerateEcgStripWebpageLoadComplete.
+     */
     @Override
     public void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates) {
         this.artemVisualiserUpdates = artemVisualiserUpdates;
     }
 
+
+    /**
+     * start both thread once
+     * serial port connected in USB
+     * OR
+     * Bluetooth Connected
+     */
+    public void startRunnableThreadsForPlotting() {
+        _nativeHandler.postDelayed(_dataProcessingRunnable, 0);
+        _nativeHandler.postDelayed(_plottingRunnable, 0);
+    }
+
+    /**
+     * stop both thread once
+     * case 1 : serial port close in USB
+     * case 2 : disconnected bluetooth
+     * case 3 : After CollectingData Done & Before Start Measurements;
+     */
+    public void stopRunnableThreadsForPlotting() {
+        _nativeHandler.removeCallbacks(_dataProcessingRunnable);
+        _nativeHandler.removeCallbacks(_plottingRunnable);
+    }
+
+
+
+
+    /**
+     * Description : initiate Generate ECG Process
+     *               Load html Page for Generate ECG Graph
+     *               once Page Load complete start Collecting Data
+     */
     @Override
     public void startCollectingDataWithVisualiser() {
         if (null != _artemECGVisualiser) {
@@ -157,6 +221,20 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
     }
 
+    /**
+     * Description : once html Page Load complete start Collecting Data
+     */
+    public void startCollectingData() {
+        _rawEcgSamples.clear();
+        _plottingDataList.clear();
+        _efWithoutScaleList.clear();
+        _listCollectingData.clear();
+        _currentEcgProcessState = CurrentEcgProcessState.CollectingData;
+    }
+
+    /**
+     * Description : start generating ECG Strip by using Collected Raw Data. (5000 Sample)
+     */
     @Override
     public void startGeneratingEcgStripGraph() {
         if (_artemStripECGVisualiser != null) {
@@ -173,12 +251,11 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
 
-    private void _loadLivePlottingViewInVisualiser() {
-        if (_artemECGVisualiser != null) {
-            _artemECGVisualiser.changeView(ViewTypeVisualiser.livePlotting);
-        }
-    }
 
+
+    /**
+     * Description : For Live Plotting, pass the ECG sample in JS Interface.
+     */
     private void _updateVisualiserForLivePlotting(String plottingData) {
         this.artemEcgUpdates.onNewPlottingDataAvailable(plottingData);
         if (null != _artemECGVisualiser) {
@@ -186,22 +263,31 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
     }
 
+    /**
+     * Description : In Live Plotting & Collecting Data Process Apply Scale & filter into Raw ECG Sample
+     *               This method used in Runnable for DataProcessing thread.
+     */
     private void _applyScalingFilterAndAddIntoPlottingList(ArtemEcgDeviceSample leadArray) {
         if (_currentEcgProcessState == CurrentEcgProcessState.LivePlotting) {
             _plottingDataList.add(StringUtils.commaSeparatedString(_filterHelper.getEcgFilteredSamples(leadArray, true)));
         } else if (_currentEcgProcessState == CurrentEcgProcessState.CollectingData) {
             if (_efWithoutScaleList.size() < 5000) {
+
                 double[] filteredSample = _filterHelper.getEcgFilteredSamples(leadArray, false);
                 _efWithoutScaleList.add(filteredSample);
                 _listCollectingData.add(Arrays.stream(filteredSample).map(element -> _filterHelper.scale(element)).mapToObj(String::valueOf).collect(Collectors.joining(",")));
             } else if (_efWithoutScaleList.size() == 5000) {
                 _currentEcgProcessState = CurrentEcgProcessState.MeasurementCalculation;
-                stopRunnableThreadsForPlotting();
                 _calculateHrMeasurements();
             }
         }
     }
 
+    /**
+     * Description : Calculate Measurements
+     *               Once Process state (CollectingData) Done
+     *               pass Measurements & Raw ECG Data (5000 Sample) to callback
+     */
     private void _calculateHrMeasurements() {
         QRS qrs = new QRS();
         try {
@@ -222,14 +308,12 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
     }
 
-    public void startCollectingData() {
-        _rawEcgSamples.clear();
-        _plottingDataList.clear();
-        _efWithoutScaleList.clear();
-        _listCollectingData.clear();
-        _currentEcgProcessState = CurrentEcgProcessState.CollectingData;
-    }
 
+
+    /**
+     * Description : initiate process state GeneratingGraph
+     *               pass data to visualizer for ECG Graph
+     */
     private void passDataToVisualiserForGenerateGraphCallbackUpdate() {
         _currentEcgProcessState = CurrentEcgProcessState.GeneratingGraph;
         List<String> tempList = new ArrayList<>();
@@ -248,10 +332,17 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
 
-    public void _changeCurrentEcgProcessState() {
+    /**
+     * Description : change process state = LivePlotting
+     */
+    public void changeCurrentEcgProcessState() {
         _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
     }
 
+    /**
+     * Description : ECG Strip is generated by using ECG raw Data (5000) Sample.
+     *               call from UI
+     */
     @Override
     public void startGeneratingEcgStrip(String rawEcgData, String dataSeparator, Context context) {
         _artemStripECGVisualiser = setArtemEcgVisualiserSettings(new ArtemECGVisualiser(context));
@@ -260,15 +351,36 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         _artemStripECGVisualiser.changeView(ViewTypeVisualiser.generateGraphStrip);
     }
 
-    public void processEcgData(byte[] rawEcgBytes) {
+
+    /**
+     * Description : USB Communication Mode
+     *               ECG Raw data Conversion
+     */
+    public void usbEcgRawDataConversion(byte[] rawEcgBytes) {
         if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
-            _rawEcgSamples.addAll(_rawECGDataParser.ftdiRawEcgDataToSamples(rawEcgBytes));
+            _rawEcgSamples.addAll(_rawECGDataParser._usbEcgRawDataToSamples(rawEcgBytes));
         }
     }
 
-    public void addRawMultiParaDataToSamples(byte[] rawMultiParaBytes) {
+    /**
+     * Description : Bluetooth Communication Mode
+     *               ECG Raw data Conversion
+     */
+    public void _bluetoothEcgRawDataConversion(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
-            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser.multiParaRawDataToSamples(rawMultiParaBytes);
+            List<ArtemEcgDeviceSample> list = _rawECGDataParser._bluetoothEcgRawDataToSamples(rawMultiParaBytes);
+            _rawEcgSamples.addAll(list);
+        }
+    }
+
+
+    /**
+     * Description : USB Communication Mode
+     *               MultiPara Raw data Conversion
+     */
+    public void usbMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
+        if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
+            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
             if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
                 this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
                 this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
@@ -285,6 +397,35 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
     }
 
+    /**
+     * Description : Bluetooth Communication Mode
+     *               MultiPara Raw data Conversion
+     */
+    public void _bluetoothMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
+        List<ArtemMultiParaDeviceSample> list = _rawECGDataParser._bluetoothMultiParaRawDataToSamples(rawMultiParaBytes);
+        for (ArtemMultiParaDeviceSample artemMultiParaDeviceSample : list) {
+
+            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
+                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
+            }
+            if (artemMultiParaDeviceSample.getSystolic() != 0) {
+                this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+            }
+            if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
+                this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+                spo2Old = artemMultiParaDeviceSample.getSpo2();
+                pulseOld = artemMultiParaDeviceSample.getPulse();
+            }
+            _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+        }
+    }
+
+    /**
+     * Description : reset All
+     * Case 1 : USB detached
+     * Case 2 : From Application when required
+     */
     public void reset() {
         _nativeHandler.removeCallbacks(_plottingRunnable);
         _nativeHandler.removeCallbacks(_dataProcessingRunnable);

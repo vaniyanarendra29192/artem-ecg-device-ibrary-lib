@@ -4,7 +4,7 @@ import android.graphics.Bitmap;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper;
+import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 
 import java.util.Objects;
 
@@ -13,9 +13,11 @@ import java.util.Objects;
  **/
 public class ArtemWebClient extends WebViewClient {
     private final ArtemVisualiserUpdates artemVisualiserUpdates;
+    private final ArtemEcgHelper artemEcgHelper;
 
-    public ArtemWebClient(ArtemVisualiserUpdates artemVisualiserUpdates) {
+    public ArtemWebClient(ArtemVisualiserUpdates artemVisualiserUpdates,ArtemEcgHelper artemEcgHelper) {
         this.artemVisualiserUpdates = artemVisualiserUpdates;
+        this.artemEcgHelper = artemEcgHelper;
     }
 
     @Override
@@ -27,17 +29,17 @@ public class ArtemWebClient extends WebViewClient {
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
         if (Objects.equals(url, ArtemVisualiserConstants.plottingWebAsset)) {
-            ArtemUsbEcgDeviceHelper.getInstance()._changeCurrentEcgProcessState();
+            artemEcgHelper.changeCurrentEcgProcessState();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onPlottingWebpageLoadComplete();
             }
         } else if (Objects.equals(url, ArtemVisualiserConstants.generateGraphWebAsset)) {
-            ArtemUsbEcgDeviceHelper.getInstance().startCollectingData();
+            artemEcgHelper.startCollectingData();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onGenerateEcgWebpageLoadComplete();
             }
         } else if (Objects.equals(url, ArtemVisualiserConstants.generateStripGraphWebAsset)) {
-            ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgStripGraph();
+            artemEcgHelper.startGeneratingEcgStripGraph();
             if (artemVisualiserUpdates != null) {
                 artemVisualiserUpdates.onGenerateEcgStripWebpageLoadComplete();
             }

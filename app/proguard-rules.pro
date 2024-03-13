@@ -22,13 +22,31 @@
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
 public *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper{
+-keepclasseswithmembers class com.artem.artemecgdevice.ArtemUsbDeviceHelper{
+public *;
+private *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.ArtemBluetoothDeviceHelper{
+public *;
+private *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.ArtemDeviceHelper{
 public *;
 private *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus{
 public *;
 }
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.DeviceScanListener{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack{
+public *;
+}
+
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates{
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.interpretation.InterpretationResult{
@@ -55,6 +73,12 @@ public *;
 public *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.EcgCommand{
+public *;
+}
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError{
 public *;
 }
 -allowaccessmodification

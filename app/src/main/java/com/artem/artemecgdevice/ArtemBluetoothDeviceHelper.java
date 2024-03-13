@@ -1,0 +1,352 @@
+package com.artem.artemecgdevice;
+
+import android.Manifest;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.IBinder;
+import android.util.Log;
+
+import androidx.annotation.RequiresApi;
+
+import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
+import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
+import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil;
+import com.artem.artemecgdevice.helper.bluetoothUtils.DeviceScanListener;
+import com.artem.artemecgdevice.helper.bluetoothUtils.EcgBluetoothConstant;
+import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
+import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialService;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialSocket;
+import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
+import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
+import com.artem.artemecgdevice.helper.usbmanager.EcgCommand;
+import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
+import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
+import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayDeque;
+
+
+/***
+ *Created By Ankit
+ **/
+
+public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListener {
+
+    private final Context mContext;
+    private final DeviceType deviceType;
+    private BluetoothConnectionCallBack bluetoothCallBack;
+    private SerialService _serialService;
+    private Connected connected = Connected.False;
+    private BluetoothAdapter bluetoothAdapter;
+
+    ArtemBluetoothDeviceHelper(Context context, DeviceType deviceType) {
+        super();
+        this.bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+        this.mContext = context;
+        this.deviceType = deviceType;
+        _startService();
+    }
+
+    public void setArtemEcgUpdatesCallback(ArtemEcgUpdates artemEcgUpdates) {
+        super.setArtemEcgUpdatesCallback(artemEcgUpdates);
+    }
+
+    public void setArtemMultiParaUpdatesCallback(ArtemMultiParaUpdates artemMultiParaUpdates) {
+        super.setArtemMultiParaUpdatesCallback(artemMultiParaUpdates);
+    }
+
+    public void setArtemBluetoothDeviceUpdatesCallback(BluetoothConnectionCallBack bluetoothCallBack) {
+        this.bluetoothCallBack = bluetoothCallBack;
+    }
+
+    public void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates) {
+        super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
+    }
+
+    private void _startService() {
+        Intent startService = new Intent(mContext, SerialService.class);
+        mContext.startService(startService);
+        Intent bindingIntent = new Intent(mContext, SerialService.class);
+        mContext.bindService(bindingIntent, this, Context.BIND_AUTO_CREATE);
+    }
+
+    private void connectionEstablish(String address) {
+        if (_serialService != null) {
+            try {
+                BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+                BluetoothDevice device = bluetoothAdapter.getRemoteDevice(address);
+                connected = Connected.Pending;
+                SerialSocket socket = new SerialSocket(mContext, device);
+                this._serialService.connect(socket);
+            } catch (Exception e) {
+                onSerialConnectError(String.valueOf(e));
+            }
+        }
+    }
+
+
+    public void disconnectDevice() {
+        disconnect();
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    public void connectDevice() {
+
+        if (!isBluetoothEnabled()) {
+            this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.bluetoothIsNotEnable);
+        } else if (isBluetoothPermissionGranted()) {
+            this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.permissionNotGranted);
+        } else {
+            _startScanning();
+
+        }
+    }
+
+    private void _startScanning() {
+        BluetoothUtil.startScan(this.bluetoothAdapter, this.deviceType, new DeviceScanListener() {
+            @Override
+            public void onScanStart() {
+            }
+
+            @Override
+            public void onDeviceFound(BluetoothDevice device) {
+                connectionEstablish(device.getAddress());
+            }
+
+            @Override
+            public void onScanFinish() {
+            }
+        });
+    }
+
+    public DeviceType getDeviceType() {
+        return this.deviceType;
+    }
+
+    public void sendMultiParaCommand(MultiParaCommand command) {
+        this._serialService.write(command.getBytes());
+    }
+
+    public void sendEcgCommand(EcgCommand command) {
+        switch (command) {
+            case startECG:
+                EcgBluetoothConstant.startCommand = true;
+                this._serialService.write(command.getBytes());
+                break;
+            case stopECG:
+                EcgBluetoothConstant.stopCommand = true;
+                this._serialService.write(command.getBytes());
+                break;
+
+            case pairECG:
+                EcgBluetoothConstant.pairCommand = true;
+                this._serialService.write(command.getBytes());
+                break;
+        }
+    }
+
+
+    private void disconnect() {
+        connected = Connected.False;
+        this._serialService.disconnect();
+        stopRunnableThreadsForPlotting();
+    }
+
+    public void startCollectingDataWithVisualiser() {
+        super.startCollectingDataWithVisualiser();
+    }
+
+    public void startCollectingData() {
+        super.startCollectingData();
+    }
+
+    public void reset() {
+        super.reset();
+    }
+
+    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates, BluetoothConnectionCallBack bluetoothConnectionCallBack) {
+        super.setArtemEcgUpdatesCallback(artemEcgUpdates);
+        super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
+        super.setArtemEcgVisualiser(visualiser);
+        setArtemBluetoothDeviceUpdatesCallback(bluetoothConnectionCallBack);
+    }
+
+    public void startGeneratingEcgStrip(String rawEcgData, String dataSeparator) {
+        super.startGeneratingEcgStrip(rawEcgData, dataSeparator, mContext);
+    }
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder binder) {
+        this._serialService = ((SerialService.SerialBinder) binder).getService();
+        this._serialService.attach(this);
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+
+    }
+
+
+    @Override
+    public void onSerialConnectError(String error) {
+        Log.d("call :  ", "onSerialConnectError");
+        this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.other);
+        disconnect();
+    }
+    @Override
+    public void onSerialDisconnect() {
+        Log.d("call :  ", "onSerialDisconnect");
+        this.bluetoothCallBack.onConnectionLost();
+
+    }
+
+
+    @Override
+    public void onSerialConnect() {
+        Log.d("call :  ", "onSerialConnect");
+        connected = Connected.True;
+
+        switch (this.deviceType) {
+            case MULTIPARA:
+                startRunnableThreadsForPlotting();
+                this.bluetoothCallBack.onConnectionSuccessFul();
+
+                break;
+            case ECG:
+
+                break;
+        }
+
+    }
+
+    @Override
+    public void onSerialRead(byte[] data) {
+        switch (this.deviceType) {
+            case MULTIPARA:
+                _bluetoothMultiParaRawDataConversion(data);
+                break;
+            case ECG:
+                _bluetoothECGRawDataManipulation(data);
+                break;
+        }
+    }
+
+    private void _bluetoothECGRawDataManipulation(byte[] rawBytes) {
+        if (rawBytes.length == EcgBluetoothConstant.sampleLength330) {
+            _bluetoothEcgRawDataConversion(rawBytes);
+        } else if (rawBytes.length == EcgBluetoothConstant.sampleLength660) {
+            _bluetoothEcgRawDataConversion(rawBytes);
+        } else if (rawBytes.length < EcgBluetoothConstant.sampleLength100) {
+            _identifyingDeviceMessageCommandPassAcknowledgement(rawBytes);
+        }
+    }
+
+    private void _identifyingDeviceMessageCommandPassAcknowledgement(byte[] rawBytes) {
+        String deviceMessage = new String(rawBytes);
+        Log.d("device msg : ", deviceMessage);
+        if (deviceMessage.contains(EcgBluetoothConstant.isDeviceRequestForPairing)) {
+            sendEcgCommand(EcgCommand.pairECG);
+        } else if (rawBytes.length == EcgBluetoothConstant.sampleLength24) {
+            _identifyingCommandPassAcknowledgement(deviceMessage);
+        }
+    }
+
+    private void _identifyingCommandPassAcknowledgement(String deviceMessage) {
+        if (EcgBluetoothConstant.pairCommand) {
+            _passCallBackConnectionSuccessFul(deviceMessage);
+        } else if (EcgBluetoothConstant.startCommand) {
+            _passCallBackStartSuccessFul(deviceMessage);
+        } else if (EcgBluetoothConstant.stopCommand) {
+            _passCallBackStopSuccessFul(deviceMessage);
+        }
+    }
+
+    private void _passCallBackStopSuccessFul(String msg) {
+        try {
+            JSONObject jsonObject = new JSONObject(msg);
+            if (jsonObject.get("Status").equals("Accepted!")) {
+                Log.d("call :: ", "onDeviceStop Accepted");
+                EcgBluetoothConstant.stopCommand = false;
+                this.bluetoothCallBack.onStopCaptureECG();
+                return;
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    private void _passCallBackStartSuccessFul(String msg) {
+        try {
+            JSONObject jsonObject = new JSONObject(msg);
+            if (jsonObject.get("Status").equals("Accepted!")) {
+                startRunnableThreadsForPlotting();
+                EcgBluetoothConstant.startCommand = false;
+                this.bluetoothCallBack.onStartCaptureECG();
+                return;
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void _passCallBackConnectionSuccessFul(String msg) {
+        try {
+            if (new JSONObject(msg).get("Status").equals(EcgBluetoothConstant.commandAccepted)) {
+                EcgBluetoothConstant.pairCommand = false;
+                this.bluetoothCallBack.onConnectionSuccessFul();
+                return;
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onSerialRead(ArrayDeque<byte[]> datas) {
+
+    }
+
+
+
+    @Override
+    public void onSerialIoError(String error) {
+        this.bluetoothCallBack.onConnectionLost();
+        disconnect();
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    public boolean isBluetoothPermissionGranted() {
+        return this.mContext.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED;
+    }
+
+    public boolean isBluetoothEnabled() {
+        return this.bluetoothAdapter.isEnabled();
+    }
+
+    public ConnectionStatus getConnectionStatus() {
+        if (connected == Connected.True) {
+            return ConnectionStatus.CONNECTED;
+        } else if (connected == Connected.False) {
+            return ConnectionStatus.DISCONNECTED;
+        } else if (connected == Connected.Pending) {
+            return ConnectionStatus.DISCONNECTED;
+        }
+        return ConnectionStatus.DISCONNECTED;
+    }
+
+    private enum Connected {False, Pending, True}
+}
+

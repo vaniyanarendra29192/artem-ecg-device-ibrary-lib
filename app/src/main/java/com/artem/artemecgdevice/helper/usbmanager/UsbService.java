@@ -95,15 +95,20 @@ public class UsbService extends Service {
      *  In this particular example. byte stream is converted to String and send to UI thread to
      *  be treated there.
      */
-    private UsbSerialInterface.UsbReadCallback mCallback = new UsbSerialInterface.UsbReadCallback() {
+    private final UsbSerialInterface.UsbReadCallback mCallback = new UsbSerialInterface.UsbReadCallback() {
         @Override
         public void onReceivedData(byte[] arg0) {
             if (mHandler != null) {
-                if (artemDevice == DeviceType.ECG) {
-                    mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG, arg0).sendToTarget();
-                } else if (artemDevice == DeviceType.MULTIPARA) {
-                    mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA, arg0).sendToTarget();
+
+                switch (artemDevice) {
+                    case ECG:
+                        mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG, arg0).sendToTarget();
+                        break;
+                    case MULTIPARA:
+                        mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA, arg0).sendToTarget();
+                        break;
                 }
+
             }
         }
     };

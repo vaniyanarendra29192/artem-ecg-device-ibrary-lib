@@ -1,27 +1,30 @@
-package com.artem.aretmecgsample;
+package com.artem.aretmecgsample.sampleActivity.multipara;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.artem.artemecgdevice.ArtemUsbEcgDeviceHelper;
+import com.artem.aretmecgsample.R;
+import com.artem.artemecgdevice.ArtemDeviceHelper;
+import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
+import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
-import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
@@ -31,14 +34,14 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 import java.text.DecimalFormat;
 
-public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
-    Animation startAnimation;
-    String imageBase64Graph, rawEcgData;
-    InterpretationResult interpretationResult;
-    LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView, llMultiParaVitalView;
-    SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
-    Button btnEcgTestProcessRetry;
-    TextView tvEcgDeviceMeasurements;
+public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
+    private Animation startAnimation;
+    private String imageBase64Graph, rawEcgData;
+    private InterpretationResult interpretationResult;
+    private LinearLayout llEcgDeviceTestView, llEcgDeviceTestResultView, llMultiParaVitalView;
+    private SubsamplingScaleImageView ivEcgGraph, ivEcgStrip;
+    private Button btnEcgTestProcessRetry;
+    private TextView tvEcgDeviceMeasurements;
     private Button btnStartEcgDevice, btnGenerateEcgGraph, btnGenerateEcgStrip, btnSPO2, btnBloodPressure, btnTemperature;
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
@@ -47,24 +50,31 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_sample);
+        setContentView(R.layout.activity_sample_multipara);
         init();
-        clearAll();
         initECGVisualiserAndCallBacks();
         setUpClickListeners();
+        btnStartEcgDevice.setVisibility(View.VISIBLE);
+        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
+        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
     }
 
     private void setUpClickListeners() {
+        tvEcgDeviceConnectionInformation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            }
+        });
         btnGenerateEcgStrip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ArtemUsbEcgDeviceHelper.getInstance().startGeneratingEcgStrip(rawEcgData, "\n");
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().startGeneratingEcgStrip(rawEcgData, "\n");
             }
         });
         btnGenerateEcgGraph.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
 
                 if (SystemClock.elapsedRealtime() - mLastClickTime < 1000) {
                     return;
@@ -73,25 +83,22 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
                 System.runFinalization();
                 Runtime.getRuntime().gc();
                 System.gc();
-                ArtemUsbEcgDeviceHelper.getInstance().startCollectingDataWithVisualiser();
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().startCollectingDataWithVisualiser();
                 btnStartEcgDevice.setEnabled(false);
                 btnGenerateEcgGraph.setEnabled(false);
                 btnStartEcgDevice.setTextColor(Color.parseColor("#9E9E9E"));
                 btnGenerateEcgGraph.setTextColor(Color.parseColor("#9E9E9E"));
                 btnGenerateEcgGraph.clearAnimation();
                 System.gc();
+
             }
         });
 
         btnStartEcgDevice.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
-                if (btnStartEcgDevice.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
-                    ArtemUsbEcgDeviceHelper.getInstance().startDevice();
-                } else {
-                    ArtemUsbEcgDeviceHelper.getInstance().stopDevice();
-                }
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startMultiPara);
+                llMultiParaVitalView.setVisibility(View.VISIBLE);
             }
         });
 
@@ -105,21 +112,21 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnTemperature.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startTemperature);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startTemperature);
             }
         });
 
         btnBloodPressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startBloodPressure);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startBloodPressure);
             }
         });
 
         btnSPO2.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startSpo2Heart);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startSpo2Heart);
             }
         });
     }
@@ -129,6 +136,8 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);
         ivEcgStrip.recycle();
+        btnStartEcgDevice.setEnabled(true);
+        btnGenerateEcgGraph.setEnabled(true);
     }
 
     private void init() {
@@ -158,22 +167,20 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnBloodPressure = (Button) findViewById(R.id.btnMeasureBP);
         btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
         btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
+        btnStartEcgDevice.startAnimation(startAnimation);
     }
 
-    private void clearAll() {
-        ArtemUsbEcgDeviceHelper.getInstance().reset();
-    }
 
     private void initECGVisualiserAndCallBacks() {
         ecgVisualiser = findViewById(R.id.Visualiser);
         /**
          * we can set callbacks individual as well
-         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
-         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
-         *  ArtemUsbEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
+         *  ArtemBluetoothEcgDeviceHelper.getInstance().setArtemEcgUpdatesCallback(this);
+         *  ArtemBluetoothEcgDeviceHelper.getInstance().setArtemUsbDeviceUpdatesCallback(this);
+         *  ArtemBluetoothEcgDeviceHelper.getInstance().setArtemVisualiserUpdatesCallback(this);
          * */
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemEcgVisualiser(ecgVisualiser,this,this,this);
-        ArtemUsbEcgDeviceHelper.getInstance().setArtemMultiParaUpdatesCallback(this);
+        ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemEcgVisualiser(ecgVisualiser, this, this, this);
+        ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemMultiParaUpdatesCallback(this);
     }
 
     private void _onSerialPortClosed() {
@@ -190,25 +197,8 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnStartEcgDevice.clearAnimation();
         btnGenerateEcgGraph.startAnimation(startAnimation);
         llMultiParaVitalView.setVisibility(View.VISIBLE);
-        if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.MULTIPARA) {
-            ArtemUsbEcgDeviceHelper.getInstance().sendMultiParaCommand(MultiParaCommand.startMultiPara);
-            llMultiParaVitalView.setVisibility(View.VISIBLE);
-        } else if (ArtemUsbEcgDeviceHelper.getInstance().getDeviceType() == DeviceType.ECG) {
-            llMultiParaVitalView.setVisibility(View.GONE);
-        }
     }
 
-    private void _onUsbAttached() {
-        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
-        btnStartEcgDevice.setText("Start Capture ECG");
-        btnStartEcgDevice.setVisibility(View.VISIBLE);
-        btnGenerateEcgGraph.setEnabled(false);
-        btnStartEcgDevice.setEnabled(true);
-        btnStartEcgDevice.startAnimation(startAnimation);
-        btnGenerateEcgGraph.clearAnimation();
-        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
-        btnStartEcgDevice.setVisibility(View.VISIBLE);
-    }
 
     private void _onDeviceDetached() {
         tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
@@ -222,7 +212,6 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
         imageBase64Graph = base64GraphImage;
-        ArtemUsbEcgDeviceHelper.getInstance().stopDevice();
         this.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -245,7 +234,7 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     @Override
     public void onMeasurementData(InterpretationResult interpretationResult) {
-        this.interpretationResult =interpretationResult;
+        this.interpretationResult = interpretationResult;
     }
 
     @Override
@@ -271,49 +260,15 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
         ivEcgStrip.setImage(ImageSource.bitmap(GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG)));
     }
 
-    @Override
-    public void onUsbStatusChangeEvent(ArtemUsbDeviceStatus status) {
-        switch (status) {
-            case ACTION_USB_DEVICE_ATTACHED:
-                _onUsbAttached();
-                break;
-            case ACTION_USB_DEVICE_DETACHED:
-                _onDeviceDetached();
-                break;
-            case SERIAL_PORT_CONNECTED:
-                _onSerialPortConnected();
-                break;
-            case SERIAL_PORT_CLOSED:
-                _onSerialPortClosed();
-                break;
-            default:
-        }
-    }
 
     @Override
     public void onPlottingWebpageLoadComplete() {
         btnStartEcgDevice.setText("Start Capture ECG");
         btnStartEcgDevice.setTextColor(Color.parseColor("#254D99"));
         btnGenerateEcgGraph.setTextColor(Color.parseColor("#254D99"));
-        _setCaptureECGView(ArtemUsbEcgDeviceHelper.getInstance().getUsbConnectionStatus());
 
     }
 
-    private void _setCaptureECGView(ConnectionStatus status) {
-        switch (status) {
-            case CONNECTED:
-                if (ArtemUsbEcgDeviceHelper.getInstance().isSerialPortConnected()) {
-                    _onSerialPortConnected();
-                } else {
-                    _onUsbAttached();
-                }
-                break;
-            case DISCONNECTED:
-                _onDeviceDetached();
-                break;
-            default:
-        }
-    }
 
     @Override
     public void onGenerateEcgWebpageLoadComplete() {
@@ -357,5 +312,39 @@ public class SampleActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     private void _setTemperatureText(double temperature) {
         this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
+    }
+
+    @Override
+    public void onConnectionSuccessFul() {
+        Toast.makeText(getApplicationContext(), "Bluetooth Connection SuccessFul", Toast.LENGTH_LONG).show();
+        _onSerialPortConnected();
+    }
+
+    @Override
+    public void onConnectionFail(BluetoothConnectionError error) {
+        Toast.makeText(getApplicationContext(), "Error " + error, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onConnectionLost() {
+        _onSerialPortClosed();
+        Toast.makeText(getApplicationContext(), "Bluetooth Connection Lost ", Toast.LENGTH_LONG).show();
+
+    }
+
+    @Override
+    public void onStartCaptureECG() {
+        btnStartEcgDevice.setText("Disconnect");
+    }
+
+    @Override
+    public void onStopCaptureECG() {
+
+    }
+
+
+    @Override
+    public void onUsbStatusChangeEvent(ArtemUsbDeviceStatus status) {
+
     }
 }

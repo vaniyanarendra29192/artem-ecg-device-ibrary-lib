@@ -91,7 +91,6 @@ public class QRS {
     public void _init(EcgsLeadData[] _12leadArray5000) throws Exception {
         samples2400 = _5000TO2400(_12leadArray5000);
         iHistoryDataSize = samples2400.length;
-        Log.d(LOG_TAG, "iHistoryDataSize:: " + iHistoryDataSize);
         msFault = 0;
         msWidth = 0;
         msMiddlePoint = 0;
@@ -720,6 +719,7 @@ public class QRS {
             msRRInterval = (float) iRR_Interval_Summation / (float) iTotal_RR_Intervals;
             if (msRRInterval < Constant.MAX_MED_WIDTH) {
                 ////////// Formula of calculation of Heart Rate.////////////
+
                 msHeartRate = 60 * Constant.TEAK_PER_SECOND / msRRInterval;
                 msTotalPVC = iPVC_Count * (60 / Constant.TOTAL_ANALYSIS_TIME);
 
