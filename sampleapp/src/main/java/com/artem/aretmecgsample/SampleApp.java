@@ -3,9 +3,7 @@ package com.artem.aretmecgsample;
 
 import android.app.Application;
 
-import com.artem.artemecgdevice.ArtemBluetoothDeviceHelper;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
 
 /***
  *Created By Ankit

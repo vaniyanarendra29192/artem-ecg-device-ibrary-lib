@@ -2,7 +2,7 @@ var canvas, ctx;
 var printscal = 3.36;
 var height = (100 * printscal);
 var contextObjectlistIm = [];
-var dataRaw = [];
+var dataCounter = 0;
 
 $(document).ready(function($) {
     canvas = document.getElementById("myCanvasGraph");
@@ -13,16 +13,15 @@ $(document).ready(function($) {
 });
 
 function generateEcgImage(ecgData) {
-      dataRaw.push(JSON.parse(ecgData));
-
-  if (dataRaw.length == 25) {
-     for (var index = 0; index < 17; index++) {
-            var data =dataRaw[index];
-             for (var i = 0; i < data.length; i++) {
-                        var b = data[i];
-                        var _12LeadObjectIm = JSON.stringify(data[i]).replace("]", "").replace("[", "").replace("\"", "").split(",");
-                        drowCanvasIm(_12LeadObjectIm, contextObjectlistIm, i);
-                    }}
+    var data = JSON.parse(ecgData);
+    dataCounter = data.length + dataCounter;
+    if (dataCounter <= 3400) {
+        for (var i = 0; i < data.length; i++) {
+            var b = data[i];
+            var _12LeadObjectIm = JSON.stringify(data[i]).replace("]", "").replace("[", "").replace("\"", "").split(",");
+            drowCanvasIm(_12LeadObjectIm, contextObjectlistIm, i);
+        }
+    } else if (dataCounter == 5000) {
         saveCanvas();
     }
 }

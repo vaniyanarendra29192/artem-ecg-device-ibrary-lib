@@ -2,6 +2,7 @@ package com.artem.artemecgdevice.helper.ecg;
 
 import android.content.Context;
 import android.os.Handler;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -20,7 +21,7 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ArtemWebClient;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
-import com.google.gson.Gson;
+
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -74,9 +75,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
                     if (_plottingDataList.size() >= 1) {
                         List<String> tempList = new ArrayList<>();
                         while (!_plottingDataList.isEmpty()) {
-                            tempList.add(_plottingDataList.poll());
+                            tempList.add("\""+_plottingDataList.poll()+"\"");
                         }
-                        _updateVisualiserForLivePlotting(new Gson().toJson(tempList));
+                        _updateVisualiserForLivePlotting(Arrays.toString(tempList.toArray()));
                     }
                 }
                 _nativeHandler.postDelayed(_plottingRunnable, 0);
@@ -241,7 +242,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             List<List<String>> _tempList = new ArrayList<>();
             while (!_fileEcgSamplesWithScale.isEmpty()) {
                 if (_tempList.size() == 200) {
-                    _artemStripECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraphStrip, new Gson().toJson(_tempList));
+                    _artemStripECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraphStrip, Arrays.toString(_tempList.toArray()));
                     _tempList.clear();
                 } else {
                     _tempList.add(_fileEcgSamplesWithScale.pop());
@@ -272,14 +273,24 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             _plottingDataList.add(StringUtils.commaSeparatedString(_filterHelper.getEcgFilteredSamples(leadArray, true)));
         } else if (_currentEcgProcessState == CurrentEcgProcessState.CollectingData) {
             if (_efWithoutScaleList.size() < 5000) {
-
                 double[] filteredSample = _filterHelper.getEcgFilteredSamples(leadArray, false);
                 _efWithoutScaleList.add(filteredSample);
-                _listCollectingData.add(Arrays.stream(filteredSample).map(element -> _filterHelper.scale(element)).mapToObj(String::valueOf).collect(Collectors.joining(",")));
+                _listCollectingData.add("\""+Arrays.stream(filteredSample).map(element -> _filterHelper.scale(element)).mapToObj(String::valueOf).collect(Collectors.joining(","))+"\"");
+                if (_listCollectingData.size() == 200) {
+                    _updateVisualiserForGenerateEcg(Arrays.toString(_listCollectingData.toArray()));
+                    _listCollectingData.clear();
+                }
             } else if (_efWithoutScaleList.size() == 5000) {
                 _currentEcgProcessState = CurrentEcgProcessState.MeasurementCalculation;
                 _calculateHrMeasurements();
             }
+        }
+    }
+
+    private void _updateVisualiserForGenerateEcg(String plottingData) {
+        this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
+        if (null != _artemECGVisualiser) {
+            _artemECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraph, plottingData);
         }
     }
 
@@ -302,7 +313,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
 
             artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs());
             artemEcgUpdates.onRecordedRawEcgData(ecgRawDataBuilder.toString());
-            passDataToVisualiserForGenerateGraphCallbackUpdate();
+            _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -310,26 +321,6 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
 
 
 
-    /**
-     * Description : initiate process state GeneratingGraph
-     *               pass data to visualizer for ECG Graph
-     */
-    private void passDataToVisualiserForGenerateGraphCallbackUpdate() {
-        _currentEcgProcessState = CurrentEcgProcessState.GeneratingGraph;
-        List<String> tempList = new ArrayList<>();
-        while (!_listCollectingData.isEmpty()) {
-            tempList.add(_listCollectingData.poll());
-            if (tempList.size() == 200) {
-                String plottingData = new Gson().toJson(tempList);
-                this.artemEcgUpdates.onGenerateEcgDataAvailable(plottingData);
-                if (null != _artemECGVisualiser) {
-                    _artemECGVisualiser.addDataToView(ViewTypeVisualiser.generateGraph, plottingData);
-                }
-                tempList.clear();
-            }
-        }
-        _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
-    }
 
 
     /**

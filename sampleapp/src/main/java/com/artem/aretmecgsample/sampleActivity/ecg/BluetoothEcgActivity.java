@@ -22,7 +22,7 @@ import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
-import com.artem.artemecgdevice.helper.usbmanager.EcgCommand;
+import com.artem.artemecgdevice.helper.enumeration.EcgCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;

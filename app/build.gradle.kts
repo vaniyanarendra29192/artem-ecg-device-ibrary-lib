@@ -13,7 +13,7 @@ android {
             useSupportLibrary = true
         }
         multiDexEnabled = true
-        setProperty("archivesBaseName", "artem_ecg_device_library")
+        setProperty("archivesBaseName", "artem_device_library")
     }
 
     signingConfigs {
@@ -64,11 +64,7 @@ android {
 }
 
 dependencies {
-    implementation("com.google.code.gson:gson:2.10.1")
-    implementation("com.squareup.okio:okio:3.6.0")
-    implementation("com.annimon:stream:1.2.2")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation(files("libs/commons-codec-1.10.jar"))
     implementation("androidx.multidex:multidex:2.0.1")
-
 }

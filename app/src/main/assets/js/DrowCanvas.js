@@ -173,7 +173,7 @@ function AndroidData(msg) {
     for (var i = 0; i < data.length; i++) {
         var b = data[i];
         //console.log("BBBB::"+b)
-        var a = JSON.stringify(data[i]).replace("]", "").replace("[", "").replace("\"", "").split(",");
+        var a = JSON.stringify(data[i]).replace("\"", "").split(",");
         var ecgObject = new ecgsleadData(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], 0, 0);
         //		  console.log( JSON.stringify(ecgObject))
         _12Leadarray.push(ecgObject)

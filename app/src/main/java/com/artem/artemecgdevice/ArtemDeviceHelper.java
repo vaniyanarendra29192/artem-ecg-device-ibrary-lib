@@ -2,7 +2,7 @@ package com.artem.artemecgdevice;
 
 import android.content.Context;
 
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 
 public class ArtemDeviceHelper {
     private static ArtemDeviceHelper _helperInstance = null;

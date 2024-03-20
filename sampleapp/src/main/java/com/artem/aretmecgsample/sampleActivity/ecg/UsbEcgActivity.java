@@ -18,9 +18,9 @@ import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
-import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
-import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
+import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
+import com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
@@ -175,7 +175,6 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
         imageBase64Graph = base64GraphImage;
-        ArtemDeviceHelper.getInstance().getEcgUsb().stopDevice();
         this.runOnUiThread(new Runnable() {
             @Override
             public void run() {

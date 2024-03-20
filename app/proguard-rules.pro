@@ -19,6 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keep class com.artem.artemecgdevice.helper.serialcommunication.usb.driver.** { *; }
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
+public *;
+}
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
 public *;
 }
@@ -34,7 +39,7 @@ private *;
 public *;
 private *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus{
 public *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil{
@@ -55,27 +60,27 @@ public *;
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser{
 public *;
-}-keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates{
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates{
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates{
 public *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.DeviceType{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.DeviceType{
 public *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates{
 public *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.ConnectionStatus{
 public *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.MultiParaCommand{
 public *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser{
 public *;
 }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.usbmanager.EcgCommand{
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.EcgCommand{
 public *;
 }
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError{

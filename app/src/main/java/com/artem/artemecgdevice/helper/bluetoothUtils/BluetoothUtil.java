@@ -1,13 +1,10 @@
 package com.artem.artemecgdevice.helper.bluetoothUtils;
 
 
-import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 
 /***
  * Created By Narendra Vaniya

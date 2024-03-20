@@ -8,8 +8,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -21,8 +19,7 @@ import com.artem.aretmecgsample.sampleActivity.multipara.UsbMultiParaActivity;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
-import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil;
-import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
+import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 
 public class DeviceSelectionActivity extends AppCompatActivity implements BluetoothConnectionCallBack {
     ActivityDeviceSelectionBinding binding;

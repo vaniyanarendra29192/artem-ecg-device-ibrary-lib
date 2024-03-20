@@ -24,11 +24,11 @@ import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialService;
-import com.artem.artemecgdevice.helper.serialcommunication.SerialSocket;
-import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
-import com.artem.artemecgdevice.helper.usbmanager.EcgCommand;
-import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
+import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
+import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
+import com.artem.artemecgdevice.helper.enumeration.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.EcgCommand;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 
@@ -88,8 +88,8 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
                 BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
                 BluetoothDevice device = bluetoothAdapter.getRemoteDevice(address);
                 connected = Connected.Pending;
-                SerialSocket socket = new SerialSocket(mContext, device);
-                this._serialService.connect(socket);
+                SerialSocketBluetooth socket = new SerialSocketBluetooth(mContext, device);
+                this._serialService.connectBluetoothSocket(socket);
             } catch (Exception e) {
                 onSerialConnectError(String.valueOf(e));
             }
@@ -136,23 +136,23 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     }
 
     public void sendMultiParaCommand(MultiParaCommand command) {
-        this._serialService.write(command.getBytes());
+        this._serialService.writeToBluetooth(command.getBytes());
     }
 
     public void sendEcgCommand(EcgCommand command) {
         switch (command) {
             case startECG:
                 EcgBluetoothConstant.startCommand = true;
-                this._serialService.write(command.getBytes());
+                this._serialService.writeToBluetooth(command.getBytes());
                 break;
             case stopECG:
                 EcgBluetoothConstant.stopCommand = true;
-                this._serialService.write(command.getBytes());
+                this._serialService.writeToBluetooth(command.getBytes());
                 break;
 
             case pairECG:
                 EcgBluetoothConstant.pairCommand = true;
-                this._serialService.write(command.getBytes());
+                this._serialService.writeToBluetooth(command.getBytes());
                 break;
         }
     }
@@ -160,7 +160,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
     private void disconnect() {
         connected = Connected.False;
-        this._serialService.disconnect();
+        this._serialService.disConnectBluetooth();
         stopRunnableThreadsForPlotting();
     }
 

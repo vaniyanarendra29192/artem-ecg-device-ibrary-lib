@@ -1,8 +1,5 @@
 package com.artem.artemecgdevice;
 
-import static com.artem.artemecgdevice.helper.usbmanager.UsbService.MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG;
-import static com.artem.artemecgdevice.helper.usbmanager.UsbService.MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA;
-
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -14,55 +11,87 @@ import android.os.Message;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
-import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.usbmanager.ArtemUsbDeviceUpdates;
-import com.artem.artemecgdevice.helper.usbmanager.ConnectionStatus;
-import com.artem.artemecgdevice.helper.usbmanager.DeviceType;
-import com.artem.artemecgdevice.helper.usbmanager.MultiParaCommand;
-import com.artem.artemecgdevice.helper.usbmanager.UsbService;
+import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
+import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
+import com.artem.artemecgdevice.helper.enumeration.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialService;
+import com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
+
+import java.util.ArrayDeque;
 
 
 /***
  *Created By Ankit
  **/
 
-public class ArtemUsbDeviceHelper extends ArtemEcgHelper {
+public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListener {
+
     private final _UsbDeviceHandler _mHandler;
     private final Context mContext;
     private final DeviceType deviceType;
     private ArtemUsbDeviceUpdates artemUsbDeviceUpdates;
-    private UsbService _usbService;
-    private ServiceConnection _usbConnection;
+    private SerialService _serialService;
     private boolean _isSerialPortConnected;
+
 
     ArtemUsbDeviceHelper(Context context, DeviceType deviceType) {
         super();
         this.mContext = context;
         this.deviceType = deviceType;
-        _setServiceConnection();
         _mHandler = new _UsbDeviceHandler(this);
         _startUsbService();
+
+    }
+
+    public void startDevice() {
+        if (_serialService != null) {
+            _serialService.serialPortOpen(mContext, this.deviceType);
+            SerialSocketUsb socket = new SerialSocketUsb(this.mContext, this._serialService.getUsbDeviceConnection(), this._serialService.getUsbSerialPort());
+            this._serialService.connectUsbSocket(socket);
+            onSerialConnect();
+
+        } else {
+            _startUsbService();
+        }
+    }
+
+    public void stopDevice() {
+        if (_serialService != null) {
+            _serialService.serialPortClose();
+        }
+    }
+
+    public ConnectionStatus getUsbConnectionStatus() {
+        return this._serialService.isDeviceConnected();
+    }
+
+    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates, ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
+        setArtemUsbDeviceUpdatesCallback(artemUsbDeviceUpdates);
+        super.setArtemEcgUpdatesCallback(artemEcgUpdates);
+        super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
+        super.setArtemEcgVisualiser(visualiser);
     }
 
 
-    private void _setServiceConnection() {
-        _usbConnection = new ServiceConnection() {
-            @Override
-            public void onServiceConnected(ComponentName arg0, IBinder arg1) {
-                _usbService = ((UsbService.UsbBinder) arg1).getService();
-                _usbService.setHandler(_mHandler);
-                _usbService.checkForPortConnection();
-            }
-
-            @Override
-            public void onServiceDisconnected(ComponentName arg0) {
-                _usbService = null;
-            }
-        };
+    public void setArtemUsbDeviceUpdatesCallback(ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
+        this.artemUsbDeviceUpdates = artemUsbDeviceUpdates;
     }
 
+    public boolean isSerialPortConnected() {
+        return _isSerialPortConnected;
+    }
+
+    private void _startUsbService() {
+        if (!SerialService.SERVICE_CONNECTED) {
+            mContext.startService(new Intent(mContext, SerialService.class));
+        }
+        mContext.bindService(new Intent(mContext, SerialService.class), this, Context.BIND_AUTO_CREATE);
+    }
 
     public void setArtemEcgUpdatesCallback(ArtemEcgUpdates artemEcgUpdates) {
         super.setArtemEcgUpdatesCallback(artemEcgUpdates);
@@ -72,30 +101,8 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper {
         super.setArtemMultiParaUpdatesCallback(artemMultiParaUpdates);
     }
 
-    public void setArtemUsbDeviceUpdatesCallback(ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
-        this.artemUsbDeviceUpdates = artemUsbDeviceUpdates;
-    }
-
     public void setArtemVisualiserUpdatesCallback(ArtemVisualiserUpdates artemVisualiserUpdates) {
         super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
-    }
-
-
-    private void _startUsbService() {
-        if (!UsbService.SERVICE_CONNECTED) {
-            Intent startService = new Intent(mContext, UsbService.class);
-            mContext.startService(startService);
-        }
-        Intent bindingIntent = new Intent(mContext, UsbService.class);
-        mContext.bindService(bindingIntent, _usbConnection, Context.BIND_AUTO_CREATE);
-    }
-
-    public void startDevice() {
-        if (_usbService != null) {
-            _usbService.serialPortOpen(mContext, this.deviceType);
-        } else {
-            _startUsbService();
-        }
     }
 
     public DeviceType getDeviceType() {
@@ -103,13 +110,14 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper {
     }
 
     public void sendMultiParaCommand(MultiParaCommand command) {
-        _usbService.write(command.getBytes());
+        this._serialService.writeToUSB(command.getBytes());
     }
 
-    public void stopDevice() {
-        if (_usbService != null) {
-            _usbService.serialPortClose();
-        }
+
+    private void disconnect() {
+
+        this._serialService.disConnectBluetooth();
+        stopRunnableThreadsForPlotting();
     }
 
     public void startCollectingDataWithVisualiser() {
@@ -120,31 +128,80 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper {
         super.startCollectingData();
     }
 
-
     public void reset() {
         super.reset();
     }
 
-    public ConnectionStatus getUsbConnectionStatus() {
-        return this._usbService.isDeviceConnected();
-    }
-
-    public void setArtemEcgVisualiser(ArtemECGVisualiser visualiser, ArtemVisualiserUpdates artemVisualiserUpdates, ArtemEcgUpdates artemEcgUpdates, ArtemUsbDeviceUpdates artemUsbDeviceUpdates) {
-        setArtemUsbDeviceUpdatesCallback(artemUsbDeviceUpdates);
-        super.setArtemEcgUpdatesCallback(artemEcgUpdates);
-        super.setArtemVisualiserUpdatesCallback(artemVisualiserUpdates);
-        super.setArtemEcgVisualiser(visualiser);
-    }
 
     public void startGeneratingEcgStrip(String rawEcgData, String dataSeparator) {
         super.startGeneratingEcgStrip(rawEcgData, dataSeparator, mContext);
     }
 
-
-    public boolean isSerialPortConnected() {
-        return _isSerialPortConnected;
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder binder) {
+        this._serialService = ((SerialService.SerialBinder) binder).getService();
+        this._serialService.attach(this);
+        this._serialService.setHandler(_mHandler);
+        this._serialService.checkForPortConnection();
     }
 
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        this._serialService = null;
+    }
+
+    @Override
+    public void onSerialConnectError(String error) {
+        disconnect();
+    }
+
+    @Override
+    public void onSerialDisconnect() {
+    }
+
+    @Override
+    public void onSerialConnect() {
+        switch (this.deviceType) {
+            case MULTIPARA:
+                if (artemUsbDeviceUpdates != null) {
+                    artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CONNECTED);
+                }
+                startRunnableThreadsForPlotting();
+                _isSerialPortConnected = true;
+                break;
+            case ECG:
+                if (artemUsbDeviceUpdates != null) {
+                    artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CONNECTED);
+                }
+                startRunnableThreadsForPlotting();
+                _isSerialPortConnected = true;
+                break;
+        }
+    }
+
+    @Override
+    public void onSerialRead(byte[] data) {
+        switch (this.deviceType) {
+            case MULTIPARA:
+                usbMultiParaRawDataConversion(data);
+                break;
+            case ECG:
+                usbEcgRawDataConversion(data);
+                break;
+        }
+    }
+
+    @Override
+    public void onSerialRead(ArrayDeque<byte[]> datas) {
+    }
+
+    @Override
+    public void onSerialIoError(String error) {
+        disconnect();
+    }
+
+
+    private enum Connected {False, Pending, True}
 
     private class _UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
@@ -157,31 +214,25 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper {
         public void handleMessage(Message msg) {
             switch (msg.what) {
 
-                case UsbService.MESSAGE_USB_ATTACHED:
+                case SerialService.MESSAGE_USB_ATTACHED:
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_ATTACHED);
                     }
                     break;
-                case UsbService.MESSAGE_USB_DETACHED:
+                case SerialService.MESSAGE_USB_DETACHED:
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_DETACHED);
                     }
                     artemEcgHelper.reset();
                     break;
-                case MESSAGE_FROM_SERIAL_PORT_ARTEM_ECG:
-                    artemEcgHelper.usbEcgRawDataConversion((byte[]) msg.obj);
-                    break;
-                case MESSAGE_FROM_SERIAL_PORT_ARTEM_MULTIPARA:
-                    artemEcgHelper.usbMultiParaRawDataConversion((byte[]) msg.obj);
-                    break;
-                case UsbService.SERIAL_PORT_CONNECTED:
+                case SerialService.SERIAL_PORT_CONNECTED:
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CONNECTED);
                     }
                     artemEcgHelper.startRunnableThreadsForPlotting();
                     _isSerialPortConnected = true;
                     break;
-                case UsbService.SERIAL_PORT_CLOSED:
+                case SerialService.SERIAL_PORT_CLOSED:
                     if (artemUsbDeviceUpdates != null) {
                         artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.SERIAL_PORT_CLOSED);
                     }
