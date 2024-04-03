@@ -4,15 +4,12 @@ import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.hardware.usb.UsbDeviceConnection;
 import android.util.Log;
 
-import androidx.core.content.ContextCompat;
-
 
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.UsbSerialPort;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.SerialInputOutputManager;
 
 
@@ -53,7 +50,6 @@ public class SerialSocketUsb implements SerialInputOutputManager.Listener {
 
     public void connect(SerialListener listener) throws IOException {
         this.listener = listener;
-        ContextCompat.registerReceiver(context, disconnectBroadcastReceiver, new IntentFilter(Constants.INTENT_ACTION_DISCONNECT), ContextCompat.RECEIVER_NOT_EXPORTED);
 	try {
 	    serialPort.setDTR(true); // for arduino, ...
 	    serialPort.setRTS(true);

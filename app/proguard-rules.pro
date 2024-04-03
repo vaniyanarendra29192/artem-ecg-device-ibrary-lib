@@ -20,10 +20,8 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keep class com.artem.artemecgdevice.helper.serialcommunication.usb.driver.** { *; }
--keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
-public *;
-}
+-keep class com.artem.artemecgdevice.usbhandshake.** { *; }
+
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserConstants{
 public *;
 }
@@ -60,7 +58,7 @@ public *;
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser{
 public *;
-}-keepclasseswithmembers class com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates{
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates{
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates{
 public *;

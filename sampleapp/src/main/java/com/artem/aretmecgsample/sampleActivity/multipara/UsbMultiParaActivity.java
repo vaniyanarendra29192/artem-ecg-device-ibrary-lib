@@ -2,6 +2,7 @@ package com.artem.aretmecgsample.sampleActivity.multipara;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -20,13 +21,14 @@ import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
@@ -285,6 +287,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             default:
         }
     }
+
 
     @Override
     public void onPlottingWebpageLoadComplete() {

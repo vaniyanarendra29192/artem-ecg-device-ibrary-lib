@@ -4,7 +4,7 @@
  * Project home page: https://github.com/mik3y/usb-serial-for-android
  */
 
-package com.artem.artemecgdevice.helper.serialcommunication.usb.driver;
+package com.artem.artemecgdevice.usbhandshake;
 
 /**
  * Registry of USB vendor/product ID constants.

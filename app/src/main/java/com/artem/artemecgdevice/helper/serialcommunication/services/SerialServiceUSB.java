@@ -1,9 +1,11 @@
-package com.artem.artemecgdevice.helper.serialcommunication;
+package com.artem.artemecgdevice.helper.serialcommunication.services;
 
+import static com.artem.artemecgdevice.helper.serialcommunication.constant.UsbStateConstant.ACTION_USB_ATTACHED;
+import static com.artem.artemecgdevice.helper.serialcommunication.constant.UsbStateConstant.ACTION_USB_DETACHED;
+import static com.artem.artemecgdevice.helper.serialcommunication.constant.UsbStateConstant.ACTION_USB_PERMISSION;
 
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -15,112 +17,68 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.util.Log;
 
 import androidx.annotation.Nullable;
 
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
-import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.CustomProber;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.CdcAcmSerialDriver;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.ProbeTable;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.UsbSerialDriver;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.UsbSerialPort;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.UsbSerialProber;
+import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbStateReceiver;
+import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbStateReceiverListener;
+import com.artem.artemecgdevice.usbhandshake.ArtemDevicePairing;
+import com.artem.artemecgdevice.usbhandshake.PairStatus;
+import com.artem.artemecgdevice.usbhandshake.PairingDevice;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 
 import java.io.IOException;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Queue;
+
 
 /***
  * Created By Narendra Vaniya
  * create notification and queue serial data while activity is not in the foreground
  * use listener chain: SerialSocket -> SerialService -> UI fragment
  */
-public class SerialService extends Service implements SerialListener {
+public class SerialServiceUSB extends Service implements SerialListener, UsbStateReceiverListener {
 
 
     public static final int MESSAGE_USB_ATTACHED = 213;
     public static final int MESSAGE_USB_DETACHED = 214;
+    public static final int SERIAL_PORT_CLOSED = 10;
     public static final int SERIAL_PORT_CONNECTED = 200;
-    public static final String ACTION_USB_ATTACHED = "android.hardware.usb.action.USB_DEVICE_ATTACHED";
-    public static final String ACTION_USB_DETACHED = "android.hardware.usb.action.USB_DEVICE_DETACHED";
-    public static final String ACTION_NO_USB = "com.artem.artemecgdevice.NO_USB";
+    public static final int SERIAL_PORT_UNKNOWN = 404;
+    public static final int SERIAL_PORT_PAIRING = 29192;
     public static final String ACTION_USB_DISCONNECTED = "com.artem.artemecgdevice.USB_DISCONNECTED";
     public static final String ACTION_USB_PERMISSION_GRANTED = "com.artem.artemecgdevice.USB_PERMISSION_GRANTED";
     public static final String ACTION_USB_PERMISSION_NOT_GRANTED = "com.artem.artemecgdevice.USB_PERMISSION_NOT_GRANTED";
-    public static final int SERIAL_PORT_CLOSED = 10;
-    private static final String ACTION_USB_PERMISSION = "com.artem.artemecgdevice.USB_PERMISSION";
+    public static boolean SERVICE_CONNECTED = false;
     private final Handler mainLooper;
     private final Queue<QueueItem> queue1, queue2;
     public IBinder binder;
     public UsbDevice device;
+    public UsbStateReceiver usbStateReceiver;
     boolean usbPermissionGranted = false;
-    public static boolean SERVICE_CONNECTED = false;
-    UsbSerialDriver driver;
-    private SerialSocketBluetooth socketBluetooth;
+    private UsbSerialDriver driver;
     private SerialSocketUsb socketUsb;
-    private SerialListener listener;
     private boolean connected;
+    private SerialListener listener;
     /**
      * Custom Changes For USB Communication
      */
     private Handler mHandler;
     private UsbManager usbManager;
-    private int deviceId, portNum;
+    private int portNum;
     private boolean serialPortConnected;
-    public final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent arg1) {
-
-            if (arg1.getAction().equals(ACTION_USB_PERMISSION)) {
-                if (usbManager.openDevice(device) != null) {
-                    usbPermissionGranted = true;
-                    arg1.setAction(ACTION_USB_PERMISSION_GRANTED);
-                    context.sendBroadcast(arg1);
-                    if (mHandler != null) {
-                        mHandler.obtainMessage(MESSAGE_USB_ATTACHED, context).sendToTarget();
-                    }
-                } else {
-                    arg1.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);
-                    context.sendBroadcast(arg1);
-                }
-            } else if (arg1.getAction().equals(ACTION_USB_ATTACHED)) {
-                checkForPortConnection();
-            } else if (arg1.getAction().equals(ACTION_USB_DETACHED)) {
-                // Usb device was disconnected. send an intent to the Main Activity
-                usbPermissionGranted = false;
-                Intent intent = new Intent(ACTION_USB_DISCONNECTED);
-                context.sendBroadcast(intent);
-                if (serialPortConnected) {
-                    try {
-                        socketUsb.serialPort.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-
-                }
-                serialPortConnected = false;
-                if (mHandler != null) {
-                    mHandler.obtainMessage(MESSAGE_USB_DETACHED, context).sendToTarget();
-                }
-            }
-        }
-    };
     private UsbDeviceConnection connection;
     private UsbSerialPort usbSerialPort;
 
 
-    /**
-     * Lifecylce
-     */
-    public SerialService() {
+    public SerialServiceUSB() {
         mainLooper = new Handler(Looper.getMainLooper());
         binder = new SerialBinder();
         queue1 = new LinkedList<>();
@@ -138,10 +96,10 @@ public class SerialService extends Service implements SerialListener {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        SerialService.SERVICE_CONNECTED = false;
-        disConnectBluetooth();
-        disConnectUsb();
-        unregisterReceiver(usbReceiver);
+        SerialServiceUSB.SERVICE_CONNECTED = false;
+        disconnect();
+        usbStateReceiver.removeListener(this);
+        unregisterReceiver(usbStateReceiver);
     }
 
     @Nullable
@@ -150,57 +108,30 @@ public class SerialService extends Service implements SerialListener {
         return binder;
     }
 
-    /**
-     * Api
-     */
-    public void connectBluetoothSocket(SerialSocketBluetooth socket) throws IOException {
-        socket.connect(this);
-        this.socketBluetooth = socket;
-        connected = true;
-    }
 
     public void connectUsbSocket(SerialSocketUsb socket) {
         try {
             socket.connect(this);
-            this.socketUsb=socket;
+            this.socketUsb = socket;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         connected = true;
     }
 
-    public void disConnectBluetooth() {
-        connected = false; // ignore data,errors while disconnecting
-        cancelNotification();
-        if (socketBluetooth != null) {
-            socketBluetooth.disconnect();
-            socketBluetooth = null;
-        }
-    }
 
-    public void disConnectUsb() {
+    public void disconnect() {
         connected = false; // ignore data,errors while disconnecting
-        cancelNotification();
         if (socketUsb != null) {
             socketUsb.disconnect();
             socketUsb = null;
         }
     }
 
-    public void writeToBluetooth(byte[] data) {
-        if (!connected) {
-        }
-        try {
-            socketBluetooth.write(data);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     public void writeToUSB(byte[] data) {
         if (!connected) {
-            //    Toast.makeText(getApplicationContext(),"Bluetooth Connection Error",Toast.LENGTH_LONG).show();
-            //   return;
+            return;
         }
         try {
             socketUsb.write(data);
@@ -209,10 +140,110 @@ public class SerialService extends Service implements SerialListener {
         }
     }
 
+    public void setListener(SerialListener listener) {
+        this.listener = listener;
+    }
+
+
+    public void detach() {
+        if (connected)
+            listener = null;
+    }
+
+
+    /**
+     * SerialListener
+     */
+    public void onSerialConnect() {
+        if (connected) {
+            synchronized (this) {
+                if (listener != null) {
+                    mainLooper.post(() -> {
+                        if (listener != null) {
+                            listener.onSerialConnect();
+                        } else {
+                            queue1.add(new QueueItem(QueueType.Connect, null, null));
+                        }
+                    });
+                } else {
+                    queue2.add(new QueueItem(QueueType.Connect, null, null));
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onSerialConnectError(String error) {
+        if (connected) {
+            synchronized (this) {
+                if (listener != null) {
+                    mainLooper.post(() -> {
+                        if (listener != null) {
+                            listener.onSerialConnectError(error);
+                        } else {
+                            queue1.add(new QueueItem(QueueType.ConnectError, null, error));
+                        }
+                    });
+                } else {
+                    queue2.add(new QueueItem(QueueType.ConnectError, null, error));
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onSerialDisconnect() {
+        listener.onSerialDisconnect();
+    }
+
+    public void onSerialRead(byte[] data) {
+        if (connected) {
+            synchronized (this) {
+                if (listener != null) {
+                    mainLooper.post(() -> {
+                        if (listener != null) {
+                            listener.onSerialRead(data);
+                        } else {
+                            queue1.add(new QueueItem(QueueType.Read, data, null));
+                        }
+                    });
+                } else {
+                    queue2.add(new QueueItem(QueueType.Read, data, null));
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onSerialRead(ArrayDeque<byte[]> datas) {
+
+    }
+
+    public void onSerialIoError(String e) {
+        if (connected) {
+            synchronized (this) {
+                if (listener != null) {
+                    mainLooper.post(() -> {
+                        if (listener != null) {
+                            listener.onSerialIoError(String.valueOf(e));
+                        } else {
+                            queue1.add(new QueueItem(QueueType.IoError, null, e));
+                        }
+                    });
+                } else {
+                    queue2.add(new QueueItem(QueueType.IoError, null, e));
+                }
+            }
+        }
+    }
+
+    public void setHandler(Handler mHandler) {
+        this.mHandler = mHandler;
+    }
+
     public void attach(SerialListener listener) {
         if (Looper.getMainLooper().getThread() != Thread.currentThread())
             throw new IllegalArgumentException("not in main thread");
-        cancelNotification();
         // use synchronized() to prevent new items in queue2
         // new items will not be added to queue1 because mainLooper.post and attach() run in main thread
         synchronized (this) {
@@ -254,118 +285,6 @@ public class SerialService extends Service implements SerialListener {
         queue2.clear();
     }
 
-    public void detach() {
-        if (connected)
-            createNotification();
-        // items already in event queue (posted before detach() to mainLooper) will end up in queue1
-        // items occurring later, will be moved directly to queue2
-        // detach() and mainLooper.post run in the main thread, so all items are caught
-        listener = null;
-    }
-
-    private void createNotification() {
-
-    }
-
-    private void cancelNotification() {
-        stopForeground(true);
-    }
-
-    /**
-     * SerialListener
-     */
-    public void onSerialConnect() {
-        if (connected) {
-            synchronized (this) {
-                if (listener != null) {
-                    mainLooper.post(() -> {
-                        if (listener != null) {
-                            listener.onSerialConnect();
-                        } else {
-                            queue1.add(new QueueItem(QueueType.Connect, null, null));
-                        }
-                    });
-                } else {
-                    queue2.add(new QueueItem(QueueType.Connect, null, null));
-                }
-            }
-        }
-    }
-
-    @Override
-    public void onSerialConnectError(String error) {
-        if (connected) {
-            synchronized (this) {
-                if (listener != null) {
-                    mainLooper.post(() -> {
-                        if (listener != null) {
-                            listener.onSerialConnectError(error);
-                        } else {
-                            queue1.add(new QueueItem(QueueType.ConnectError, null, error));
-                            cancelNotification();
-                            disConnectBluetooth();
-                        }
-                    });
-                } else {
-                    queue2.add(new QueueItem(QueueType.ConnectError, null, error));
-                    cancelNotification();
-                    disConnectBluetooth();
-                }
-            }
-        }
-    }
-
-    @Override
-    public void onSerialDisconnect() {
-
-        listener.onSerialDisconnect();
-    }
-
-    public void onSerialRead(byte[] data) {
-        if (connected) {
-            synchronized (this) {
-                if (listener != null) {
-                    mainLooper.post(() -> {
-                        if (listener != null) {
-                            listener.onSerialRead(data);
-                        } else {
-                            queue1.add(new QueueItem(QueueType.Read, data, null));
-                        }
-                    });
-                } else {
-                    queue2.add(new QueueItem(QueueType.Read, data, null));
-                }
-            }
-        }
-    }
-
-    @Override
-    public void onSerialRead(ArrayDeque<byte[]> datas) {
-
-    }
-
-    public void onSerialIoError(String e) {
-        if (connected) {
-            synchronized (this) {
-                if (listener != null) {
-                    mainLooper.post(() -> {
-                        if (listener != null) {
-                            listener.onSerialIoError(String.valueOf(e));
-                        } else {
-                            queue1.add(new QueueItem(QueueType.IoError, null, e));
-                            cancelNotification();
-                            disConnectBluetooth();
-                        }
-                    });
-                } else {
-                    queue2.add(new QueueItem(QueueType.IoError, null, e));
-                    cancelNotification();
-                    disConnectBluetooth();
-                }
-            }
-        }
-    }
-
     public UsbDeviceConnection getUsbDeviceConnection() {
         return connection;
 
@@ -386,8 +305,9 @@ public class SerialService extends Service implements SerialListener {
     public void onCreate() {
         setFilter();
         usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
-        SerialService.SERVICE_CONNECTED = true;
+        SerialServiceUSB.SERVICE_CONNECTED = true;
         findSerialPortDevice();
+
     }
 
     private void setFilter() {
@@ -396,10 +316,13 @@ public class SerialService extends Service implements SerialListener {
         filter.addAction(ACTION_USB_DETACHED);
         filter.addAction(ACTION_USB_ATTACHED);
 
+        usbStateReceiver = new UsbStateReceiver();
+        usbStateReceiver.addListener(this);
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(usbReceiver, filter, Context.RECEIVER_EXPORTED);
+            registerReceiver(usbStateReceiver, filter, RECEIVER_EXPORTED);
         } else {
-            registerReceiver(usbReceiver, filter);
+            registerReceiver(usbStateReceiver, filter, RECEIVER_NOT_EXPORTED);
         }
     }
 
@@ -408,15 +331,28 @@ public class SerialService extends Service implements SerialListener {
         if (availableDrivers.isEmpty()) {
             return;
         }
+
         for (UsbDevice device : usbManager.getDeviceList().values()) {
             this.device = device;
             this.portNum = 0;
-            driver = UsbSerialProber.getDefaultProber().probeDevice(device);
-            requestUserPermission();
+            ArtemDevicePairing artemDeviceDriver =  new PairingDevice().parringArtemDevice(device);
+            if(artemDeviceDriver.getPairStatus() == PairStatus.SUCCESS){
+                driver = artemDeviceDriver.getDeviceDriver();
+                requestUserPermission();
+            }
+            else {
+                if (mHandler != null){
+                    mHandler.obtainMessage(SERIAL_PORT_UNKNOWN).sendToTarget();
+                }
+            }
 
         }
     }
 
+    public void setSerialUsbDriver(ArtemDevicePairing driver) {
+        this.driver = driver.getDeviceDriver();
+        requestUserPermission();
+    }
 
 
     private void requestUserPermission() {
@@ -434,6 +370,7 @@ public class SerialService extends Service implements SerialListener {
             findSerialPortDevice(); // A USB device has been attached. Try to open it as a Serial port
         }
     }
+
     public UsbSerialPort getUsbSerialPort() {
         return usbSerialPort;
 
@@ -444,19 +381,13 @@ public class SerialService extends Service implements SerialListener {
             Intent intent = new Intent(ACTION_USB_PERMISSION_GRANTED);
             context.sendBroadcast(intent);
             connection = usbManager.openDevice(device);
-
             try {
                 usbSerialPort = this.getDrivers().getPorts().get(this.getPortNumber());
                 usbSerialPort.open(getUsbDeviceConnection());
                 usbSerialPort.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
-
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-
-
-
-
         } else {
             requestPermission();
         }
@@ -466,9 +397,6 @@ public class SerialService extends Service implements SerialListener {
         requestUserPermission();
     }
 
-    public void setHandler(Handler mHandler) {
-        this.mHandler = mHandler;
-    }
 
     public ConnectionStatus isDeviceConnected() {
         if (usbPermissionGranted) {
@@ -479,12 +407,13 @@ public class SerialService extends Service implements SerialListener {
         }
     }
 
+
     public void serialPortClose() {
         if (usbPermissionGranted) {
             try {
                 socketUsb.serialPort.close();
                 getSocket().disconnect();
-                SerialService.SERVICE_CONNECTED = false;
+                SerialServiceUSB.SERVICE_CONNECTED = false;
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -493,11 +422,54 @@ public class SerialService extends Service implements SerialListener {
         }
     }
 
+
+    @Override
+    public void usbAttached(Intent intent) {
+        checkForPortConnection();
+    }
+
+    @Override
+    public void usbDetached() {
+        usbPermissionGranted = false;
+        sendBroadcast(new Intent(ACTION_USB_DISCONNECTED));
+        if (serialPortConnected) {
+            try {
+                socketUsb.serialPort.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        serialPortConnected = false;
+        if (mHandler != null) {
+            mHandler.obtainMessage(MESSAGE_USB_DETACHED, this.getApplicationContext()).sendToTarget();
+        }
+
+
+    }
+
+    @Override
+    public void usbPermissionGrant(Intent intent) {
+        if (usbManager.openDevice(device) != null) {
+            usbPermissionGranted = true;
+            if (mHandler != null) {
+                mHandler.obtainMessage(MESSAGE_USB_ATTACHED, this.getApplicationContext()).sendToTarget();
+            }
+            intent.setAction(ACTION_USB_PERMISSION_GRANTED);
+            sendBroadcast(intent);
+
+        } else {
+            intent.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);
+            sendBroadcast(intent);
+        }
+
+    }
+
+
     private enum QueueType {Connect, ConnectError, Read, IoError}
 
     public class SerialBinder extends Binder {
-        public SerialService getService() {
-            return SerialService.this;
+        public SerialServiceUSB getService() {
+            return SerialServiceUSB.this;
         }
     }
 
@@ -512,7 +484,6 @@ public class SerialService extends Service implements SerialListener {
             this.e = e;
         }
     }
-
 
 }
 

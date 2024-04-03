@@ -115,7 +115,7 @@ public class BluetoothEcgActivity extends AppCompatActivity implements ArtemEcgU
     }
 
     private void resetView() {
-        ArtemDeviceHelper.getInstance().getEcgBluetooth().sendEcgCommand(EcgCommand.stopECG);
+
         ecgVisualiser.changeView(ViewTypeVisualiser.livePlotting);
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);

@@ -5,13 +5,14 @@
  * Project home page: https://github.com/mik3y/usb-serial-for-android
  */
 
-package com.artem.artemecgdevice.helper.serialcommunication.usb.driver;
+package com.artem.artemecgdevice.usbhandshake;
 
 import android.hardware.usb.UsbConstants;
 import android.hardware.usb.UsbDevice;
 import android.util.Log;
 
 
+import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.MonotonicClock;
 
 import java.io.IOException;

@@ -33,7 +33,7 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
         binding = ActivityDeviceSelectionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.btnEcgUsb.setOnClickListener(view -> {
-            ArtemDeviceHelper.getInstance().getEcgUsb();
+
             Intent in = new Intent(DeviceSelectionActivity.this, UsbEcgActivity.class);
             startActivity(in);
         });
@@ -78,6 +78,7 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
     public void onConnectionSuccessFul() {
 
         Toast.makeText(getApplicationContext(), "Connection SuccessFul " + device, Toast.LENGTH_SHORT).show();
+        closeDialogue();
 
         if (device.equals("ECG")) {
             Log.d("Connection Status : ", ArtemDeviceHelper.getInstance().getEcgBluetooth().getConnectionStatus() + "");

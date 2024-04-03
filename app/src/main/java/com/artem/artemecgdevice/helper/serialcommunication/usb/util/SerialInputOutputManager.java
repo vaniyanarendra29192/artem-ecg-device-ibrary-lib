@@ -10,7 +10,7 @@ import android.os.Process;
 import android.util.Log;
 
 
-import com.artem.artemecgdevice.helper.serialcommunication.usb.driver.UsbSerialPort;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

@@ -12,8 +12,6 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
-import androidx.annotation.RequiresApi;
-
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil;
@@ -23,7 +21,7 @@ import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
-import com.artem.artemecgdevice.helper.serialcommunication.SerialService;
+import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
 import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
@@ -47,7 +45,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     private final Context mContext;
     private final DeviceType deviceType;
     private BluetoothConnectionCallBack bluetoothCallBack;
-    private SerialService _serialService;
+    private SerialServiceBluetooth _serialService;
     private Connected connected = Connected.False;
     private BluetoothAdapter bluetoothAdapter;
 
@@ -76,10 +74,10 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     }
 
     private void _startService() {
-        Intent startService = new Intent(mContext, SerialService.class);
-        mContext.startService(startService);
-        Intent bindingIntent = new Intent(mContext, SerialService.class);
-        mContext.bindService(bindingIntent, this, Context.BIND_AUTO_CREATE);
+        if (!SerialServiceBluetooth.SERVICE_CONNECTED) {
+            mContext.startService(new Intent(mContext, SerialServiceBluetooth.class));
+        }
+        mContext.bindService(new Intent(mContext, SerialServiceBluetooth.class), this, Context.BIND_AUTO_CREATE);
     }
 
     private void connectionEstablish(String address) {
@@ -101,14 +99,18 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
         disconnect();
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.S)
     public void connectDevice() {
 
         if (!isBluetoothEnabled()) {
             this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.bluetoothIsNotEnable);
-        } else if (isBluetoothPermissionGranted()) {
-            this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.permissionNotGranted);
         } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (isBluetoothPermissionGranted()) {
+                    this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.permissionNotGranted);
+                    return;
+                }
+
+            }
             _startScanning();
 
         }
@@ -189,8 +191,8 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        this._serialService = ((SerialService.SerialBinder) binder).getService();
-        this._serialService.attach(this);
+        this._serialService = ((SerialServiceBluetooth.SerialBinder) binder).getService();
+        this._serialService.setListener(this);
     }
 
     @Override
@@ -201,13 +203,12 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
     @Override
     public void onSerialConnectError(String error) {
-        Log.d("call :  ", "onSerialConnectError");
         this.bluetoothCallBack.onConnectionFail(BluetoothConnectionError.other);
         disconnect();
     }
+
     @Override
     public void onSerialDisconnect() {
-        Log.d("call :  ", "onSerialDisconnect");
         this.bluetoothCallBack.onConnectionLost();
 
     }
@@ -215,7 +216,6 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
     @Override
     public void onSerialConnect() {
-        Log.d("call :  ", "onSerialConnect");
         connected = Connected.True;
 
         switch (this.deviceType) {
@@ -225,7 +225,9 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
                 break;
             case ECG:
-
+                if (_serialService.isBluetoothPaired()) {
+                    this.bluetoothCallBack.onConnectionSuccessFul();
+                }
                 break;
         }
 
@@ -306,6 +308,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
         try {
             if (new JSONObject(msg).get("Status").equals(EcgBluetoothConstant.commandAccepted)) {
                 EcgBluetoothConstant.pairCommand = false;
+                _serialService.setBluetoothPaired(true);
                 this.bluetoothCallBack.onConnectionSuccessFul();
                 return;
             }
@@ -320,14 +323,13 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     }
 
 
-
     @Override
     public void onSerialIoError(String error) {
         this.bluetoothCallBack.onConnectionLost();
         disconnect();
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.S)
+
     public boolean isBluetoothPermissionGranted() {
         return this.mContext.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED;
     }

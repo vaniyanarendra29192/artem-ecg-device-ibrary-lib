@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 
+
 public class ArtemDeviceHelper {
     private static ArtemDeviceHelper _helperInstance = null;
     private final Context mContext;
@@ -32,6 +33,8 @@ public class ArtemDeviceHelper {
         }
         return _ecgUsbHelper;
     }
+
+
 
     public synchronized ArtemUsbDeviceHelper getMultiParaUsb() {
         if (_multiParaUsbHelper == null) {

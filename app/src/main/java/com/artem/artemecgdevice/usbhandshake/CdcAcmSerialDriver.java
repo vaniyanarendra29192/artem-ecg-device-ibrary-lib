@@ -4,7 +4,7 @@
  * Project home page: https://github.com/mik3y/usb-serial-for-android
  */
 
-package com.artem.artemecgdevice.helper.serialcommunication.usb.driver;
+package com.artem.artemecgdevice.usbhandshake;
 
 import android.hardware.usb.UsbConstants;
 import android.hardware.usb.UsbDevice;
@@ -12,6 +12,7 @@ import android.hardware.usb.UsbEndpoint;
 import android.hardware.usb.UsbInterface;
 import android.util.Log;
 
+import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.HexDump;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbUtils;
 

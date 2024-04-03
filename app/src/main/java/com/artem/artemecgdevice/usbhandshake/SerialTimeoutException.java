@@ -1,4 +1,4 @@
-package com.artem.artemecgdevice.helper.serialcommunication.usb.driver;
+package com.artem.artemecgdevice.usbhandshake;
 
 import java.io.InterruptedIOException;
 

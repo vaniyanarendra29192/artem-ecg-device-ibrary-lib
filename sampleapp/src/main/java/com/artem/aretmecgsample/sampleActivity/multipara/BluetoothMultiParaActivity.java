@@ -2,6 +2,7 @@ package com.artem.aretmecgsample.sampleActivity.multipara;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -23,17 +24,18 @@ import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
+import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 import java.text.DecimalFormat;
 
-public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
+public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
     private InterpretationResult interpretationResult;
@@ -341,9 +343,4 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     }
 
-
-    @Override
-    public void onUsbStatusChangeEvent(ArtemUsbDeviceStatus status) {
-
-    }
 }

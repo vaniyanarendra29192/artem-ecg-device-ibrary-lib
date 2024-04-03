@@ -10,17 +10,18 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
+import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
+import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
@@ -203,7 +204,6 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
 
     @Override
     public void onNewPlottingDataAvailable(String newPlottingData) {
-
     }
 
     @Override
@@ -239,8 +239,18 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
             case SERIAL_PORT_CLOSED:
                 _onSerialPortClosed();
                 break;
+
+            case SERIAL_PORT_UNKNOWN:
+                _unKnownUsbAttached();
+                break;
+
             default:
         }
+    }
+
+
+    private void _unKnownUsbAttached() {
+        Toast.makeText(getApplicationContext(), "", Toast.LENGTH_LONG).show();
     }
 
     @Override
