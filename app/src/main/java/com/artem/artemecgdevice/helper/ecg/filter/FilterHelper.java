@@ -33,42 +33,25 @@ public class FilterHelper {
         filterLV4 = new Ecg_Filters(ecgp);
         filterLV5 = new Ecg_Filters(ecgp);
         filterLV6 = new Ecg_Filters(ecgp);
-        divideParam = 300;
+        setDivideParam(300);
         minusParam = 120;
         addParam = 50;
     }
 
+    /**
+     * This Function set deviceParam Value
+     * value = 300 for ECG Graph
+     * value = 140 for ECG Strip
+     */
+    public void setDivideParam(int deviceParam) {
+        this.divideParam = deviceParam;
+    }
+
     public double[] getEcgFilteredSamples(Sample sampleData, boolean withScale) {
         if (withScale) {
-            return new double[]{
-                    scale(filterL1.hpfilt(filterL1.lpfilt(sampleData.getL1())))
-                    , scale(filterL2.hpfilt(filterL2.lpfilt(sampleData.getL2())))
-                    , scale(filterL3.hpfilt(filterL3.lpfilt(sampleData.getL3())))
-                    , scale(filterLAvr.hpfilt(filterLAvr.lpfilt(sampleData.getLAvr())))
-                    , scale(filterLAvl.hpfilt(filterLAvl.lpfilt(sampleData.getLAvl())))
-                    , scale(filterLAvf.hpfilt(filterLAvf.lpfilt(sampleData.getLAvf())))
-                    , scale(filterLV1.hpfilt(filterLV1.lpfilt(sampleData.getLV1())))
-                    , scale(filterLV2.hpfilt(filterLV2.lpfilt(sampleData.getLV2())))
-                    , scale(filterLV3.hpfilt(filterLV3.lpfilt(sampleData.getLV3())))
-                    , scale(filterLV4.hpfilt(filterLV4.lpfilt(sampleData.getLV4())))
-                    , scale(filterLV5.hpfilt(filterLV5.lpfilt(sampleData.getLV5())))
-                    , scale(filterLV6.hpfilt(filterLV6.lpfilt(sampleData.getLV6())))
-            };
+            return new double[]{scale(filterL1.hpfilt(filterL1.lpfilt(sampleData.getL1()))), scale(filterL2.hpfilt(filterL2.lpfilt(sampleData.getL2()))), scale(filterL3.hpfilt(filterL3.lpfilt(sampleData.getL3()))), scale(filterLAvr.hpfilt(filterLAvr.lpfilt(sampleData.getLAvr()))), scale(filterLAvl.hpfilt(filterLAvl.lpfilt(sampleData.getLAvl()))), scale(filterLAvf.hpfilt(filterLAvf.lpfilt(sampleData.getLAvf()))), scale(filterLV1.hpfilt(filterLV1.lpfilt(sampleData.getLV1()))), scale(filterLV2.hpfilt(filterLV2.lpfilt(sampleData.getLV2()))), scale(filterLV3.hpfilt(filterLV3.lpfilt(sampleData.getLV3()))), scale(filterLV4.hpfilt(filterLV4.lpfilt(sampleData.getLV4()))), scale(filterLV5.hpfilt(filterLV5.lpfilt(sampleData.getLV5()))), scale(filterLV6.hpfilt(filterLV6.lpfilt(sampleData.getLV6())))};
         } else {
-            return new double[]{
-                    filterL1.hpfilt(filterL1.lpfilt(sampleData.getL1()))
-                    , filterL2.hpfilt(filterL2.lpfilt(sampleData.getL2()))
-                    , filterL3.hpfilt(filterL3.lpfilt(sampleData.getL3()))
-                    , filterLAvr.hpfilt(filterLAvr.lpfilt(sampleData.getLAvr()))
-                    , filterLAvl.hpfilt(filterLAvl.lpfilt(sampleData.getLAvl()))
-                    , filterLAvf.hpfilt(filterLAvf.lpfilt(sampleData.getLAvf()))
-                    , filterLV1.hpfilt(filterLV1.lpfilt(sampleData.getLV1()))
-                    , filterLV2.hpfilt(filterLV2.lpfilt(sampleData.getLV2()))
-                    , filterLV3.hpfilt(filterLV3.lpfilt(sampleData.getLV3()))
-                    , filterLV4.hpfilt(filterLV4.lpfilt(sampleData.getLV4()))
-                    , filterLV5.hpfilt(filterLV5.lpfilt(sampleData.getLV5()))
-                    , filterLV6.hpfilt(filterLV6.lpfilt(sampleData.getLV6()))
-            };
+            return new double[]{filterL1.hpfilt(filterL1.lpfilt(sampleData.getL1())), filterL2.hpfilt(filterL2.lpfilt(sampleData.getL2())), filterL3.hpfilt(filterL3.lpfilt(sampleData.getL3())), filterLAvr.hpfilt(filterLAvr.lpfilt(sampleData.getLAvr())), filterLAvl.hpfilt(filterLAvl.lpfilt(sampleData.getLAvl())), filterLAvf.hpfilt(filterLAvf.lpfilt(sampleData.getLAvf())), filterLV1.hpfilt(filterLV1.lpfilt(sampleData.getLV1())), filterLV2.hpfilt(filterLV2.lpfilt(sampleData.getLV2())), filterLV3.hpfilt(filterLV3.lpfilt(sampleData.getLV3())), filterLV4.hpfilt(filterLV4.lpfilt(sampleData.getLV4())), filterLV5.hpfilt(filterLV5.lpfilt(sampleData.getLV5())), filterLV6.hpfilt(filterLV6.lpfilt(sampleData.getLV6()))};
         }
     }
 
