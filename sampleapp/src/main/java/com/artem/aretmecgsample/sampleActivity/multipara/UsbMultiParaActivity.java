@@ -183,10 +183,13 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     }
 
     private void _onSerialPortConnected() {
+        tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
         btnStartEcgDevice.setText("Stop Capture ECG");
         btnGenerateEcgGraph.setEnabled(true);
         btnStartEcgDevice.clearAnimation();
         btnGenerateEcgGraph.startAnimation(startAnimation);
+        btnStartEcgDevice.setVisibility(View.VISIBLE);
+        btnGenerateEcgGraph.setVisibility(View.VISIBLE);
         llMultiParaVitalView.setVisibility(View.VISIBLE);
         if (ArtemDeviceHelper.getInstance().getMultiParaUsb().getDeviceType() == DeviceType.MULTIPARA) {
             ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startMultiPara);

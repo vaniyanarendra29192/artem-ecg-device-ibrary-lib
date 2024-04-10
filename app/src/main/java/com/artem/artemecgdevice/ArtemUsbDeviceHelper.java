@@ -7,7 +7,6 @@ import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
-
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
@@ -16,20 +15,17 @@ import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.enumeration.SerialPortConnection;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
 import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceUSB;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.usbhandshake.ArtemDevicePairing;
-
 import java.util.ArrayDeque;
-
-
 /***
  *Created By Ankit
  **/
-
 public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListener {
 
     private final UsbDeviceHandler _mHandler;
@@ -51,11 +47,14 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
 
     public void startDevice() {
         if (_serialService != null) {
-            _serialService.serialPortOpen(mContext, this.deviceType);
-            SerialSocketUsb socket = new SerialSocketUsb(this.mContext, this._serialService.getUsbDeviceConnection(), this._serialService.getUsbSerialPort());
-            this._serialService.connectUsbSocket(socket);
-            onSerialConnect();
-
+            SerialPortConnection serialPortStatus = _serialService.serialPortOpen(mContext);
+            if (serialPortStatus == SerialPortConnection.OPEN) {
+                SerialSocketUsb socket = new SerialSocketUsb(this.mContext, this._serialService.getUsbDeviceConnection(), this._serialService.getUsbSerialPort());
+                this._serialService.connectUsbSocket(socket);
+                onSerialConnect();
+            } else if (serialPortStatus == SerialPortConnection.ALREADYOPEN) {
+                onSerialConnect();
+            }
         } else {
             _startUsbService();
         }
@@ -113,10 +112,6 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
     public void sendMultiParaCommand(MultiParaCommand command) {
         this._serialService.writeToUSB(command.getBytes());
     }
-
-  public void setUsbDriver(ArtemDevicePairing driver){
-      this._serialService.setSerialUsbDriver(driver);
-  }
 
     private void disconnect() {
         this._serialService.disconnect();
@@ -202,7 +197,6 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
     public void onSerialIoError(String error) {
         disconnect();
     }
-
 
 
     private enum Connected {False, Pending, True}

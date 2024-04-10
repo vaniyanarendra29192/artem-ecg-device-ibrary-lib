@@ -10,12 +10,7 @@ import android.hardware.usb.UsbConstants;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbEndpoint;
 import android.hardware.usb.UsbInterface;
-import android.util.Log;
-
-import com.artem.artemecgdevice.ArtemDeviceHelper;
-import com.artem.artemecgdevice.helper.serialcommunication.usb.util.HexDump;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbUtils;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -34,9 +29,6 @@ import java.util.Map;
 public class CdcAcmSerialDriver implements UsbSerialDriver {
 
     public static final int USB_SUBCLASS_ACM = 2;
-
-    private final String TAG = CdcAcmSerialDriver.class.getSimpleName();
-
     private final UsbDevice mDevice;
     private final List<UsbSerialPort> mPorts;
 
@@ -111,15 +103,10 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
         @Override
         protected void openInt() throws IOException {
-            Log.d(TAG, "interfaces:");
-            for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
-                Log.d(TAG, mDevice.getInterface(i).toString());
-            }
+
             if (mPortNumber == -1) {
-                Log.d(TAG,"device might be castrated ACM device, trying single interface logic");
                 openSingleInterface();
             } else {
-                Log.d(TAG,"trying default interface logic");
                 openInterface();
             }
         }
@@ -154,7 +141,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
             mControlInterface = null;
             mDataInterface = null;
             int j = getInterfaceIdFromDescriptors();
-            Log.d(TAG, "interface count=" + mDevice.getInterfaceCount() + ", IAD=" + j);
             if (j >= 0) {
                 for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
                     UsbInterface usbInterface = mDevice.getInterface(i);
@@ -171,7 +157,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
                 }
             }
             if (mControlInterface == null || mDataInterface == null) {
-                Log.d(TAG, "no IAD fallback");
                 int controlInterfaceCount = 0;
                 int dataInterfaceCount = 0;
                 for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
@@ -196,7 +181,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
             if(mControlInterface == null) {
                 throw new IOException("No control interface");
             }
-            Log.d(TAG, "Control interface id " + mControlInterface.getId());
 
             if (!mConnection.claimInterface(mControlInterface, true)) {
                 throw new IOException("Could not claim control interface");
@@ -209,7 +193,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
             if(mDataInterface == null) {
                 throw new IOException("No data interface");
             }
-            Log.d(TAG, "data interface id " + mDataInterface.getId());
             if (!mConnection.claimInterface(mDataInterface, true)) {
                 throw new IOException("Could not claim data interface");
             }
@@ -224,10 +207,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
         private int getInterfaceIdFromDescriptors() {
             ArrayList<byte[]> descriptors = UsbUtils.getDescriptors(mConnection);
-            Log.d(TAG, "USB descriptor:");
-            for(byte[] descriptor : descriptors)
-                Log.d(TAG, HexDump.toHexString(descriptor));
-
             if (descriptors.size() > 0 &&
                     descriptors.get(0).length == 18 &&
                     descriptors.get(0)[1] == 1 && // bDescriptorType

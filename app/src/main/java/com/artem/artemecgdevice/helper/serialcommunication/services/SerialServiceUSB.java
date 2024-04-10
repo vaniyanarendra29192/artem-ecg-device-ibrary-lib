@@ -17,11 +17,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-
 import androidx.annotation.Nullable;
-
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
-import com.artem.artemecgdevice.helper.enumeration.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.SerialPortConnection;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbStateReceiver;
@@ -31,14 +29,11 @@ import com.artem.artemecgdevice.usbhandshake.PairStatus;
 import com.artem.artemecgdevice.usbhandshake.PairingDevice;
 import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
-
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Queue;
-
-
 /***
  * Created By Narendra Vaniya
  * create notification and queue serial data while activity is not in the foreground
@@ -376,21 +371,28 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
 
     }
 
-    public void serialPortOpen(Context context, DeviceType artemDevice) {
+    public SerialPortConnection serialPortOpen(Context context) {
+        SerialPortConnection status = null;
         if (usbPermissionGranted) {
             Intent intent = new Intent(ACTION_USB_PERMISSION_GRANTED);
             context.sendBroadcast(intent);
             connection = usbManager.openDevice(device);
             try {
                 usbSerialPort = this.getDrivers().getPorts().get(this.getPortNumber());
-                usbSerialPort.open(getUsbDeviceConnection());
-                usbSerialPort.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
+                if(!usbSerialPort.isOpen()){
+                    usbSerialPort.open(getUsbDeviceConnection());
+                    usbSerialPort.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
+                    status = SerialPortConnection.OPEN;
+                }else {
+                    status = SerialPortConnection.ALREADYOPEN;
+                }
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
         } else {
             requestPermission();
         }
+        return status;
     }
 
     public void requestPermission() {
