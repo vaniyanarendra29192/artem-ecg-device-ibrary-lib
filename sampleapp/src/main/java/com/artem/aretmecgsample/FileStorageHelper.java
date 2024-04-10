@@ -25,7 +25,7 @@ public class FileStorageHelper {
 
     }
 
-    public void createFile() {
+    public void createFile(String fileName) {
 
         try {
             dir = new File(path);
@@ -33,7 +33,7 @@ public class FileStorageHelper {
                 dir.mkdirs();
             } else {
             }
-            file = new File(getPath(), "MultiPara_Raw_Data" + ".txt");
+            file = new File(getPath(), fileName + ".txt");
             if (!file.exists()) {
                 try {
                     file.createNewFile();
@@ -52,19 +52,6 @@ public class FileStorageHelper {
         return path;
     }
 
-    public boolean _saveRawData(String rawEcgData) {
 
-        try {
-            fOut = new FileOutputStream(file, true);
-            outWriter = new OutputStreamWriter(fOut);
-            outWriter.append(rawEcgData);
-            outWriter.close();
-            fOut.close();
-            return true;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 
 }

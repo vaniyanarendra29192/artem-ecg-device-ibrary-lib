@@ -1,9 +1,14 @@
 package com.artem.aretmecgsample.sampleActivity.ecg;
 
+import static android.content.ContentValues.TAG;
+
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -13,7 +18,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
@@ -28,7 +35,15 @@ import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+
 public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates {
+    private File fileFilterData, fileRawData,fileECGGraph;
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
     private InterpretationResult interpretationResult;
@@ -40,6 +55,79 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
     private TextView tvEcgDeviceConnectionInformation;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+    private Button btnShareRawFile,btnShareFilterFile,btnShareGraph;
+
+    public Boolean writeRawData(String fname, String fcontent) {
+
+        try {
+            //String fpath =dir.getDirpath()+ File.separator  + fname + ".txt";
+            FileStorageHelper fileStorageHelper = new FileStorageHelper();
+
+            fileRawData = new File(fileStorageHelper.getPath() + fname + ".txt");
+            fileStorageHelper.createFile(fname + ".txt");
+
+            FileOutputStream fOut = new FileOutputStream(fileRawData, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(fcontent);
+            myOutWriter.close();
+            fOut.close();
+
+            return true;
+
+        } catch (IOException e) {
+            Log.d("error ::: ", String.valueOf(e));
+            e.printStackTrace();
+            return false;
+        }
+
+    }
+
+    public void saveEcgGraph( String imageBase64) {
+        Bitmap icon = GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG);
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("image/jpeg");
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        icon.compress(Bitmap.CompressFormat.JPEG, 100, bytes);
+        FileStorageHelper fileStorageHelper = new FileStorageHelper();
+        String filename="Graph_" + interpretationResult.hr+"_Heart_Rate.jpg";
+        fileStorageHelper.createFile(filename);
+        fileECGGraph = new File(fileStorageHelper.getPath()+filename);
+        try {
+            fileECGGraph.createNewFile();
+            FileOutputStream fo = new FileOutputStream(fileECGGraph);
+          //  icon.compress(Bitmap.CompressFormat.JPEG, 100, fo);
+            fo.write(bytes.toByteArray());
+            fo.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+
+
+    }
+
+    public Boolean writeFilterData(String fname, String fcontent) {
+
+        try {
+            //String fpath =dir.getDirpath()+ File.separator  + fname + ".txt";
+            FileStorageHelper fileStorageHelper = new FileStorageHelper();
+            fileStorageHelper.createFile(fname + ".txt");
+            fileFilterData = new File(fileStorageHelper.getPath() + fname + ".txt");
+
+            FileOutputStream fOut = new FileOutputStream(fileFilterData, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(fcontent);
+            myOutWriter.close();
+            fOut.close();
+
+            return true;
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,6 +185,28 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
                 resetView();
             }
         });
+
+        btnShareRawFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                share_file(fileRawData);
+            }
+        });
+
+        btnShareFilterFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                share_file(fileFilterData);
+            }
+        });
+
+        btnShareGraph.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                saveEcgGraph(imageBase64Graph);
+                share_Graph(fileECGGraph);
+            }
+        });
     }
 
     private void resetView() {
@@ -104,6 +214,32 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);
         ivEcgStrip.recycle();
+    }
+
+
+    private void share_file(File file) {
+
+        Intent share = new Intent();
+        Uri apkURI = FileProvider.getUriForFile(UsbEcgActivity.this, UsbEcgActivity.this.getApplicationContext().getPackageName() + ".provider", file);
+        share.setDataAndType(apkURI, "text/plain");
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setAction(Intent.ACTION_SEND);
+        share.putExtra(Intent.EXTRA_STREAM, apkURI);
+        Intent intent = Intent.createChooser(share, "Share Report");
+        startActivity(intent);
+    }
+
+
+    private void share_Graph(File file) {
+
+        Intent share = new Intent();
+        Uri apkURI = FileProvider.getUriForFile(UsbEcgActivity.this, UsbEcgActivity.this.getApplicationContext().getPackageName() + ".provider", file);
+        share.setDataAndType(apkURI, "application/image");
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setAction(Intent.ACTION_SEND);
+        share.putExtra(Intent.EXTRA_STREAM, apkURI);
+        Intent intent = Intent.createChooser(share, "Share Report");
+        startActivity(intent);
     }
 
     private void init() {
@@ -117,14 +253,17 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
         ivEcgGraph = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIV);
         ivEcgStrip = (SubsamplingScaleImageView) findViewById(R.id.EcgGraphIVStrip);
         btnEcgTestProcessRetry = (Button) findViewById(R.id.EcgGraphBtnRetry);
+
         tvEcgDeviceMeasurements = (TextView) findViewById(R.id.tvMeasurement);
         llEcgDeviceTestView.setVisibility(View.VISIBLE);
         llEcgDeviceTestResultView.setVisibility(View.GONE);
         btnStartEcgDevice.setVisibility(View.GONE);
         btnGenerateEcgGraph.setVisibility(View.GONE);
         tvEcgDeviceConnectionInformation.setVisibility(View.VISIBLE);
+        btnShareRawFile = (Button) findViewById(R.id.btn_share_raw_file);
+        btnShareFilterFile = (Button) findViewById(R.id.btn_share_filter_file);
+        btnShareGraph = (Button) findViewById(R.id.btn_share_graph);
     }
-
 
     private void initECGVisualiserAndCallBacks() {
         ecgVisualiser = findViewById(R.id.Visualiser);
@@ -172,10 +311,10 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
         btnStartEcgDevice.clearAnimation();
     }
 
-
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
         imageBase64Graph = base64GraphImage;
+
         this.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -194,6 +333,25 @@ public class UsbEcgActivity extends AppCompatActivity implements ArtemEcgUpdates
     @Override
     public void onRecordedRawEcgData(String rawEcgData) {
         this.rawEcgData = rawEcgData;
+    }
+
+    @Override
+    public void onDeviceRawEcgData(String rawEcgData) {
+        Log.d("rawEcgData ", rawEcgData);
+        boolean bool = writeRawData("Heart_Rate_" + interpretationResult.hr + "_DeviceRawData_", rawEcgData);
+        if (bool) {
+            Toast.makeText(getApplicationContext(), "File Raw Data Successfully", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(getApplicationContext(), "File Save Fail", Toast.LENGTH_LONG).show();
+        }
+
+        bool = writeFilterData("Heart_Rate_" + interpretationResult.hr + "_FilterData_", this.rawEcgData);
+        if (bool) {
+            Toast.makeText(getApplicationContext(), "File Filter Data Successfully", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(getApplicationContext(), "File Save Fail", Toast.LENGTH_LONG).show();
+        }
+
     }
 
     @Override

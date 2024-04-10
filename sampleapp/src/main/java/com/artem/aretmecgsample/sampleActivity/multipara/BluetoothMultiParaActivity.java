@@ -234,6 +234,11 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     }
 
     @Override
+    public void onDeviceRawEcgData(String rawEcgData) {
+
+    }
+
+    @Override
     public void onMeasurementData(InterpretationResult interpretationResult) {
         this.interpretationResult = interpretationResult;
     }

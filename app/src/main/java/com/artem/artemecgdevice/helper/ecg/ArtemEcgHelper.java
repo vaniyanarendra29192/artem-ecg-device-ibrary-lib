@@ -313,6 +313,8 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
 
             artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs());
             artemEcgUpdates.onRecordedRawEcgData(ecgRawDataBuilder.toString());
+            artemEcgUpdates.onDeviceRawEcgData(_rawECGDataParser.sampleBuilderRawData.toString());
+            _rawECGDataParser.sampleBuilderRawData.setLength(0);
             _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
         } catch (Exception e) {
             e.printStackTrace();
@@ -351,6 +353,11 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
      *               ECG Raw data Conversion
      */
     public void usbEcgRawDataConversion(byte[] rawEcgBytes) {
+
+        if (_currentEcgProcessState == CurrentEcgProcessState.CollectingData) {
+            _rawECGDataParser.sampleBuilderRawData.append(new String(rawEcgBytes, StandardCharsets.UTF_8));
+        }
+
         if (!_rawECGDataParser.listIgnoresECG.contains(new String(rawEcgBytes, StandardCharsets.UTF_8))) {
             _rawEcgSamples.addAll(_rawECGDataParser._usbEcgRawDataToSamples(rawEcgBytes));
         }

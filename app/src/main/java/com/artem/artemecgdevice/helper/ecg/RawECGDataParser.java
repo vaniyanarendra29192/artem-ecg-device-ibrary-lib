@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
  **/
 public class RawECGDataParser {
     private final StringBuilder sampleBuilder = new StringBuilder();
+    public final StringBuilder sampleBuilderRawData = new StringBuilder();
     List<String> listIgnoresMultiPara = Arrays.asList("", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
     List<String> listIgnoresECG = Arrays.asList("", " ");
     private byte[] bluetoothBufferArray = new byte[0];

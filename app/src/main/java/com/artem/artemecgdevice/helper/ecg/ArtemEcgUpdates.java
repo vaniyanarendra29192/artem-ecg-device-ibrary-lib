@@ -10,6 +10,8 @@ public interface ArtemEcgUpdates {
 
     void onRecordedRawEcgData(String rawEcgData);
 
+    void onDeviceRawEcgData(String rawEcgData);
+
     void onMeasurementData(InterpretationResult interpretationResult);
 
     void onNewPlottingDataAvailable(String newPlottingData);
