@@ -56,4 +56,7 @@ public class ArtemDeviceHelper {
         }
         return _multiParaBluetoothHelper;
     }
+    public String getLibraryVersion(){
+        return BuildConfig.LIBRARY_VERSION;
+    }
 }

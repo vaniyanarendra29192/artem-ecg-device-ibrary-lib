@@ -12,8 +12,10 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        version = "1.0.0"
         multiDexEnabled = true
-        setProperty("archivesBaseName", "artem_device_library")
+        setProperty("archivesBaseName", "com.artem:device-library:"+version)
+        buildConfigField("String","LIBRARY_VERSION", "\""+version.toString()+"\"")
     }
 
     signingConfigs {

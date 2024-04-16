@@ -225,9 +225,6 @@ public class SerialInputOutputManager implements Runnable {
         }
         int len = mSerialPort.read(buffer, mReadTimeout);
         if (len > 0) {
-            if (DEBUG) {
-                Log.d(TAG, "Read data len=" + len);
-            }
             final Listener listener = getListener();
             if (listener != null) {
                 final byte[] data = new byte[len];
@@ -235,7 +232,6 @@ public class SerialInputOutputManager implements Runnable {
                 listener.onNewData(data);
             }
         }
-
         // Handle outgoing data.
         buffer = null;
         synchronized (mWriteBufferLock) {
@@ -248,9 +244,6 @@ public class SerialInputOutputManager implements Runnable {
             }
         }
         if (buffer != null) {
-            if (DEBUG) {
-                Log.d(TAG, "Writing data len=" + len);
-            }
             mSerialPort.write(buffer, mWriteTimeout);
         }
     }

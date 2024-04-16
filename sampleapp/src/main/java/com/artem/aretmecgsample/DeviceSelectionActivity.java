@@ -32,8 +32,8 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
         super.onCreate(savedInstanceState);
         binding = ActivityDeviceSelectionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        setLibraryVersionName();
         binding.btnEcgUsb.setOnClickListener(view -> {
-
             Intent in = new Intent(DeviceSelectionActivity.this, UsbEcgActivity.class);
             startActivity(in);
         });
@@ -42,7 +42,6 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
             Intent in = new Intent(DeviceSelectionActivity.this, UsbMultiParaActivity.class);
             startActivity(in);
         });
-
         binding.btnEcgBluetooth.setOnClickListener(view -> {
             ArtemDeviceHelper.getInstance().getEcgBluetooth().setArtemBluetoothDeviceUpdatesCallback(this);
             device = "ECG";
@@ -54,7 +53,6 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
                 showdialogue("Connecting...");
                 ArtemDeviceHelper.getInstance().getEcgBluetooth().connectDevice();
             }
-
         });
         binding.btnMultiParaBluetooth.setOnClickListener(view -> {
             ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemBluetoothDeviceUpdatesCallback(this);
@@ -69,7 +67,12 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
             }
         });
     }
-
+    /**
+     * This method use to set library version name
+     */
+    private void setLibraryVersionName() {
+        binding.tvLibraryVersionName.setText("Artem Device Library : " + ArtemDeviceHelper.getInstance().getLibraryVersion());
+    }
     @SuppressLint("MissingPermission")
     void scanningBluetooth() {
     }
