@@ -8,6 +8,4 @@ public interface ArtemMultiParaUpdates {
     void onTemperatureData(String temperature);
     void onBloodPressureData(int systolic,int diastolic,int mean);
     void onAcknowledgementData(MultiParaAcknowledgement acknowledgement);
-    void onBase64Data(String base64);
-
 }

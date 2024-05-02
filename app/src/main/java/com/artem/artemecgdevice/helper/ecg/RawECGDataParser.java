@@ -3,6 +3,7 @@ package com.artem.artemecgdevice.helper.ecg;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgDeviceSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 
 import org.apache.commons.codec.binary.Base64;
 
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
  **/
 public class RawECGDataParser {
     private final StringBuilder sampleBuilder = new StringBuilder();
-    List<String> listIgnoresMultiPara = Arrays.asList("BATTERY_STATUS_1\n","BATTERY_STATUS_2\n","BATTERY_STATUS_3\n","BATTERY_STATUS_4\n","BATTERY_STATUS_5\n","START_MULTIPARA_OK\n", "STOP_MULTIPARA_OK\n","GET_SPO2_HEART_OK\n","GET_TEMP_OK\n","GET_BP_OK\n","STOP_BP_OK\n","", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
+    List<String> listIgnoresMultiPara = Arrays.asList(MultiParaAcknowledgement.getBatteryLevelOne.getCommand(),MultiParaAcknowledgement.getBatteryLevelTwo.getCommand(),MultiParaAcknowledgement.getBatteryLevelThree.getCommand(),MultiParaAcknowledgement.getBatteryLevelFour.getCommand(),MultiParaAcknowledgement.getBatteryLevelFive.getCommand(),MultiParaAcknowledgement.startMultiParaSuccessful.getCommand(), MultiParaAcknowledgement.stopMultiParaSuccessful.getCommand(),MultiParaAcknowledgement.startSpo2Successful.getCommand(),MultiParaAcknowledgement.startTemperatureSuccessful.getCommand(),MultiParaAcknowledgement.startBloodPressureSuccessful.getCommand(),MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommand(),"", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
     List<String> listIgnoresECG = Arrays.asList("", " ");
     private byte[] bluetoothBufferArray = new byte[0];
     private String buffer = "";

@@ -48,7 +48,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
-    TextView tvAllAcknowledgement,tvBatteryAcknowledgement,tvBase64;
+    TextView tvAllAcknowledgement,tvBatteryAcknowledgement;
     Button btnStopMultiPara,btnStopBp,btnGetBatteryLevel,btnAllAcknowledgementClear,btnBatteryAcknowledgementClear;
 
     @Override
@@ -205,7 +205,6 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
         btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
         btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
-        tvBase64=(TextView) findViewById(R.id.tvBase64);
     }
 
     private void initECGVisualiserAndCallBacks() {
@@ -398,13 +397,6 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
         _identifyCommandPassAcknowledgement(acknowledgement);
     }
-
-    @Override
-    public void onBase64Data(String base64) {
-        this.tvBase64.setText(base64);
-
-    }
-
     private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
         switch (acknowledgement) {
             case startMultiParaSuccessful:

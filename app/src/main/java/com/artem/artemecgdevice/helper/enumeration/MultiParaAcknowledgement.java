@@ -1,6 +1,4 @@
 package com.artem.artemecgdevice.helper.enumeration;
-import java.util.Arrays;
-import java.util.List;
 
 public enum MultiParaAcknowledgement {
     startMultiParaSuccessful,

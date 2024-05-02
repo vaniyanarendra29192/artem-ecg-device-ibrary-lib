@@ -2,7 +2,6 @@ package com.artem.aretmecgsample.sampleActivity.multipara;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -23,20 +22,19 @@ import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
-import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
-import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
-import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
 import java.text.DecimalFormat;
 
 public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
+    TextView tvAllAcknowledgement, tvBatteryAcknowledgement;
+    Button btnStopMultiPara, btnStopBp, btnGetBatteryLevel, btnAllAcknowledgementClear, btnBatteryAcknowledgementClear;
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
     private InterpretationResult interpretationResult;
@@ -48,9 +46,6 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
-    TextView tvAllAcknowledgement,tvBatteryAcknowledgement,tvBase64;
-    Button btnStopMultiPara,btnStopBp,btnGetBatteryLevel,btnAllAcknowledgementClear,btnBatteryAcknowledgementClear;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -214,7 +209,6 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
         btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
         btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
-        tvBase64=(TextView) findViewById(R.id.tvBase64);
     }
 
 
@@ -350,11 +344,6 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     @Override
     public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
         _identifyCommandPassAcknowledgement(acknowledgement);
-    }
-
-    @Override
-    public void onBase64Data(String base64) {
-        this.tvBase64.setText(base64);
     }
 
     private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
