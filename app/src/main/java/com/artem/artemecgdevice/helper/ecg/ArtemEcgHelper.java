@@ -367,7 +367,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             _rawEcgSamples.addAll(list);
         }
         else{
-            _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+           _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
         }
     }
 
@@ -378,9 +378,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
      */
     public void usbMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
-
             this.artemMultiParaUpdates.onBase64Data(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
-            //            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
+
+//            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
 //            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
 //                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
 //                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
@@ -401,42 +401,35 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
     }
 
     private void _identifyCommandPassAcknowledgement(String text) {
-        switch (text) {
-            case "START_MULTIPARA_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startMultiParaSuccessful);
-                return;
-            case "STOP_MULTIPARA_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopMultiParaSuccessful);
-                return;
-            case "GET_SPO2_HEART_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startSpo2Successful);
-                return;
-            case "GET_TEMP_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startTemperatureSuccessful);
-                return;
-            case "GET_BP_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startBloodPressureSuccessful);
-                return;
-            case "STOP_BP_OK":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
-                return;
-            case "BATTERY_STATUS_1":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
-                return;
-            case "BATTERY_STATUS_2":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelTwo);
-                return;
-            case "BATTERY_STATUS_3":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelThree);
-                return;
-            case "BATTERY_STATUS_4":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
-                return;
-            case "BATTERY_STATUS_5":
-                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFive);
-                return;
-            default:
-
+        if(MultiParaAcknowledgement.startMultiParaSuccessful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startMultiParaSuccessful);
+        }
+        else if(MultiParaAcknowledgement.stopMultiParaSuccessful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopMultiParaSuccessful);
+        }
+        else if(MultiParaAcknowledgement.startSpo2Successful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startSpo2Successful);
+        }
+        else if(MultiParaAcknowledgement.startTemperatureSuccessful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startTemperatureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.startBloodPressureSuccessful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startBloodPressureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelOne.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelTwo.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelTwo);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelThree.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelThree);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelFour.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
         }
     }
 
