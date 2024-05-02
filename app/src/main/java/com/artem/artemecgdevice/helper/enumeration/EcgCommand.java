@@ -17,17 +17,4 @@ public enum EcgCommand {
                 return ("").getBytes();
         }
     }
-
-    public String getName() {
-        switch (this) {
-            case startECG:
-                return ("{\"CMD\":\"start\"}" + "\n");
-            case stopECG:
-                return ("{\"CMD\":\"stop\"}" + "\n");
-            case pairECG:
-                return ("2345");
-            default:
-                return ("");
-        }
-    }
 }
