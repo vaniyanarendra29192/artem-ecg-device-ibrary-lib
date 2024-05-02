@@ -417,6 +417,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         else if(MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommand().equals(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
         }
+        else if(MultiParaAcknowledgement.getBatteryLevelZero.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelZero);
+        }
         else if(MultiParaAcknowledgement.getBatteryLevelOne.getCommand().equals(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
         }
@@ -428,6 +431,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
         }
         else if(MultiParaAcknowledgement.getBatteryLevelFour.getCommand().equals(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelFive.getCommand().equals(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFive);
         }
     }
 

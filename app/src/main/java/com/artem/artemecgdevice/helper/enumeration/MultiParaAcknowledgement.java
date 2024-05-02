@@ -7,6 +7,7 @@ public enum MultiParaAcknowledgement {
     startTemperatureSuccessful,
     startBloodPressureSuccessful,
     stopBloodPressureSuccessful,
+    getBatteryLevelZero,
     getBatteryLevelOne,
     getBatteryLevelTwo,
     getBatteryLevelThree,
@@ -26,6 +27,8 @@ public enum MultiParaAcknowledgement {
                 return "GET_BP_OK\n";
             case stopBloodPressureSuccessful:
                 return "STOP_BP_OK\n";
+            case getBatteryLevelZero:
+                return "BATTERY_STATUS_0\n";
             case getBatteryLevelOne:
                 return "BATTERY_STATUS_1\n";
             case getBatteryLevelTwo:

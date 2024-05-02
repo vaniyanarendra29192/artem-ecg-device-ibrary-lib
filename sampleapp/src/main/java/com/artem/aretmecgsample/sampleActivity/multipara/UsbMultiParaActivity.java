@@ -417,6 +417,9 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             case stopBloodPressureSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
                 return;
+            case getBatteryLevelZero:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
             case getBatteryLevelOne:
                 this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
                 return;
