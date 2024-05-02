@@ -48,7 +48,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
-    TextView tvAllAcknowledgement,tvBatteryAcknowledgement;
+    TextView tvAllAcknowledgement,tvBatteryAcknowledgement,tvBase64;
     Button btnStopMultiPara,btnStopBp,btnGetBatteryLevel,btnAllAcknowledgementClear,btnBatteryAcknowledgementClear;
 
 
@@ -214,6 +214,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
         btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
         btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
+        tvBase64=(TextView) findViewById(R.id.tvBase64);
     }
 
 
@@ -350,6 +351,12 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
         _identifyCommandPassAcknowledgement(acknowledgement);
     }
+
+    @Override
+    public void onBase64Data(String base64) {
+        this.tvBase64.setText(base64);
+    }
+
     private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
         switch (acknowledgement) {
             case startMultiParaSuccessful:

@@ -378,20 +378,22 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
      */
     public void usbMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
-            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
-            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
-                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
-                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
-            }
-            if (artemMultiParaDeviceSample.getSystolic() != 0) {
-                this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
-            }
-            if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
-                this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
-                spo2Old = artemMultiParaDeviceSample.getSpo2();
-                pulseOld = artemMultiParaDeviceSample.getPulse();
-            }
-            _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+
+            this.artemMultiParaUpdates.onBase64Data(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+            //            ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
+//            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
+//                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+//                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
+//            }
+//            if (artemMultiParaDeviceSample.getSystolic() != 0) {
+//                this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+//            }
+//            if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
+//                this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+//                spo2Old = artemMultiParaDeviceSample.getSpo2();
+//                pulseOld = artemMultiParaDeviceSample.getPulse();
+//            }
+//            _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
         }
         else{
             _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
