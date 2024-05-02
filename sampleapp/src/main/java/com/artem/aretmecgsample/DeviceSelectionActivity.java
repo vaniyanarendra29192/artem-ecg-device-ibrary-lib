@@ -1,8 +1,11 @@
 package com.artem.aretmecgsample;
 
+import static android.Manifest.permission.BLUETOOTH_CONNECT;
+
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -10,6 +13,8 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.artem.aretmecgsample.databinding.ActivityDeviceSelectionBinding;
 import com.artem.aretmecgsample.sampleActivity.ecg.BluetoothEcgActivity;
@@ -55,15 +60,26 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
             }
         });
         binding.btnMultiParaBluetooth.setOnClickListener(view -> {
-            ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemBluetoothDeviceUpdatesCallback(this);
-            device = "MP";
-            Log.d("Connection Status : ", ArtemDeviceHelper.getInstance().getMultiParaBluetooth().getConnectionStatus() + "");
-            if (ArtemDeviceHelper.getInstance().getMultiParaBluetooth().getConnectionStatus() == ConnectionStatus.CONNECTED) {
-                Intent in = new Intent(DeviceSelectionActivity.this, BluetoothMultiParaActivity.class);
-                startActivity(in);
-            } else {
-                showdialogue("Connecting...");
-                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().connectDevice();
+
+            if (ContextCompat.checkSelfPermission(DeviceSelectionActivity.this, BLUETOOTH_CONNECT) == PackageManager.PERMISSION_DENIED)
+            {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                {
+                    ActivityCompat.requestPermissions(DeviceSelectionActivity.this, new String[]{BLUETOOTH_CONNECT}, 2);
+                    return;
+                }
+            }
+            else{
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemBluetoothDeviceUpdatesCallback(this);
+                device = "MP";
+                Log.d("Connection Status : ", ArtemDeviceHelper.getInstance().getMultiParaBluetooth().getConnectionStatus() + "");
+                if (ArtemDeviceHelper.getInstance().getMultiParaBluetooth().getConnectionStatus() == ConnectionStatus.CONNECTED) {
+                    Intent in = new Intent(DeviceSelectionActivity.this, BluetoothMultiParaActivity.class);
+                    startActivity(in);
+                } else {
+                    showdialogue("Connecting...");
+                    ArtemDeviceHelper.getInstance().getMultiParaBluetooth().connectDevice();
+                }
             }
         });
     }

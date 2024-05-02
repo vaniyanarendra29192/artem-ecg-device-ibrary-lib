@@ -12,6 +12,7 @@ import com.artem.artemecgdevice.helper.ecg.filter.FilterHelper;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgDeviceSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 import com.artem.artemecgdevice.helper.interpretation.EcgsLeadData;
 import com.artem.artemecgdevice.helper.interpretation.QRS;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
@@ -365,6 +366,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             List<ArtemEcgDeviceSample> list = _rawECGDataParser._bluetoothEcgRawDataToSamples(rawMultiParaBytes);
             _rawEcgSamples.addAll(list);
         }
+        else{
+            _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+        }
     }
 
 
@@ -388,6 +392,49 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
                 pulseOld = artemMultiParaDeviceSample.getPulse();
             }
             _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+        }
+        else{
+            _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+        }
+    }
+
+    private void _identifyCommandPassAcknowledgement(String text) {
+        switch (text) {
+            case "START_MULTIPARA_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startMultiParaSuccessful);
+                return;
+            case "STOP_MULTIPARA_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopMultiParaSuccessful);
+                return;
+            case "GET_SPO2_HEART_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startSpo2Successful);
+                return;
+            case "GET_TEMP_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startTemperatureSuccessful);
+                return;
+            case "GET_BP_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startBloodPressureSuccessful);
+                return;
+            case "STOP_BP_OK":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
+                return;
+            case "BATTERY_STATUS_1":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
+                return;
+            case "BATTERY_STATUS_2":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelTwo);
+                return;
+            case "BATTERY_STATUS_3":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelThree);
+                return;
+            case "BATTERY_STATUS_4":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
+                return;
+            case "BATTERY_STATUS_5":
+                this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFive);
+                return;
+            default:
+
         }
     }
 

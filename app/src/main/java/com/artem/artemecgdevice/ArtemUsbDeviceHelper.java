@@ -118,6 +118,7 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         stopRunnableThreadsForPlotting();
     }
 
+
     public void startCollectingDataWithVisualiser() {
         super.startCollectingDataWithVisualiser();
     }

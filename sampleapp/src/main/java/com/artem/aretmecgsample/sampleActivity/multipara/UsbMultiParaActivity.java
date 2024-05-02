@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -19,6 +20,7 @@ import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
@@ -46,6 +48,8 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+    TextView tvAllAcknowledgement,tvBatteryAcknowledgement;
+    Button btnStopMultiPara,btnStopBp,btnGetBatteryLevel,btnAllAcknowledgementClear,btnBatteryAcknowledgementClear;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,6 +126,40 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             @Override
             public void onClick(View v) {
                 ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startSpo2Heart);
+         }
+        });
+
+        btnStopMultiPara.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
+            }
+        });
+
+        btnStopBp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
+            }
+        });
+
+        btnGetBatteryLevel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
+            }
+        });
+        btnAllAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+               tvAllAcknowledgement.setText("Acknowledgement Receive Here");
+            }
+        });
+
+        btnBatteryAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tvBatteryAcknowledgement.setText("Acknowledgement Receive Here");
             }
         });
     }
@@ -160,6 +198,13 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         btnBloodPressure = (Button) findViewById(R.id.btnMeasureBP);
         btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
         btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
+        tvAllAcknowledgement = (TextView) findViewById(R.id.tvAcknowledgementMsg);
+        tvBatteryAcknowledgement = (TextView) findViewById(R.id.tvAcknowledgementMsgBettery);
+        btnStopMultiPara = (Button) findViewById(R.id.btnStopMultiPara);
+        btnStopBp = (Button) findViewById(R.id.btnStopBp);
+        btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
+        btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
+        btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
     }
 
     private void initECGVisualiserAndCallBacks() {
@@ -345,6 +390,52 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     @Override
     public void onBloodPressureData(int systolic, int diastolic, int mean) {
         _setBloodPressureText(systolic, diastolic, mean);
+    }
+
+
+    @Override
+    public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
+        _identifyCommandPassAcknowledgement(acknowledgement);
+    }
+
+    private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
+        switch (acknowledgement) {
+            case startMultiParaSuccessful:
+               this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+               return;
+            case stopMultiParaSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case startSpo2Successful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case startTemperatureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case startBloodPressureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case stopBloodPressureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case getBatteryLevelOne:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case getBatteryLevelTwo:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case getBatteryLevelThree:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case getBatteryLevelFour:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+            case getBatteryLevelFive:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                return;
+
+            default:
+        }
     }
 
     private void _setSpo2PulseText(int spo2, int pulse) {
