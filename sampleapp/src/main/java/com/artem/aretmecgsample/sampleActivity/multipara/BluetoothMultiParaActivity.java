@@ -147,7 +147,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnGetBatteryLevel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.getBatteryLevel);
             }
         });
         btnAllAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
