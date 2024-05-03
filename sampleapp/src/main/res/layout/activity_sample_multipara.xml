@@ -230,21 +230,13 @@
                     android:id="@+id/tvTemperature"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Temperature"
+                    android:layout_weight="2"
+                    android:layout_marginLeft="@dimen/_20sdp"
+                    android:text="Temp Raw Data"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_14sdp" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Temperature"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_14sdp"
-                    android:visibility="invisible" />
+
 
 
             </LinearLayout>
