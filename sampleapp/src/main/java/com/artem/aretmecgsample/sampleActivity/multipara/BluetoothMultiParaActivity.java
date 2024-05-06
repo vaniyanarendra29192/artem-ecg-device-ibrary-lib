@@ -30,10 +30,8 @@ import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
-import java.text.DecimalFormat;
-
 public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
-    TextView tvAllAcknowledgement, tvBatteryAcknowledgement;
+    TextView tvAllAcknowledgement, tvBatteryAcknowledgement,tvBase64Data;
     Button btnStopMultiPara, btnStopBp, btnGetBatteryLevel, btnAllAcknowledgementClear, btnBatteryAcknowledgementClear;
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
@@ -46,6 +44,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+    private final StringBuilder sampleBuilder = new StringBuilder();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -133,21 +132,21 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnStopMultiPara.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
             }
         });
 
         btnStopBp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
             }
         });
 
         btnGetBatteryLevel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.getBatteryLevel);
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.getBatteryLevel);
             }
         });
         btnAllAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
@@ -209,6 +208,8 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
         btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
         btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
+        tvBase64Data = (TextView) findViewById(R.id.tvBase64Data);
+
     }
 
 
@@ -327,7 +328,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
+        _setTemperatureText(temperature);
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -346,43 +347,44 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         _identifyCommandPassAcknowledgement(acknowledgement);
     }
 
+
     private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
         switch (acknowledgement) {
             case startMultiParaSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case stopMultiParaSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startSpo2Successful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startTemperatureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startBloodPressureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case stopBloodPressureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelZero:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelOne:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelTwo:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelThree:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelFour:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelFive:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
 
             default:
@@ -400,8 +402,8 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(double temperature) {
-        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
+    private void _setTemperatureText(String temperature) {
+        this.tvTemperature.setText("Temperature raw data: "+ temperature);
     }
 
     @Override

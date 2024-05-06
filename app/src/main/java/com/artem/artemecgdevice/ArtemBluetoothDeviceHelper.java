@@ -20,19 +20,17 @@ import com.artem.artemecgdevice.helper.bluetoothUtils.EcgBluetoothConstant;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
-import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
-import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
-import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.EcgCommand;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
+import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
-
 import org.json.JSONException;
 import org.json.JSONObject;
-
 import java.util.ArrayDeque;
 
 
@@ -237,7 +235,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     public void onSerialRead(byte[] data) {
         switch (this.deviceType) {
             case MULTIPARA:
-                _bluetoothMultiParaRawDataConversion(data);
+                  _bluetoothMultiParaRawDataConversion(data);
                 break;
             case ECG:
                 _bluetoothECGRawDataManipulation(data);

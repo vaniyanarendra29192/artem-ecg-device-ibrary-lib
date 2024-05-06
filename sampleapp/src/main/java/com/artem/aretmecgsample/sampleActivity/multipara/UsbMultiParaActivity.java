@@ -2,10 +2,8 @@ package com.artem.aretmecgsample.sampleActivity.multipara;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.hardware.usb.UsbDevice;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -30,11 +28,8 @@ import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
-import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
-
-import java.text.DecimalFormat;
 
 public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     private Animation startAnimation;
@@ -378,7 +373,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
+        _setTemperatureText(temperature);
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -397,43 +392,45 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
         _identifyCommandPassAcknowledgement(acknowledgement);
     }
+
+
     private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
         switch (acknowledgement) {
             case startMultiParaSuccessful:
-               this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+               this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                return;
             case stopMultiParaSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startSpo2Successful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startTemperatureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case startBloodPressureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case stopBloodPressureSuccessful:
-                this.tvAllAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelZero:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelOne:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelTwo:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelThree:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelFour:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
             case getBatteryLevelFive:
-                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommand());
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
                 return;
 
             default:
@@ -450,7 +447,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(double temperature) {
-        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
+    private void _setTemperatureText(String temperature) {
+        this.tvTemperature.setText("Temperature raw data: "+ temperature);
     }
 }

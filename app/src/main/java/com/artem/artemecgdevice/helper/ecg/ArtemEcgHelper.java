@@ -389,7 +389,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
         }
         else{
-            _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+            _identifyCommandPassAcknowledgementUsb(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
         }
     }
 
@@ -398,66 +398,116 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
      *               MultiPara Raw data Conversion
      */
     public void _bluetoothMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
-        if (!_rawECGDataParser.listIgnoresMultiPara.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
+        if (!_rawECGDataParser.listIgnoresMultiParaBluetooth.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
             List<ArtemMultiParaDeviceSample> list = _rawECGDataParser._bluetoothMultiParaRawDataToSamples(rawMultiParaBytes);
             for (ArtemMultiParaDeviceSample artemMultiParaDeviceSample : list) {
+                if(artemMultiParaDeviceSample.getAcknowledgement() != null){
+                    _identifyCommandPassAcknowledgementBluetooth(artemMultiParaDeviceSample.getAcknowledgement());
+                    return;
+                }
+                else{
+                    try {
+                        if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
+                            this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+                            this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
+                        }
+                        if (artemMultiParaDeviceSample.getSystolic() != 0) {
+                            this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+                        }
+                        if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
+                            this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+                            spo2Old = artemMultiParaDeviceSample.getSpo2();
+                            pulseOld = artemMultiParaDeviceSample.getPulse();
+                        }
+                        _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+                    }catch (Exception e){
+                        Log.d("Exception : ","T : "+artemMultiParaDeviceSample.getTemperature());
+                    }
 
-                if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
-                    this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
-                    this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
                 }
-                if (artemMultiParaDeviceSample.getSystolic() != 0) {
-                    this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
-                }
-                if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
-                    this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
-                    spo2Old = artemMultiParaDeviceSample.getSpo2();
-                    pulseOld = artemMultiParaDeviceSample.getPulse();
-                }
-                _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
             }
         }
         else{
-            _identifyCommandPassAcknowledgement(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+            Log.d("else : ", Arrays.toString(rawMultiParaBytes));
+            _identifyCommandPassAcknowledgementBluetooth(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
         }
 
     }
 
-    private void _identifyCommandPassAcknowledgement(String text) {
-        if(MultiParaAcknowledgement.startMultiParaSuccessful.getCommand().equals(text)){
+    private void _identifyCommandPassAcknowledgementUsb(String text) {
+        if(MultiParaAcknowledgement.startMultiParaSuccessful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startMultiParaSuccessful);
         }
-        else if(MultiParaAcknowledgement.stopMultiParaSuccessful.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.stopMultiParaSuccessful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopMultiParaSuccessful);
         }
-        else if(MultiParaAcknowledgement.startSpo2Successful.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.startSpo2Successful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startSpo2Successful);
         }
-        else if(MultiParaAcknowledgement.startTemperatureSuccessful.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.startTemperatureSuccessful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startTemperatureSuccessful);
         }
-        else if(MultiParaAcknowledgement.startBloodPressureSuccessful.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.startBloodPressureSuccessful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startBloodPressureSuccessful);
         }
-        else if(MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelZero.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelZero.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelZero);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelOne.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelOne.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelTwo.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelTwo.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelTwo);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelThree.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelThree.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelThree);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelFour.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelFour.getCommandUsb().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
         }
-        else if(MultiParaAcknowledgement.getBatteryLevelFive.getCommand().equals(text)){
+        else if(MultiParaAcknowledgement.getBatteryLevelFive.getCommandUsb().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFive);
+        }
+    }
+
+    private void _identifyCommandPassAcknowledgementBluetooth(String text) {
+        if(MultiParaAcknowledgement.startMultiParaSuccessful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startMultiParaSuccessful);
+        }
+        else if(MultiParaAcknowledgement.stopMultiParaSuccessful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopMultiParaSuccessful);
+        }
+        else if(MultiParaAcknowledgement.startSpo2Successful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startSpo2Successful);
+        }
+        else if(MultiParaAcknowledgement.startTemperatureSuccessful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startTemperatureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.startBloodPressureSuccessful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.startBloodPressureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.stopBloodPressureSuccessful);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelZero.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelZero);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelOne.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelOne);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelTwo.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelTwo);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelThree.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelThree);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelFour.getCommandBluetooth().contains(text)){
+            this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFour);
+        }
+        else if(MultiParaAcknowledgement.getBatteryLevelFive.getCommandBluetooth().contains(text)){
             this.artemMultiParaUpdates.onAcknowledgementData(MultiParaAcknowledgement.getBatteryLevelFive);
         }
     }
