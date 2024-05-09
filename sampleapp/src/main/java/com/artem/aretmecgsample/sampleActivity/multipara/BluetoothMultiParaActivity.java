@@ -1,7 +1,9 @@
 package com.artem.aretmecgsample.sampleActivity.multipara;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -13,7 +15,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
@@ -30,6 +34,11 @@ import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+
 public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     TextView tvAllAcknowledgement, tvBatteryAcknowledgement,tvBase64Data;
     Button btnStopMultiPara, btnStopBp, btnGetBatteryLevel, btnAllAcknowledgementClear, btnBatteryAcknowledgementClear;
@@ -44,7 +53,16 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
-    private final StringBuilder sampleBuilder = new StringBuilder();
+    /**
+     * Save File Code
+     */
+    private StringBuilder encodedRawDataBuilder = new StringBuilder();
+    private StringBuilder decodedRawDataBuilder = new StringBuilder();
+    private Button btnStartRecording, btnStopRecording;
+    private Button btnShareEncodedFile, btnShareDecodedFile;
+    private boolean isRecordingStart;
+    private File saveFileDecoded;
+    private File saveFileEncoded;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -162,6 +180,106 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
                 tvBatteryAcknowledgement.setText("Acknowledgement Receive Here");
             }
         });
+        btnStartRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = true;
+                Toast.makeText(getApplicationContext(), "Start File Recording...", Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnStopRecording.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isRecordingStart = false;
+                Toast.makeText(getApplicationContext(), "Stop File Recording...", Toast.LENGTH_SHORT).show();
+                boolean isFileSaved = saveDeviceRawEcgDataToTextFile(encodedRawDataBuilder.toString());
+                if (isFileSaved) {
+                    encodedRawDataBuilder.setLength(0);
+
+                    Toast.makeText(getApplicationContext(), "Encoded File Save SuccessFully", Toast.LENGTH_SHORT).show();
+                }
+
+                isFileSaved = saveDeviceRawEcgDataToTextFileEncoded(decodedRawDataBuilder.toString());
+                if (isFileSaved) {
+                    decodedRawDataBuilder.setLength(0);
+
+                    Toast.makeText(getApplicationContext(), "Decoded File Save SuccessFully", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        btnShareDecodedFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (saveFileDecoded != null) {
+                    shareFile(saveFileDecoded);
+                } else {
+                    Toast.makeText(getApplicationContext(), "Decoded File Not Found", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        btnShareEncodedFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (saveFileEncoded != null) {
+                    shareFile(saveFileEncoded);
+                } else {
+                    Toast.makeText(getApplicationContext(), "Encoded File Not Found", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+    private boolean saveDeviceRawEcgDataToTextFile(String rawEcgData) {
+
+        try {
+            FileStorageHelper _fileStorageHelper = new FileStorageHelper();
+            _fileStorageHelper.createDirectory();
+            saveFileDecoded = new File(_fileStorageHelper.getPath(), "Decoded_" + System.currentTimeMillis() + ".txt");
+            if (!saveFileDecoded.exists()) {
+                saveFileDecoded.createNewFile();
+            }
+            FileOutputStream fOut = new FileOutputStream(saveFileDecoded, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(rawEcgData);
+            myOutWriter.close();
+            fOut.close();
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private boolean saveDeviceRawEcgDataToTextFileEncoded(String rawEcgData) {
+
+        try {
+            FileStorageHelper _fileStorageHelper = new FileStorageHelper();
+            _fileStorageHelper.createDirectory();
+            saveFileEncoded = new File(_fileStorageHelper.getPath(), "Encoded_" + System.currentTimeMillis() + ".txt");
+            if (!saveFileEncoded.exists()) {
+                saveFileEncoded.createNewFile();
+            }
+            FileOutputStream fOut = new FileOutputStream(saveFileEncoded, true);
+            OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut);
+            myOutWriter.append(rawEcgData);
+            myOutWriter.close();
+            fOut.close();
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private void shareFile(File file) {
+        Intent share = new Intent();
+        Uri apkURI = FileProvider.getUriForFile(BluetoothMultiParaActivity.this, BluetoothMultiParaActivity.this.getApplicationContext().getPackageName() + ".provider", file);
+        share.setDataAndType(apkURI, "application/pdf");
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setAction(Intent.ACTION_SEND);
+        share.putExtra(Intent.EXTRA_STREAM, apkURI);
+        Intent intent = Intent.createChooser(share, "Share Report");
+        startActivity(intent);
     }
 
     private void resetView() {
@@ -209,6 +327,10 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
         btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
         tvBase64Data = (TextView) findViewById(R.id.tvBase64Data);
+        btnStartRecording = (Button) findViewById(R.id.btnStartRecording);
+        btnStopRecording = (Button) findViewById(R.id.btnStopRecording);
+        btnShareEncodedFile = (Button) findViewById(R.id.btnShareEncodedFile);
+        btnShareDecodedFile = (Button) findViewById(R.id.btnShareDecodedFile);
 
     }
 
@@ -249,7 +371,21 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnGenerateEcgGraph.clearAnimation();
         btnStartEcgDevice.clearAnimation();
     }
+    @Override
+    public void onNewMultiParaDecodedRawData(String rawData) {
+        if (isRecordingStart) {
+            encodedRawDataBuilder.append(rawData);
+        }
 
+    }
+
+    @Override
+    public void onNewMultiParaEncodedRawData(String rawData) {
+        if (isRecordingStart) {
+            decodedRawDataBuilder.append(rawData);
+        }
+
+    }
 
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {

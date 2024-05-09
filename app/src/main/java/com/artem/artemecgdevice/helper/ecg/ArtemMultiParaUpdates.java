@@ -8,4 +8,6 @@ public interface ArtemMultiParaUpdates {
     void onTemperatureData(String temperature);
     void onBloodPressureData(int systolic,int diastolic,int mean);
     void onAcknowledgementData(MultiParaAcknowledgement acknowledgement);
+    void onNewMultiParaDecodedRawData(String rawData);
+    void onNewMultiParaEncodedRawData(String rawData);
 }
