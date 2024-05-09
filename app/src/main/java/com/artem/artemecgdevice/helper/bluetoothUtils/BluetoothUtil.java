@@ -4,6 +4,8 @@ package com.artem.artemecgdevice.helper.bluetoothUtils;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.util.Log;
+
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 
 /***
@@ -13,13 +15,14 @@ public class BluetoothUtil {
 
     @SuppressLint("MissingPermission")
     public static void startScan(BluetoothAdapter bluetoothAdapter, DeviceType deviceType, DeviceScanListener listener) {
-
+        Log.d("Log : ","startScan");
         for (BluetoothDevice device : bluetoothAdapter.getBondedDevices()) {
             if (device.getType() != BluetoothDevice.DEVICE_TYPE_LE) {
 
                 switch (deviceType) {
                     case MULTIPARA:
                         if (device.getName().contains("ESP")) {
+                            Log.d("Log : ","Device Found");
                             listener.onDeviceFound(device);
                         }
                         break;

@@ -7,6 +7,7 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -66,7 +67,9 @@ public class SerialServiceBluetooth extends Service implements SerialListener {
      * Api
      */
     public void connectBluetoothSocket(SerialSocketBluetooth socket) throws IOException {
+        Log.d("Log : ","Connection Establishing... 4 ");
         socket.connect(this);
+        Log.d("Log : ","Connection Establishing... 5 ");
         this.socketBluetooth = socket;
         connected = true;
     }

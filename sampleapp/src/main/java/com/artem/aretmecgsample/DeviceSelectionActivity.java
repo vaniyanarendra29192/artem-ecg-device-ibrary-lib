@@ -70,6 +70,7 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
                 }
             }
             else{
+                ArtemDeviceHelper.getInstance().getMultiParaBluetooth();
                 ArtemDeviceHelper.getInstance().getMultiParaBluetooth().setArtemBluetoothDeviceUpdatesCallback(this);
                 device = "MP";
                 Log.d("Connection Status : ", ArtemDeviceHelper.getInstance().getMultiParaBluetooth().getConnectionStatus() + "");
@@ -88,6 +89,7 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
      */
     private void setLibraryVersionName() {
         binding.tvLibraryVersionName.setText("Artem Device Library : " + ArtemDeviceHelper.getInstance().getLibraryVersion());
+        ArtemDeviceHelper.getInstance().getMultiParaBluetooth();
     }
     @SuppressLint("MissingPermission")
     void scanningBluetooth() {

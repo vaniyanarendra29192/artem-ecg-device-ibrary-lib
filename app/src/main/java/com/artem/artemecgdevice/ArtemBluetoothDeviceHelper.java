@@ -122,6 +122,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
             @Override
             public void onDeviceFound(BluetoothDevice device) {
+                Log.d("Log : ","Connection Establishing...");
                 connectionEstablish(device.getAddress());
             }
 
