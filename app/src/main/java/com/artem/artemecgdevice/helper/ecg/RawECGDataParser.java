@@ -95,21 +95,22 @@ public class RawECGDataParser {
             ByteArrayOutputStream collectedBytesSample = new ByteArrayOutputStream();
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             byteArrayOutputStream.write(bluetoothBufferArray);
+            bluetoothBufferArray= new byte[0];
             byteArrayOutputStream.write(rawMultiParaBytes);
             for (byte byteSample : byteArrayOutputStream.toByteArray()) {
                 collectedBytesSample.write(byteSample);
                 if (byteSample == 10) {
                     if(listIgnoresMultiParaBluetooth.contains(new String(collectedBytesSample.toByteArray(), StandardCharsets.UTF_8))) {
                         sampleList.add(new ArtemMultiParaDeviceSample(new String(collectedBytesSample.toByteArray())));
+                        collectedBytesSample.reset();
                     }else{
                         sampleList.add(_multiParaRawDataParsing(_decodeBytes(collectedBytesSample.toByteArray())));
                         collectedBytesSample.reset();
                     }
                 }
             }
-            if(!listIgnoresMultiParaBluetooth.contains(new String(collectedBytesSample.toByteArray(), StandardCharsets.UTF_8))) {
-                bluetoothBufferArray = collectedBytesSample.toByteArray();
-            }
+            bluetoothBufferArray = collectedBytesSample.toByteArray();
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
