@@ -14,7 +14,7 @@ android {
         }
         version = "1.0.0"
         multiDexEnabled = true
-        setProperty("archivesBaseName", "com.artem:device-library:"+version)
+        setProperty("archivesBaseName", "com_artem_device_library:"+version)
         buildConfigField("String","LIBRARY_VERSION", "\""+version.toString()+"\"")
     }
 
