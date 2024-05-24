@@ -11,7 +11,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
-import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListenerBluetooth;
 import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 
@@ -25,7 +25,7 @@ import java.util.Queue;
  * create notification and queue serial data while activity is not in the foreground
  * use listener chain: SerialSocket -> SerialService -> UI fragment
  */
-public class SerialServiceBluetooth extends Service implements SerialListener {
+public class SerialServiceBluetooth extends Service implements SerialListenerBluetooth {
 
 
     public static boolean SERVICE_CONNECTED = false;
@@ -33,7 +33,7 @@ public class SerialServiceBluetooth extends Service implements SerialListener {
     private final Queue<QueueItem> queue1, queue2;
     public IBinder binder;
     private SerialSocketBluetooth socketBluetooth;
-    private SerialListener listener;
+    private SerialListenerBluetooth listener;
     private boolean connected;
     private boolean isBluetoothPaired = false;
 
@@ -93,7 +93,7 @@ public class SerialServiceBluetooth extends Service implements SerialListener {
     }
 
 
-    public void setListener(SerialListener listener) {
+    public void setListener(SerialListenerBluetooth listener) {
         this.listener = listener;
     }
 
@@ -106,7 +106,7 @@ public class SerialServiceBluetooth extends Service implements SerialListener {
 
 
     /**
-     * SerialListener
+     * SerialListenerBluetooth
      */
     public void onSerialConnect() {
         if (connected) {

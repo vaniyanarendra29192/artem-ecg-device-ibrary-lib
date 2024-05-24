@@ -40,6 +40,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.text.DecimalFormat;
 
 public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     TextView tvAllAcknowledgement, tvBatteryAcknowledgement;
@@ -111,9 +112,9 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             public void onClick(View v) {
 
                 if (btnStartEcgDevice.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
-                    ArtemDeviceHelper.getInstance().getMultiParaUsb().startDevice();
+                    ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startMultiPara);
                 } else {
-                    ArtemDeviceHelper.getInstance().getMultiParaUsb().stopDevice();
+                    ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
                 }
             }
         });
@@ -462,7 +463,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(temperature);
+        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -487,9 +488,21 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         switch (acknowledgement) {
             case startMultiParaSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
                 return;
             case stopMultiParaSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
                 return;
             case startSpo2Successful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
@@ -536,8 +549,8 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(String temperature) {
-        this.tvTemperature.setText("Temperature raw data: " + temperature);
+    private void _setTemperatureText(double temperature) {
+        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
     }
 
     private boolean saveDeviceRawEcgDataToTextFile(String rawEcgData) {

@@ -199,6 +199,11 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         disconnect();
     }
 
+    @Override
+    public void usbPermissionGrant() {
+        startDevice();
+    }
+
 
     private enum Connected {False, Pending, True}
 

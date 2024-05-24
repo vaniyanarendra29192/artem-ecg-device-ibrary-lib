@@ -25,6 +25,7 @@ import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.EcgCommand;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListenerBluetooth;
 import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
 import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
@@ -38,7 +39,7 @@ import java.util.ArrayDeque;
  *Created By Ankit
  **/
 
-public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListener {
+public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListenerBluetooth {
 
     private final Context mContext;
     private final DeviceType deviceType;

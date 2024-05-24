@@ -38,6 +38,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.text.DecimalFormat;
 
 public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     TextView tvAllAcknowledgement, tvBatteryAcknowledgement,tvBase64Data;
@@ -114,8 +115,12 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         btnStartEcgDevice.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startMultiPara);
                 llMultiParaVitalView.setVisibility(View.VISIBLE);
+                if (btnStartEcgDevice.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
+                    ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.startMultiPara);
+                } else {
+                    ArtemDeviceHelper.getInstance().getMultiParaBluetooth().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
+                }
             }
         });
 
@@ -464,7 +469,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(temperature);
+        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -488,9 +493,21 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         switch (acknowledgement) {
             case startMultiParaSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Stop Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
                 return;
             case stopMultiParaSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
                 return;
             case startSpo2Successful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
@@ -538,8 +555,8 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(String temperature) {
-        this.tvTemperature.setText("Temperature raw data: "+ temperature);
+    private void _setTemperatureText(double temperature) {
+        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
     }
 
     @Override
