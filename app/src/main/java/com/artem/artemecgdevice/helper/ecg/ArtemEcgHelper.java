@@ -376,18 +376,9 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
             this.artemMultiParaUpdates.onNewMultiParaEncodedRawData(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
             ArtemMultiParaDeviceSample artemMultiParaDeviceSample = _rawECGDataParser._usbMultiParaRawDataToSamples(rawMultiParaBytes);
             this.artemMultiParaUpdates.onNewMultiParaDecodedRawData(artemMultiParaDeviceSample.getArtemEcgDeviceSample().toString()+","+artemMultiParaDeviceSample.getTemperature()+","+artemMultiParaDeviceSample.getSystolic()+","+artemMultiParaDeviceSample.getDiastolic()+","+artemMultiParaDeviceSample.getMean()+","+artemMultiParaDeviceSample.getPulse()+","+artemMultiParaDeviceSample.getSpo2()+"\n");
-            if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
-                this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
-                this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
-            }
-            if (artemMultiParaDeviceSample.getSystolic() != 0) {
-                this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
-            }
-            if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
-                this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
-                spo2Old = artemMultiParaDeviceSample.getSpo2();
-                pulseOld = artemMultiParaDeviceSample.getPulse();
-            }
+            this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+            this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+            this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
             _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
         }
         else{
@@ -401,7 +392,7 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
      */
     public void _bluetoothMultiParaRawDataConversion(byte[] rawMultiParaBytes) {
         if (!_rawECGDataParser.listIgnoresMultiParaBluetooth.contains(new String(rawMultiParaBytes, StandardCharsets.UTF_8))) {
-            this.artemMultiParaUpdates.onNewMultiParaEncodedRawData(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
+           // this.artemMultiParaUpdates.onNewMultiParaEncodedRawData(new String(rawMultiParaBytes, StandardCharsets.UTF_8));
             List<ArtemMultiParaDeviceSample> list = _rawECGDataParser._bluetoothMultiParaRawDataToSamples(rawMultiParaBytes);
             for (ArtemMultiParaDeviceSample artemMultiParaDeviceSample : list) {
                 if(artemMultiParaDeviceSample.getAcknowledgement() != null){
@@ -409,25 +400,16 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
                     return;
                 }
                 else{
-                    try {
-                        this.artemMultiParaUpdates.onNewMultiParaDecodedRawData(artemMultiParaDeviceSample.getArtemEcgDeviceSample().toString()+","+artemMultiParaDeviceSample.getTemperature()+","+artemMultiParaDeviceSample.getSystolic()+","+artemMultiParaDeviceSample.getDiastolic()+","+artemMultiParaDeviceSample.getMean()+","+artemMultiParaDeviceSample.getPulse()+","+artemMultiParaDeviceSample.getSpo2()+"\n");
-                        if (!artemMultiParaDeviceSample.getTemperature().equals("0") && !artemMultiParaDeviceSample.getTemperature().equals(this.temperatureOld)) {
-                            this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
-                            this.temperatureOld = artemMultiParaDeviceSample.getTemperature();
-                        }
-                        if (artemMultiParaDeviceSample.getSystolic() != 0) {
-                            this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
-                        }
-                        if (artemMultiParaDeviceSample.getSpo2() != 0 && artemMultiParaDeviceSample.getSpo2() != spo2Old || artemMultiParaDeviceSample.getPulse() != pulseOld) {
-                            this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
-                            spo2Old = artemMultiParaDeviceSample.getSpo2();
-                            pulseOld = artemMultiParaDeviceSample.getPulse();
-                        }
-                        _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
-                    }catch (Exception e){
-                        Log.d("Exception : ","T : "+artemMultiParaDeviceSample.getTemperature());
-                    }
+                   // this.artemMultiParaUpdates.onNewMultiParaDecodedRawData(artemMultiParaDeviceSample.getArtemEcgDeviceSample().toString()+","+artemMultiParaDeviceSample.getTemperature()+","+artemMultiParaDeviceSample.getSystolic()+","+artemMultiParaDeviceSample.getDiastolic()+","+artemMultiParaDeviceSample.getMean()+","+artemMultiParaDeviceSample.getPulse()+","+artemMultiParaDeviceSample.getSpo2()+"\n");
+                  try {
+                      this.artemMultiParaUpdates.onTemperatureData(artemMultiParaDeviceSample.getTemperature());
+                      this.artemMultiParaUpdates.onBloodPressureData(artemMultiParaDeviceSample.getSystolic(), artemMultiParaDeviceSample.getDiastolic(), artemMultiParaDeviceSample.getMean());
+                      this.artemMultiParaUpdates.onSpo2PulseAvailable(artemMultiParaDeviceSample.getSpo2(), artemMultiParaDeviceSample.getPulse());
+                      _rawEcgSamples.add(artemMultiParaDeviceSample.getArtemEcgDeviceSample());
+                  }
+                  catch (Exception e){
 
+                  }
                 }
             }
         }

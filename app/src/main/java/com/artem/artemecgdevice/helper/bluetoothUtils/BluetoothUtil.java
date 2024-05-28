@@ -21,6 +21,8 @@ public class BluetoothUtil {
 
                 switch (deviceType) {
                     case MULTIPARA:
+                        //ARTEMVITAL
+                        //ESP
                         if (device.getName().contains("ESP")) {
                             Log.d("Log : ","Device Found");
                             listener.onDeviceFound(device);
