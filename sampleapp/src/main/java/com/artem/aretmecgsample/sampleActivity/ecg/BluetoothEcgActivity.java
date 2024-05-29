@@ -19,6 +19,7 @@ import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
+import com.artem.artemecgdevice.helper.bluetoothUtils.ModelBluetooth;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
@@ -28,6 +29,8 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
+
+import java.util.ArrayList;
 
 public class BluetoothEcgActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates {
     private Animation startAnimation;
@@ -274,6 +277,11 @@ public class BluetoothEcgActivity extends AppCompatActivity implements ArtemEcgU
     public void onStopCaptureECG() {
         Log.d("call :: ", "onDeviceStop");
         btnStartEcgDevice.setText("Start Capture ECG");
+
+    }
+
+    @Override
+    public void onDeviceList(ArrayList<ModelBluetooth> deviceList) {
 
     }
 

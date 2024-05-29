@@ -463,7 +463,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
+        _setTemperatureText(temperature);
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -549,8 +549,8 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(double temperature) {
-        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
+    private void _setTemperatureText(String temperature) {
+        this.tvTemperature.setText("Temperature : " + temperature);
     }
 
     private boolean saveDeviceRawEcgDataToTextFile(String rawEcgData) {

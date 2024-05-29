@@ -10,6 +10,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.IBinder;
+import android.telephony.SignalThresholdInfo;
 import android.util.Log;
 
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
@@ -17,6 +18,7 @@ import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothUtil;
 import com.artem.artemecgdevice.helper.bluetoothUtils.DeviceScanListener;
 import com.artem.artemecgdevice.helper.bluetoothUtils.EcgBluetoothConstant;
+import com.artem.artemecgdevice.helper.bluetoothUtils.ModelBluetooth;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
@@ -33,6 +35,8 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Set;
 
 
 /***
@@ -47,6 +51,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
     private SerialServiceBluetooth _serialService;
     private Connected connected = Connected.False;
     private BluetoothAdapter bluetoothAdapter;
+    private  boolean isConnectionFromList = false;
 
     ArtemBluetoothDeviceHelper(Context context, DeviceType deviceType) {
         super();
@@ -79,7 +84,7 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
         mContext.bindService(new Intent(mContext, SerialServiceBluetooth.class), this, Context.BIND_AUTO_CREATE);
     }
 
-    private void connectionEstablish(String address) {
+    public void connectionEstablish(String address) {
         if (_serialService != null) {
             try {
                 BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
@@ -123,13 +128,22 @@ public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements Servic
 
             @Override
             public void onDeviceFound(BluetoothDevice device) {
-                connectionEstablish(device.getAddress());
+               // connectionEstablish(device.getAddress());
+            }
+
+            @Override
+            public void onDeviceList(ArrayList<ModelBluetooth> deviceList) {
+                passListToListener(deviceList);
             }
 
             @Override
             public void onScanFinish() {
             }
         });
+    }
+
+    private void passListToListener(ArrayList<ModelBluetooth>  deviceList) {
+        this.bluetoothCallBack.onDeviceList(deviceList);
     }
 
     public DeviceType getDeviceType() {

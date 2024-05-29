@@ -160,9 +160,9 @@ public class RawECGDataParser {
                 String temperatureStore = "0";
                 if (temperatureCalculated != 0) {
                     temperatureStore = "" + temperatureCalculated;
-                    if(temperatureStore.length() >= 3){
-                        temperatureStore = temperatureStore.substring(0, 2) + "." + temperatureStore.substring(2);
-                    }
+//                    if(temperatureStore.length() >= 3){
+//                        temperatureStore = temperatureStore.substring(0, 2) + "." + temperatureStore.substring(2);
+//                    }
                 }
                 int byte26 = _convertHexToInt(rawByteArray[26]);
                 int byte27 = _convertHexToInt(rawByteArray[27]);

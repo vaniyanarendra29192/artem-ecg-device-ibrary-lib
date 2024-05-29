@@ -23,6 +23,7 @@ import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionCallBack;
 import com.artem.artemecgdevice.helper.bluetoothUtils.BluetoothConnectionError;
+import com.artem.artemecgdevice.helper.bluetoothUtils.ModelBluetooth;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
@@ -39,6 +40,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 
 public class BluetoothMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, BluetoothConnectionCallBack, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
     TextView tvAllAcknowledgement, tvBatteryAcknowledgement,tvBase64Data;
@@ -469,7 +471,7 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     @Override
     public void onTemperatureData(String temperature) {
-        _setTemperatureText(getTemperatureCelsiusToFahrenheit(temperature));
+        _setTemperatureText(temperature);
     }
 
     private Double getTemperatureCelsiusToFahrenheit(String temp) {
@@ -555,8 +557,8 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
         this.tvDiastolic.setText("Diastolic : " + diastolic);
     }
 
-    private void _setTemperatureText(double temperature) {
-        this.tvTemperature.setText("Temperature : " + new DecimalFormat("##.##").format(temperature));
+    private void _setTemperatureText(String temperature) {
+        this.tvTemperature.setText("Temperature : " + temperature);
     }
 
     @Override
@@ -584,6 +586,11 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     @Override
     public void onStopCaptureECG() {
+
+    }
+
+    @Override
+    public void onDeviceList(ArrayList<ModelBluetooth> deviceList) {
 
     }
 
