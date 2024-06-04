@@ -1,5 +1,9 @@
 package com.artem.artemecgdevice.helper.ecg.samplemodels;
 
+import androidx.annotation.NonNull;
+
+import java.util.Arrays;
+
 public class ArtemEcgDeviceSample extends Sample {
     int[] rawSample;
 
@@ -74,5 +78,9 @@ public class ArtemEcgDeviceSample extends Sample {
 
     private int getAvfLead(int sampleFirst, int sampleSecond) {
         return (sampleSecond - (sampleFirst / 2));
+    }
+    @NonNull
+    public String toString() {
+        return Arrays.toString(rawSample);
     }
 }

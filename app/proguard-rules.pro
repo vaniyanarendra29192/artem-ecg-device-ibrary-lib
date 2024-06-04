@@ -29,6 +29,10 @@ public *;
 public *;
 private *;
 }
+-keepclasseswithmembers class com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement{
+public *;
+private *;
+}
 -keepclasseswithmembers class com.artem.artemecgdevice.ArtemBluetoothDeviceHelper{
 public *;
 private *;

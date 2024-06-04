@@ -3,6 +3,7 @@ package com.artem.artemecgdevice.helper.ecg;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgDeviceSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemEcgFileSample;
 import com.artem.artemecgdevice.helper.ecg.samplemodels.ArtemMultiParaDeviceSample;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 
 import org.apache.commons.codec.binary.Base64;
 
@@ -21,8 +22,10 @@ import java.util.stream.Collectors;
  **/
 public class RawECGDataParser {
     private final StringBuilder sampleBuilder = new StringBuilder();
-    List<String> listIgnoresMultiPara = Arrays.asList("", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
-    List<String> listIgnoresECG = Arrays.asList("", " ");
+    List<String> listIgnoresMultiPara = Arrays.asList(MultiParaAcknowledgement.getBatteryLevelZero.getCommandUsb(), MultiParaAcknowledgement.getBatteryLevelOne.getCommandUsb(), MultiParaAcknowledgement.getBatteryLevelTwo.getCommandUsb(), MultiParaAcknowledgement.getBatteryLevelThree.getCommandUsb(), MultiParaAcknowledgement.getBatteryLevelFour.getCommandUsb(), MultiParaAcknowledgement.getBatteryLevelFive.getCommandUsb(), MultiParaAcknowledgement.startMultiParaSuccessful.getCommandUsb(), MultiParaAcknowledgement.stopMultiParaSuccessful.getCommandUsb(), MultiParaAcknowledgement.startSpo2Successful.getCommandUsb(), MultiParaAcknowledgement.startTemperatureSuccessful.getCommandUsb(), MultiParaAcknowledgement.startBloodPressureSuccessful.getCommandUsb(), MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommandUsb(), "", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
+    List<String> listIgnoresMultiParaBluetooth = Arrays.asList(MultiParaAcknowledgement.getBatteryLevelZero.getCommandBluetooth(), MultiParaAcknowledgement.getBatteryLevelOne.getCommandBluetooth(), MultiParaAcknowledgement.getBatteryLevelTwo.getCommandBluetooth(), MultiParaAcknowledgement.getBatteryLevelThree.getCommandBluetooth(), MultiParaAcknowledgement.getBatteryLevelFour.getCommandBluetooth(), MultiParaAcknowledgement.getBatteryLevelFive.getCommandBluetooth(), MultiParaAcknowledgement.startMultiParaSuccessful.getCommandBluetooth(), MultiParaAcknowledgement.stopMultiParaSuccessful.getCommandBluetooth(), MultiParaAcknowledgement.startSpo2Successful.getCommandBluetooth(), MultiParaAcknowledgement.startTemperatureSuccessful.getCommandBluetooth(), MultiParaAcknowledgement.startBloodPressureSuccessful.getCommandBluetooth(), MultiParaAcknowledgement.stopBloodPressureSuccessful.getCommandBluetooth(), "", " ", "readEmissivity 0.00 0\n", "readEmissivity 0.00\n", "readEmissivity 0.75 1\n", "USB_Multipara_Starting", "readEmissivity 0.75\n");
+    List<String> listIgnoresECG = Arrays.asList("START_MULTIPARA_OK", "STOP_MULTIPARA_OK", "GET_SPO2_HEART_OK", "GET_TEMP_OK", "GET_BP_OK", "STOP_BP_OK");
+
     private byte[] bluetoothBufferArray = new byte[0];
     private String buffer = "";
 
@@ -92,16 +95,32 @@ public class RawECGDataParser {
             ByteArrayOutputStream collectedBytesSample = new ByteArrayOutputStream();
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             byteArrayOutputStream.write(bluetoothBufferArray);
+            bluetoothBufferArray = new byte[0];
             byteArrayOutputStream.write(rawMultiParaBytes);
             for (byte byteSample : byteArrayOutputStream.toByteArray()) {
                 collectedBytesSample.write(byteSample);
                 if (byteSample == 10) {
-                    sampleList.add(_multiParaRawDataParsing(_decodeBytes(collectedBytesSample.toByteArray())));
-                    collectedBytesSample.reset();
+                    if (listIgnoresMultiParaBluetooth.contains(new String(collectedBytesSample.toByteArray(), StandardCharsets.UTF_8))) {
+                        try {
+                            sampleList.add(new ArtemMultiParaDeviceSample(new String(collectedBytesSample.toByteArray())));
+                            collectedBytesSample.reset();
+                        } catch (Exception e) {
+
+                        }
+
+                    } else {
+                        try {
+                            sampleList.add(_multiParaRawDataParsing(_decodeBytes(collectedBytesSample.toByteArray())));
+                            collectedBytesSample.reset();
+                        } catch (Exception e) {
+
+                        }
+
+                    }
                 }
             }
-
             bluetoothBufferArray = collectedBytesSample.toByteArray();
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -151,7 +170,7 @@ public class RawECGDataParser {
                 String temperatureStore = "0";
                 if (temperatureCalculated != 0) {
                     temperatureStore = "" + temperatureCalculated;
-                    if(temperatureStore.length() >= 3){
+                    if (temperatureStore.length() >= 3) {
                         temperatureStore = temperatureStore.substring(0, 2) + "." + temperatureStore.substring(2);
                     }
                 }
@@ -161,7 +180,10 @@ public class RawECGDataParser {
                 int byte29 = _convertHexToInt(rawByteArray[29]);
                 int byte30 = _convertHexToInt(rawByteArray[30]);
                 int[] sample = {ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8};
-                ArtemEcgDeviceSample artemEcgDeviceSample = new ArtemEcgDeviceSample(sample);
+                ArtemEcgDeviceSample artemEcgDeviceSample = null;
+                if (sample.length == 8) {
+                    artemEcgDeviceSample = new ArtemEcgDeviceSample(sample);
+                }
                 return new ArtemMultiParaDeviceSample(artemEcgDeviceSample, byte26, byte27, byte28, byte30, byte29, temperatureStore);
             }
         } catch (Exception e) {

@@ -15,7 +15,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 
-import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListenerBluetooth;
 
 import java.io.IOException;
 import java.security.InvalidParameterException;
@@ -34,7 +34,7 @@ public class SerialSocketBluetooth implements Runnable {
     private final BroadcastReceiver disconnectBroadcastReceiver;
 
     private final Context context;
-    private SerialListener listener;
+    private SerialListenerBluetooth listener;
     public final BluetoothDevice device;
     private BluetoothSocket socket;
     private boolean connected;
@@ -71,7 +71,7 @@ public class SerialSocketBluetooth implements Runnable {
     /**
      * connect-success and most connect-errors are returned asynchronously to listener
      */
-    public void connect(SerialListener listener) throws IOException {
+    public void connect(SerialListenerBluetooth listener) throws IOException {
         this.listener = listener;
         ContextCompat.registerReceiver(context, disconnectBroadcastReceiver, new IntentFilter("com.artem.artemecgdevice.Disconnect"), ContextCompat.RECEIVER_NOT_EXPORTED);
         Executors.newSingleThreadExecutor().submit(this);

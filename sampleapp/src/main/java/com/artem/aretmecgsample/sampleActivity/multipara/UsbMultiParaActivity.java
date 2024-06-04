@@ -1,8 +1,9 @@
 package com.artem.aretmecgsample.sampleActivity.multipara;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.hardware.usb.UsbDevice;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -11,30 +12,39 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
-import com.artem.artemecgdevice.helper.ecg.GraphHelper;
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
-import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
+import com.artem.artemecgdevice.helper.ecg.GraphHelper;
+import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
+import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
-import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.text.DecimalFormat;
 
 public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {
+    TextView tvAllAcknowledgement, tvBatteryAcknowledgement;
+    Button btnStopMultiPara, btnStopBp, btnGetBatteryLevel, btnAllAcknowledgementClear, btnBatteryAcknowledgementClear;
     private Animation startAnimation;
     private String imageBase64Graph, rawEcgData;
     private InterpretationResult interpretationResult;
@@ -46,6 +56,8 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     private TextView tvEcgDeviceConnectionInformation, tvSpo2, tvPulse, tvSystolic, tvDiastolic, tvTemperature;
     private long mLastClickTime = 0;
     private ArtemECGVisualiser ecgVisualiser;
+
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,9 +102,9 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             public void onClick(View v) {
 
                 if (btnStartEcgDevice.getText().toString().trim().equalsIgnoreCase("Start Capture ECG")) {
-                    ArtemDeviceHelper.getInstance().getMultiParaUsb().startDevice();
+                    ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startMultiPara);
                 } else {
-                    ArtemDeviceHelper.getInstance().getMultiParaUsb().stopDevice();
+                    ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
                 }
             }
         });
@@ -122,6 +134,40 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
             @Override
             public void onClick(View v) {
                 ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startSpo2Heart);
+            }
+        });
+
+        btnStopMultiPara.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopMultiPara);
+            }
+        });
+
+        btnStopBp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.stopBloodPressure);
+            }
+        });
+
+        btnGetBatteryLevel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.getBatteryLevel);
+            }
+        });
+        btnAllAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tvAllAcknowledgement.setText("Acknowledgement Receive Here");
+            }
+        });
+
+        btnBatteryAcknowledgementClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tvBatteryAcknowledgement.setText("Acknowledgement Receive Here");
             }
         });
     }
@@ -160,6 +206,13 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         btnBloodPressure = (Button) findViewById(R.id.btnMeasureBP);
         btnSPO2 = (Button) findViewById(R.id.btnMeasureSPO2);
         btnTemperature = (Button) findViewById(R.id.btnMeasureTemperature);
+        tvAllAcknowledgement = (TextView) findViewById(R.id.tvAcknowledgementMsg);
+        tvBatteryAcknowledgement = (TextView) findViewById(R.id.tvAcknowledgementMsgBettery);
+        btnStopMultiPara = (Button) findViewById(R.id.btnStopMultiPara);
+        btnStopBp = (Button) findViewById(R.id.btnStopBp);
+        btnGetBatteryLevel = (Button) findViewById(R.id.btnGetBetteryLevel);
+        btnAllAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClear);
+        btnBatteryAcknowledgementClear = (Button) findViewById(R.id.btnAcknowledgementClearBettery);
     }
 
     private void initECGVisualiserAndCallBacks() {
@@ -218,8 +271,6 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         btnGenerateEcgGraph.clearAnimation();
         btnStartEcgDevice.clearAnimation();
     }
-
-
     @Override
     public void onEcgGraphGenerated(String base64PngImage, String base64GraphImage) {
         imageBase64Graph = base64GraphImage;
@@ -345,6 +396,68 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
     @Override
     public void onBloodPressureData(int systolic, int diastolic, int mean) {
         _setBloodPressureText(systolic, diastolic, mean);
+    }
+
+
+    @Override
+    public void onAcknowledgementData(MultiParaAcknowledgement acknowledgement) {
+        _identifyCommandPassAcknowledgement(acknowledgement);
+    }
+
+
+    private void _identifyCommandPassAcknowledgement(MultiParaAcknowledgement acknowledgement) {
+        switch (acknowledgement) {
+            case startMultiParaSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
+                return;
+            case stopMultiParaSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setVisibility(View.VISIBLE);
+                btnGenerateEcgGraph.setEnabled(false);
+                btnStartEcgDevice.setEnabled(true);
+                btnStartEcgDevice.startAnimation(startAnimation);
+                btnGenerateEcgGraph.clearAnimation();
+                return;
+            case startSpo2Successful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case startTemperatureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case startBloodPressureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case stopBloodPressureSuccessful:
+                this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelZero:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelOne:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelTwo:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelThree:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelFour:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+            case getBatteryLevelFive:
+                this.tvBatteryAcknowledgement.setText(acknowledgement.getCommandUsb());
+                return;
+
+            default:
+        }
     }
 
     private void _setSpo2PulseText(int spo2, int pulse) {

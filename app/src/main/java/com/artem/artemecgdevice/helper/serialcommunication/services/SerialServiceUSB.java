@@ -232,6 +232,11 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
         }
     }
 
+    @Override
+    public void usbPermissionGrant() {
+
+    }
+
     public void setHandler(Handler mHandler) {
         this.mHandler = mHandler;
     }
@@ -458,6 +463,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
             }
             intent.setAction(ACTION_USB_PERMISSION_GRANTED);
             sendBroadcast(intent);
+            this.listener.usbPermissionGrant();
 
         } else {
             intent.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);

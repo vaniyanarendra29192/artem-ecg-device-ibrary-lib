@@ -20,19 +20,18 @@ import com.artem.artemecgdevice.helper.bluetoothUtils.EcgBluetoothConstant;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
-import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
-import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
-import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.EcgCommand;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.SerialListenerBluetooth;
+import com.artem.artemecgdevice.helper.serialcommunication.bluetooth.SerialSocketBluetooth;
+import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServiceBluetooth;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
-
 import org.json.JSONException;
 import org.json.JSONObject;
-
 import java.util.ArrayDeque;
 
 
@@ -40,7 +39,7 @@ import java.util.ArrayDeque;
  *Created By Ankit
  **/
 
-public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListener {
+public class ArtemBluetoothDeviceHelper extends ArtemEcgHelper implements ServiceConnection, SerialListenerBluetooth {
 
     private final Context mContext;
     private final DeviceType deviceType;

@@ -118,6 +118,7 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         stopRunnableThreadsForPlotting();
     }
 
+
     public void startCollectingDataWithVisualiser() {
         super.startCollectingDataWithVisualiser();
     }
@@ -196,6 +197,11 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
     @Override
     public void onSerialIoError(String error) {
         disconnect();
+    }
+
+    @Override
+    public void usbPermissionGrant() {
+        startDevice();
     }
 
 
