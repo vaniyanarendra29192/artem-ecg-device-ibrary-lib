@@ -17,7 +17,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+
 import androidx.annotation.Nullable;
+
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.SerialPortConnection;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
@@ -29,11 +31,13 @@ import com.artem.artemecgdevice.usbhandshake.PairStatus;
 import com.artem.artemecgdevice.usbhandshake.PairingDevice;
 import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
+
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Queue;
+
 /***
  * Created By Narendra Vaniya
  * create notification and queue serial data while activity is not in the foreground
@@ -141,8 +145,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
 
 
     public void detach() {
-        if (connected)
-            listener = null;
+        if (connected) listener = null;
     }
 
 
@@ -230,11 +233,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
                 }
             }
         }
-    }
-
-    @Override
-    public void usbPermissionGrant() {
-
     }
 
     public void setHandler(Handler mHandler) {
@@ -335,13 +333,12 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
         for (UsbDevice device : usbManager.getDeviceList().values()) {
             this.device = device;
             this.portNum = 0;
-            ArtemDevicePairing artemDeviceDriver =  new PairingDevice().parringArtemDevice(device);
-            if(artemDeviceDriver.getPairStatus() == PairStatus.SUCCESS){
+            ArtemDevicePairing artemDeviceDriver = new PairingDevice().parringArtemDevice(device);
+            if (artemDeviceDriver.getPairStatus() == PairStatus.SUCCESS) {
                 driver = artemDeviceDriver.getDeviceDriver();
                 requestUserPermission();
-            }
-            else {
-                if (mHandler != null){
+            } else {
+                if (mHandler != null) {
                     mHandler.obtainMessage(SERIAL_PORT_UNKNOWN).sendToTarget();
                 }
             }
@@ -384,11 +381,11 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
             connection = usbManager.openDevice(device);
             try {
                 usbSerialPort = this.getDrivers().getPorts().get(this.getPortNumber());
-                if(!usbSerialPort.isOpen()){
+                if (!usbSerialPort.isOpen()) {
                     usbSerialPort.open(getUsbDeviceConnection());
                     usbSerialPort.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
                     status = SerialPortConnection.OPEN;
-                }else {
+                } else {
                     status = SerialPortConnection.ALREADYOPEN;
                 }
             } catch (IOException e) {
@@ -424,8 +421,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            if (mHandler != null)
-                mHandler.obtainMessage(SERIAL_PORT_CLOSED).sendToTarget();
+            if (mHandler != null) mHandler.obtainMessage(SERIAL_PORT_CLOSED).sendToTarget();
         }
     }
 
@@ -463,7 +459,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
             }
             intent.setAction(ACTION_USB_PERMISSION_GRANTED);
             sendBroadcast(intent);
-            this.listener.usbPermissionGrant();
+
 
         } else {
             intent.setAction(ACTION_USB_PERMISSION_NOT_GRANTED);

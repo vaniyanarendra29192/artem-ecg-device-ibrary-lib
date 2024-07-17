@@ -7,6 +7,7 @@ import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
+
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
 import com.artem.artemecgdevice.helper.ecg.ArtemMultiParaUpdates;
@@ -21,8 +22,9 @@ import com.artem.artemecgdevice.helper.serialcommunication.services.SerialServic
 import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
-import com.artem.artemecgdevice.usbhandshake.ArtemDevicePairing;
+
 import java.util.ArrayDeque;
+
 /***
  *Created By Ankit
  **/
@@ -40,7 +42,7 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         super();
         this.mContext = context;
         this.deviceType = deviceType;
-        _mHandler = new UsbDeviceHandler(this);
+        _mHandler = new UsbDeviceHandler(this, this.deviceType);
         _startUsbService();
 
     }
@@ -199,19 +201,28 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         disconnect();
     }
 
-    @Override
-    public void usbPermissionGrant() {
-        startDevice();
-    }
-
-
     private enum Connected {False, Pending, True}
 
     private class UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
+        private final DeviceType deviceType;
 
-        public UsbDeviceHandler(ArtemEcgHelper artemEcgHelper) {
+        public UsbDeviceHandler(ArtemEcgHelper artemEcgHelper, DeviceType deviceType) {
             this.artemEcgHelper = artemEcgHelper;
+            this.deviceType = deviceType;
+        }
+
+        private void identifyDevicePassCallBack() {
+            switch (this.deviceType) {
+                case MULTIPARA:
+                    startDevice();
+                    break;
+                case ECG:
+                    if (artemUsbDeviceUpdates != null) {
+                        artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_ATTACHED);
+                    }
+                    break;
+            }
         }
 
         @Override
@@ -219,9 +230,7 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
             switch (msg.what) {
 
                 case SerialServiceUSB.MESSAGE_USB_ATTACHED:
-                    if (artemUsbDeviceUpdates != null) {
-                        artemUsbDeviceUpdates.onUsbStatusChangeEvent(ArtemUsbDeviceStatus.ACTION_USB_DEVICE_ATTACHED);
-                    }
+                    identifyDevicePassCallBack();
                     break;
                 case SerialServiceUSB.MESSAGE_USB_DETACHED:
                     if (artemUsbDeviceUpdates != null) {

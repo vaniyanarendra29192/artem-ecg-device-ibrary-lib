@@ -237,15 +237,15 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
 
     private void _onSerialPortConnected() {
         tvEcgDeviceConnectionInformation.setVisibility(View.GONE);
-        btnStartEcgDevice.setText("Stop Capture ECG");
+        btnStartEcgDevice.setText("Start Capture ECG");
         btnGenerateEcgGraph.setEnabled(true);
+        btnStartEcgDevice.setEnabled(true);
         btnStartEcgDevice.clearAnimation();
-        btnGenerateEcgGraph.startAnimation(startAnimation);
+        btnStartEcgDevice.startAnimation(startAnimation);
         btnStartEcgDevice.setVisibility(View.VISIBLE);
         btnGenerateEcgGraph.setVisibility(View.VISIBLE);
         llMultiParaVitalView.setVisibility(View.VISIBLE);
         if (ArtemDeviceHelper.getInstance().getMultiParaUsb().getDeviceType() == DeviceType.MULTIPARA) {
-            ArtemDeviceHelper.getInstance().getMultiParaUsb().sendMultiParaCommand(MultiParaCommand.startMultiPara);
             llMultiParaVitalView.setVisibility(View.VISIBLE);
         } else if (ArtemDeviceHelper.getInstance().getMultiParaUsb().getDeviceType() == DeviceType.ECG) {
             llMultiParaVitalView.setVisibility(View.GONE);
@@ -409,7 +409,7 @@ public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgU
         switch (acknowledgement) {
             case startMultiParaSuccessful:
                 this.tvAllAcknowledgement.setText(acknowledgement.getCommandUsb());
-                btnStartEcgDevice.setText("Start Capture ECG");
+                btnStartEcgDevice.setText("Stop Capture ECG");
                 btnStartEcgDevice.setVisibility(View.VISIBLE);
                 btnGenerateEcgGraph.setEnabled(false);
                 btnStartEcgDevice.setEnabled(true);
