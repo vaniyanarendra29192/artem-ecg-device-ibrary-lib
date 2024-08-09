@@ -3,7 +3,7 @@ package com.artem.artemecgdevice.usbhandshake;
 import android.hardware.usb.UsbDevice;
 import android.util.Pair;
 
-import com.artem.artemecgdevice.helper.serialcommunication.constant.ArtemDeviceInfo;
+import com.artem.artemecgdevice.helper.serialcommunication.constant.ArtemDeviceConstant;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -14,8 +14,8 @@ public class PairingDevice {
     private final Map<Pair<Integer, Integer>, Class<? extends UsbSerialDriver>> artemDeviceTable = new LinkedHashMap<>();
 
     public PairingDevice() {
-        addArtemDevice(ArtemDeviceInfo.ECG_STM32_VendorId, ArtemDeviceInfo.ECG_STM32_ProductId, CdcAcmSerialDriver.class); // e.g. device with custom VID+PID
-        addArtemDevice(ArtemDeviceInfo.ECG_FTDI_VendorId, ArtemDeviceInfo.ECG_FTDI_ProductId, FtdiSerialDriver.class); // e.g. device with custom VID+PID
+        addArtemDevice(ArtemDeviceConstant.STMVendorId, ArtemDeviceConstant.STMProductId, CdcAcmSerialDriver.class); // e.g. device with custom VID+PID
+        addArtemDevice(ArtemDeviceConstant.FTDIVendorId, ArtemDeviceConstant.FTDIProductId, FtdiSerialDriver.class); // e.g. device with custom VID+PID
     }
 
     public void addArtemDevice(int vendorId, int productId, Class<? extends UsbSerialDriver> driverClass) {

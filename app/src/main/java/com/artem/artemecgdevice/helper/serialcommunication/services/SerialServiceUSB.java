@@ -23,6 +23,7 @@ import androidx.annotation.Nullable;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.SerialPortConnection;
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
+import com.artem.artemecgdevice.helper.serialcommunication.constant.ArtemDeviceConstant;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.SerialSocketUsb;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbStateReceiver;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.UsbStateReceiverListener;
@@ -383,7 +384,9 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
                 usbSerialPort = this.getDrivers().getPorts().get(this.getPortNumber());
                 if (!usbSerialPort.isOpen()) {
                     usbSerialPort.open(getUsbDeviceConnection());
-                    usbSerialPort.setParameters(500000, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
+                    if (device.getManufacturerName().equals(ArtemDeviceConstant.FTDIManufacture)){
+                        usbSerialPort.setParameters(ArtemDeviceConstant.FTDIBaudRate, UsbSerialPort.DATABITS_8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
+                    }
                     status = SerialPortConnection.OPEN;
                 } else {
                     status = SerialPortConnection.ALREADYOPEN;
