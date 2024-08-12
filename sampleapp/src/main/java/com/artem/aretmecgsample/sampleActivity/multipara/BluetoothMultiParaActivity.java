@@ -33,6 +33,10 @@ import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
 import com.davemorrissey.labs.subscaleview.ImageSource;
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -300,11 +304,22 @@ public class BluetoothMultiParaActivity extends AppCompatActivity implements Art
 
     private void _showEcgGraph(InterpretationResult interpretationResult, String imageBase64) {
         ivEcgGraph.setImage(ImageSource.bitmap(GraphHelper.convertBase64ToBitmap(imageBase64, Bitmap.CompressFormat.JPEG)));
-        String measurements = interpretationResult.jsonString().replaceAll(",", ",\n").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll("\"", "").replaceAll(",", "").replaceAll(":", " : ");
-        tvEcgDeviceMeasurements.setText("Measurement : \n" + measurements);
+        tvEcgDeviceMeasurements.setText("Measurement : \n" + getMeasurementValue(interpretationResult.jsonString()));
         llEcgDeviceTestResultView.setVisibility(View.VISIBLE);
         llEcgDeviceTestView.setVisibility(View.GONE);
 
+    }
+    private StringBuilder getMeasurementValue(String values) {
+        StringBuilder measurements = new StringBuilder();
+        try {
+            JSONArray jsonArray = new JSONArray(values);
+            for (int i = 0; i < jsonArray.length(); i++) {
+                measurements.append(jsonArray.getJSONObject(i).get("name")+" - "+jsonArray.getJSONObject(i).get("value")+" ("+jsonArray.getJSONObject(i).get("uom")+")\n");
+            }
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+        return measurements;
     }
 
     private void _showEcgStrip(String imageBase64) {

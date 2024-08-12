@@ -1,5 +1,7 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public class InterpretationResult {
@@ -100,20 +102,33 @@ public class InterpretationResult {
 
     public String jsonString() {
         try {
-            JSONObject item = new JSONObject();
-            item.put("hr", this.hr);
-            item.put("pr", this.pr);
-            item.put("st", this.st);
-            item.put("rr", this.rr);
-            item.put("Qt", this.Qt);
-            item.put("Qtc", this.Qtc);
-            item.put("Qrs", this.Qrs);
-            item.put("pxis", this.pxis);
-            item.put("Qxis", this.Qxis);
-            item.put("Txis", this.Txis);
-            return item.toString();
+            JSONArray measurementsArray = new JSONArray();
+            measurementsArray.put(getMeasurementJSON("HR",this.hr,"bpm"));
+            measurementsArray.put(getMeasurementJSON("PR",this.pr,"ms"));
+            measurementsArray.put(getMeasurementJSON("ST",this.st,"ms"));
+            measurementsArray.put(getMeasurementJSON("R-R",this.rr,"ms"));
+            measurementsArray.put(getMeasurementJSON("QT",this.Qt,"ms"));
+            measurementsArray.put(getMeasurementJSON("QTc",this.Qtc,"ms"));
+            measurementsArray.put(getMeasurementJSON("QRs",this.Qrs,"ms"));
+            measurementsArray.put(getMeasurementJSON("P",this.pxis,"deg"));
+            measurementsArray.put(getMeasurementJSON("QRS",this.Qxis,"deg"));
+            measurementsArray.put(getMeasurementJSON("T",this.Txis,"deg"));
+            return measurementsArray.toString();
         } catch (Exception e) {
             return "{}";
+        }
+
+    }
+
+    private JSONObject getMeasurementJSON(String name, String value, String uom) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("name", name);
+            jsonObject.put("value", value);
+            jsonObject.put("uom", uom);
+            return jsonObject;
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
         }
 
     }
