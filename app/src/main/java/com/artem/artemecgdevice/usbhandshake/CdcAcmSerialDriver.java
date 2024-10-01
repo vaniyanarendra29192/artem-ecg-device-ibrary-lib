@@ -292,7 +292,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         @Override
         public void setDTR(boolean value) throws IOException {
             mDtr = value;
-            setDtrRts();
         }
 
         @Override
@@ -301,26 +300,22 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         }
 
         @Override
-        public void setRTS(boolean value) throws IOException {
+        public void setRTS(boolean value) {
             mRts = value;
-            setDtrRts();
+
         }
 
-        private void setDtrRts() throws IOException {
-            int value = (mRts ? 0x2 : 0) | (mDtr ? 0x1 : 0);
-            sendAcmControlMessage(SET_CONTROL_LINE_STATE, value, null);
-        }
 
         @Override
-        public EnumSet<ControlLine> getControlLines() throws IOException {
+        public EnumSet<ControlLine> getControlLines() {
             EnumSet<ControlLine> set = EnumSet.noneOf(ControlLine.class);
-            if(mRts) set.add(ControlLine.RTS);
-            if(mDtr) set.add(ControlLine.DTR);
+            if (mRts) set.add(ControlLine.RTS);
+            if (mDtr) set.add(ControlLine.DTR);
             return set;
         }
 
         @Override
-        public EnumSet<ControlLine> getSupportedControlLines() throws IOException {
+        public EnumSet<ControlLine> getSupportedControlLines() {
             return EnumSet.of(ControlLine.RTS, ControlLine.DTR);
         }
 

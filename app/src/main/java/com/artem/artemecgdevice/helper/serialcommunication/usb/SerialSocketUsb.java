@@ -7,11 +7,9 @@ import android.content.Intent;
 import android.hardware.usb.UsbDeviceConnection;
 import android.util.Log;
 
-
 import com.artem.artemecgdevice.helper.serialcommunication.SerialListener;
-import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 import com.artem.artemecgdevice.helper.serialcommunication.usb.util.SerialInputOutputManager;
-
+import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 
 import java.io.IOException;
 import java.security.InvalidParameterException;
@@ -40,13 +38,11 @@ public class SerialSocketUsb implements SerialInputOutputManager.Listener {
             @Override
             public void onReceive(Context context, Intent intent) {
                 if (listener != null)
-                    listener.onSerialIoError(String.valueOf(new IOException("background disconnect")));
+                    listener.onSerialConnectError(String.valueOf(new IOException("background disconnect")));
                 disconnect(); // disconnect now, else would be queued until UI re-attached
             }
         };
     }
-
-    String getName() { return serialPort.getDriver().getClass().getSimpleName().replace("SerialDriver",""); }
 
     public void connect(SerialListener listener) throws IOException {
         this.listener = listener;
@@ -103,7 +99,6 @@ public class SerialSocketUsb implements SerialInputOutputManager.Listener {
 
     @Override
     public void onRunError(Exception e) {
-        if (listener != null)
-            listener.onSerialIoError(String.valueOf(e));
+        if (listener != null) listener.onSerialConnectError(String.valueOf(e));
     }
 }

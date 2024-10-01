@@ -34,9 +34,9 @@ import com.artem.artemecgdevice.usbhandshake.UsbSerialDriver;
 import com.artem.artemecgdevice.usbhandshake.UsbSerialPort;
 
 import java.io.IOException;
-import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Queue;
 
 /***
@@ -52,7 +52,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
     public static final int SERIAL_PORT_CLOSED = 10;
     public static final int SERIAL_PORT_CONNECTED = 200;
     public static final int SERIAL_PORT_UNKNOWN = 404;
-    public static final int SERIAL_PORT_PAIRING = 29192;
     public static final String ACTION_USB_DISCONNECTED = "com.artem.artemecgdevice.USB_DISCONNECTED";
     public static final String ACTION_USB_PERMISSION_GRANTED = "com.artem.artemecgdevice.USB_PERMISSION_GRANTED";
     public static final String ACTION_USB_PERMISSION_NOT_GRANTED = "com.artem.artemecgdevice.USB_PERMISSION_NOT_GRANTED";
@@ -83,10 +82,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
         binder = new SerialBinder();
         queue1 = new LinkedList<>();
         queue2 = new LinkedList<>();
-    }
-
-    public IBinder getBinder() {
-        return binder;
     }
 
     public SerialSocketUsb getSocket() {
@@ -213,29 +208,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
         }
     }
 
-    @Override
-    public void onSerialRead(ArrayDeque<byte[]> datas) {
-
-    }
-
-    public void onSerialIoError(String e) {
-        if (connected) {
-            synchronized (this) {
-                if (listener != null) {
-                    mainLooper.post(() -> {
-                        if (listener != null) {
-                            listener.onSerialIoError(String.valueOf(e));
-                        } else {
-                            queue1.add(new QueueItem(QueueType.IoError, null, e));
-                        }
-                    });
-                } else {
-                    queue2.add(new QueueItem(QueueType.IoError, null, e));
-                }
-            }
-        }
-    }
-
     public void setHandler(Handler mHandler) {
         this.mHandler = mHandler;
     }
@@ -259,9 +231,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
                 case Read:
                     listener.onSerialRead(item.data);
                     break;
-                case IoError:
-                    listener.onSerialIoError(String.valueOf(item.e));
-                    break;
             }
         }
         for (QueueItem item : queue2) {
@@ -275,9 +244,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
                 case Read:
                     listener.onSerialRead(item.data);
                     break;
-                case IoError:
-                    listener.onSerialIoError(String.valueOf(item.e));
-                    break;
+
             }
         }
         queue1.clear();
@@ -345,11 +312,6 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
             }
 
         }
-    }
-
-    public void setSerialUsbDriver(ArtemDevicePairing driver) {
-        this.driver = driver.getDeviceDriver();
-        requestUserPermission();
     }
 
 
@@ -472,7 +434,7 @@ public class SerialServiceUSB extends Service implements SerialListener, UsbStat
     }
 
 
-    private enum QueueType {Connect, ConnectError, Read, IoError}
+    private enum QueueType {Connect, ConnectError, Read}
 
     public class SerialBinder extends Binder {
         public SerialServiceUSB getService() {

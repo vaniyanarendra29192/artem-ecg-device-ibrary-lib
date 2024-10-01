@@ -192,17 +192,6 @@ public class ArtemUsbDeviceHelper extends ArtemEcgHelper implements ServiceConne
         }
     }
 
-    @Override
-    public void onSerialRead(ArrayDeque<byte[]> datas) {
-    }
-
-    @Override
-    public void onSerialIoError(String error) {
-        disconnect();
-    }
-
-    private enum Connected {False, Pending, True}
-
     private class UsbDeviceHandler extends Handler {
         private final ArtemEcgHelper artemEcgHelper;
         private final DeviceType deviceType;

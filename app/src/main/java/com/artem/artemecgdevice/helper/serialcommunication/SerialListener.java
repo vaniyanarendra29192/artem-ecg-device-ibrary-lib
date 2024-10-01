@@ -10,6 +10,4 @@ public interface SerialListener {
     void onSerialConnectError (String error);
     void onSerialDisconnect ();
     void onSerialRead         (byte[] data);                // socket -> service
-    void onSerialRead         (ArrayDeque<byte[]> datas);   // service -> UI thread
-    void onSerialIoError      (String error);
 }
