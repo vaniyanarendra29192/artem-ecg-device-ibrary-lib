@@ -2,55 +2,55 @@ package com.artem.artemecgdevice.helper.ecg.filter;
 
 public class Ecg_Filters {
 
-    private EcgParameters a;
-    private long b = 0L;
-    private long c = 0L;
-    private int[] d;
-    private int e = 0;
-    private long f = 0L;
-    private int[] g;
-    private int h = 0;
+    private EcgParameters ecgParameters;
+    private long previousLpfiltValue = 0L;
+    private long previousPreviousLpfiltValue = 0L;
+    private int[] lpfiltBuffer;
+    private int lpfiltIndex = 0;
+    private long previousHpfiltValue = 0L;
+    private int[] hpfiltBuffer;
+    private int hpfiltIndex = 0;
 
 
     public Ecg_Filters(EcgParameters paramEcgParameters) {
-        this.a = paramEcgParameters;
-        this.d = new int[paramEcgParameters.A];
-        this.g = new int[paramEcgParameters.B];
+        this.ecgParameters = paramEcgParameters;
+        this.lpfiltBuffer = new int[paramEcgParameters.lowPassFilterWindow];
+        this.hpfiltBuffer = new int[paramEcgParameters.highPassFilterWindow];
 
     }
 
-    public double lpfilt(double paramInt) {
-        int i2 = this.e - this.a.A / 2;
-        if (i2 < 0) {
-            i2 += this.a.A;
+    public double lowPassFilter(double paramInt) {
+        int lpfiltHalfWindowIndex = this.lpfiltIndex - this.ecgParameters.lowPassFilterWindow / 2;
+        if (lpfiltHalfWindowIndex < 0) {
+            lpfiltHalfWindowIndex += this.ecgParameters.lowPassFilterWindow;
         }
-        long l1 = (long) ((this.b << 1) - this.c + paramInt - (this.d[i2] << 1) + this.d[this.e]);
-        this.c = this.b;
-        this.b = l1;
-        int i1 = (int) (l1 / (this.a.A * this.a.A / 4));
-        this.d[this.e] = (int) paramInt;
-        if (++this.e == this.a.A) {
-            this.e = 0;
+        long lpfiltValue = (long) ((this.previousLpfiltValue << 1) - this.previousPreviousLpfiltValue + paramInt - ((long) this.lpfiltBuffer[lpfiltHalfWindowIndex] << 1) + this.lpfiltBuffer[this.lpfiltIndex]);
+        this.previousPreviousLpfiltValue = this.previousLpfiltValue;
+        this.previousLpfiltValue = lpfiltValue;
+        int filteredValue = (int) (lpfiltValue / (this.ecgParameters.lowPassFilterWindow * this.ecgParameters.lowPassFilterWindow / 4));
+        this.lpfiltBuffer[this.lpfiltIndex] = (int) paramInt;
+        if (++this.lpfiltIndex == this.ecgParameters.lowPassFilterWindow) {
+            this.lpfiltIndex = 0;
         }
-        return i1;
+        return filteredValue;
 
     }
 
 
-    public double hpfilt(double paramInt) {
-        this.f += paramInt - this.g[this.h];
+    public double highPassFilter(double paramInt) {
+        this.previousHpfiltValue += (long) (paramInt - this.hpfiltBuffer[this.hpfiltIndex]);
 
-        int i2 = this.h - this.a.B / 2;
-        if (i2 < 0) {
-            i2 += this.a.B;
+        int hpfiltHalfWindowIndex = this.hpfiltIndex - this.ecgParameters.highPassFilterWindow / 2;
+        if (hpfiltHalfWindowIndex < 0) {
+            hpfiltHalfWindowIndex += this.ecgParameters.highPassFilterWindow;
         }
-        int i1 = (int) (this.g[i2] - (this.f / this.a.B));
-        this.g[this.h] = (int) paramInt;
-        if (++this.h == this.a.B) {
-            this.h = 0;
+        int filteredValue = (int) (this.hpfiltBuffer[hpfiltHalfWindowIndex] - (this.previousHpfiltValue / this.ecgParameters.highPassFilterWindow));
+        this.hpfiltBuffer[this.hpfiltIndex] = (int) paramInt;
+        if (++this.hpfiltIndex == this.ecgParameters.highPassFilterWindow) {
+            this.hpfiltIndex = 0;
         }
 
-        return i1;
+        return filteredValue;
     }
 
 }

@@ -2,30 +2,30 @@ package com.artem.artemecgdevice.helper.ecg.filter;
 
 public class EcgParameters {
 
-    protected int a;
-    protected double b;
-    protected int c;
-    protected int g;
+    protected int sampleRate;
+    protected double sampleIntervalMs;
+    protected int lowPassWindow;
+    protected int highPassWindow;
 
-    protected int v;
-    protected final int w;
-    protected int z;
+    protected int movingAverageWindow;
+    protected final int movingAverageWindowFinal;
+    protected int refractoryPeriodWindow;
 
-    protected int A;
-    protected int B;
-    protected final int C;
+    protected int lowPassFilterWindow;
+    protected int highPassFilterWindow;
+    protected final int highPassFilterWindowFinal;
 
-    public EcgParameters(int paramInt) {
-        this.a = paramInt;
-        this.b = (1000.0D / this.a);
-        this.c = ((int) (10.0D / this.b + 0.5D));
-        this.g = ((int) (80.0D / this.b + 0.5D));
-        this.v = ((int) (600.0D / this.b + 0.5D));
+    public EcgParameters(int sampleRate) {
+        this.sampleRate = sampleRate;
+        this.sampleIntervalMs = (1000.0D / this.sampleRate);
+        this.lowPassWindow = ((int) (10.0D / this.sampleIntervalMs + 0.5D));
+        this.highPassWindow = ((int) (80.0D / this.sampleIntervalMs + 0.5D));
+        this.movingAverageWindow = ((int) (600.0D / this.sampleIntervalMs + 0.5D));
 
-        this.z = this.c;
-        this.A = (2 * this.c);
-        this.B = this.v;
-        this.C = this.g;
-        this.w = this.v;
+        this.refractoryPeriodWindow = this.lowPassWindow;
+        this.lowPassFilterWindow = (2 * this.lowPassWindow);
+        this.highPassFilterWindow = this.movingAverageWindow;
+        this.highPassFilterWindowFinal = this.highPassWindow;
+        this.movingAverageWindowFinal = this.movingAverageWindow;
     }
 }
