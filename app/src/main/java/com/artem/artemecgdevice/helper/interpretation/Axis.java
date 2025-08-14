@@ -1,36 +1,36 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 public class Axis {
-	private int msTAxis;
-	private int msPAxis;
-	private int msQAxis;
-	public Axis(int msTAxis, int msPAxis, int msQAxis) {
-		this.msTAxis = msTAxis;
-		this.msPAxis = msPAxis;
-		this.msQAxis = msQAxis;
+	private int tAxis;
+	private int pAxis;
+	private int qAxis;
+	public Axis(int tAxis, int pAxis, int qAxis) {
+		this.tAxis = tAxis;
+		this.pAxis = pAxis;
+		this.qAxis = qAxis;
 	}
-	public int getMsTAxis() {
-		return msTAxis;
+	public int getTAxis() {
+		return tAxis;
 	}
-	public void setMsTAxis(int sTaxis) {
-		msTAxis = sTaxis;
+	public void setTAxis(int tAxis) {
+		this.tAxis = tAxis;
 	}
-	public int getMsPAxis() {
-		return msPAxis;
+	public int getPAxis() {
+		return pAxis;
 	}
-	public void setMsPAxis(int sPaxis) {
-		msPAxis = sPaxis;
+	public void setPAxis(int pAxis) {
+		this.pAxis = pAxis;
 	}
-	public int getMsQAxis() {
-		return msQAxis;
+	public int getQAxis() {
+		return qAxis;
 	}
-	public void setMsQAxis(int sQaxis) {
-		msQAxis = sQaxis;
-	}	
-	public void Reinitialize(){
-		msTAxis=0;
-		msPAxis=0;
-		msQAxis=0;
+	public void setQAxis(int qAxis) {
+		this.qAxis = qAxis;
+	}
+	public void reinitialize(){
+		tAxis=0;
+		pAxis=0;
+		qAxis=0;
 	}
 	
 }

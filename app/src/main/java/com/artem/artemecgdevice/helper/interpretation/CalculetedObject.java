@@ -1,99 +1,99 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 public class CalculetedObject {
-	private double imax;
-	private double ptqon;
-	private double ptj;
-	private double ptst;
-	private double pttend;
-	private double valmin;
-	private double valmax;
-	private double valt;
-	private double valqrs;
-	public CalculetedObject(double Imax, double Ptqon, double Ptj, double Ptst,
-			double Pttend, double Valmin, double Valmax, double Valt,
-			double Valqrs) {
-		imax=Imax;
-		ptqon=Ptqon;
-		ptj=Ptj;
-		ptst=Ptst;
-		pttend=Pttend;
-		valmin=Valmin;
-		valmax=Valmax;
-		valt=Valt;
-		valqrs=Valqrs;
+	private double iMax;
+	private double ptQOn;
+	private double ptJ;
+	private double ptSt;
+	private double ptTEnd;
+	private double valMin;
+	private double valMax;
+	private double valT;
+	private double valQrs;
+	public CalculetedObject(double iMax, double ptQOn, double ptJ, double ptSt,
+			double ptTEnd, double valMin, double valMax, double valT,
+			double valQrs) {
+		this.iMax = iMax;
+		this.ptQOn = ptQOn;
+		this.ptJ = ptJ;
+		this.ptSt = ptSt;
+		this.ptTEnd = ptTEnd;
+		this.valMin = valMin;
+		this.valMax = valMax;
+		this.valT = valT;
+		this.valQrs = valQrs;
 	}
 
 	public double getImax() {
-		return imax;
+		return iMax;
 	}
 
 	public void setImax(double imax) {
-		this.imax = imax;
+		this.iMax = imax;
 	}
 
 	public double getPtqon() {
-		return ptqon;
+		return ptQOn;
 	}
 
 	public void setPtqon(double ptqon) {
-		this.ptqon = ptqon;
+		this.ptQOn = ptqon;
 	}
 
 	public double getPtj() {
-		return ptj;
+		return ptJ;
 	}
 
 	public void setPtj(double ptj) {
-		this.ptj = ptj;
+		this.ptJ = ptj;
 	}
 
 	public double getPtst() {
-		return ptst;
+		return ptSt;
 	}
 
 	public void setPtst(double ptst) {
-		this.ptst = ptst;
+		this.ptSt = ptst;
 	}
 
-	public double getPttend() {
-		return pttend;
+	public double getPtTEnd() {
+		return ptTEnd;
 	}
 
-	public void setPttend(double pttend) {
-		this.pttend = pttend;
+	public void setPtTEnd(double ptTEnd) {
+		this.ptTEnd = ptTEnd;
 	}
 
-	public double getValmin() {
-		return valmin;
+	public double getValMin() {
+		return valMin;
 	}
 
-	public void setValmin(double valmin) {
-		this.valmin = valmin;
+	public void setValMin(double valMin) {
+		this.valMin = valMin;
 	}
 
-	public double getValmax() {
-		return valmax;
+	public double getValMax() {
+		return valMax;
 	}
 
-	public void setValmax(double valmax) {
-		this.valmax = valmax;
+	public void setValMax(double valMax) {
+		this.valMax = valMax;
 	}
 
-	public double getValt() {
-		return valt;
+	public double getValT() {
+		return valT;
 	}
 
-	public void setValt(double valt) {
-		this.valt = valt;
+	public void setValT(double valT) {
+		this.valT = valT;
 	}
 
-	public double getValqrs() {
-		return valqrs;
+	public double getValQrs() {
+		return valQrs;
 	}
 
-	public void setValqrs(double valqrs) {
-		this.valqrs = valqrs;
+	public void setValQrs(double valQrs) {
+		this.valQrs = valQrs;
 	}
 	
 }

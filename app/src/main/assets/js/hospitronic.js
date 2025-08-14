@@ -10,6 +10,7 @@ $(document).ready(function($) {
     $("#myCanvasGraph").css("background-image", "url('bg_graph.png')");
     contextObjectlistIm = _initImage();
     setbackGround();
+    generateEcgImageLocal(array60);
 });
 
 function generateEcgImage(ecgData) {
@@ -24,6 +25,19 @@ function generateEcgImage(ecgData) {
     } else if (dataCounter == 5000) {
         saveCanvas();
     }
+}
+
+function generateEcgImageLocal(ecgData) {
+    var data = array60;
+    console.log("generateEcgImageLocal :", data.length);
+    dataCounter = data.length + dataCounter;
+      for (var i = 0; i < data.length; i++) {
+           console.log("i Value :", data[i]);
+            var b = data[i];
+            var _12LeadObjectIm = JSON.stringify(data[i]).replace("]", "").replace("[", "").replace("\"", "").split(",");
+            drowCanvasIm(_12LeadObjectIm, contextObjectlistIm, i);
+        }
+    saveCanvas();
 }
 
 function setbackGround() {

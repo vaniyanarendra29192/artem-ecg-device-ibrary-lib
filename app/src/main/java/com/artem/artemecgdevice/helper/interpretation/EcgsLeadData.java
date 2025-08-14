@@ -1,172 +1,172 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 public class EcgsLeadData {
-    private int L1;
-    private int L2;
-    private int L3;
-    private int L4;
-    private int L5;
-    private int L6;
-    private int L7;
-    private int L8;
-    private int L9;
-    private int L10;
-    private int L11;
-    private int L12;
+    private int lead1;
+    private int lead2;
+    private int lead3;
+    private int lead4;
+    private int lead5;
+    private int lead6;
+    private int lead7;
+    private int lead8;
+    private int lead9;
+    private int lead10;
+    private int lead11;
+    private int lead12;
 
     public EcgsLeadData(int[] leadData) {
-        L1 = leadData[0];
-        L2 = leadData[1];
-        L3 = leadData[2];
-        L4 = leadData[3];
-        L5 = leadData[4];
-        L6 = leadData[5];
-        L7 = leadData[6];
-        L8 = leadData[7];
-        L9 = leadData[8];
-        L10 = leadData[9];
-        L11 = leadData[10];
-        L12 = leadData[11];
+        lead1 = leadData[0];
+        lead2 = leadData[1];
+        lead3 = leadData[2];
+        lead4 = leadData[3];
+        lead5 = leadData[4];
+        lead6 = leadData[5];
+        lead7 = leadData[6];
+        lead8 = leadData[7];
+        lead9 = leadData[8];
+        lead10 = leadData[9];
+        lead11 = leadData[10];
+        lead12 = leadData[11];
     }
 
-    public EcgsLeadData(int l1, int l2, int l3, int l4, int l5, int l6, int l7,
-                        int l8, int l9, int l10, int l11, int l12) {
-        L1 = l1;
-        L2 = l2;
-        L3 = l3;
-        L4 = l4;
-        L5 = l5;
-        L6 = l6;
-        L7 = l7;
-        L8 = l8;
-        L9 = l9;
-        L10 = l10;
-        L11 = l11;
-        L12 = l12;
+    public EcgsLeadData(int lead1, int lead2, int lead3, int lead4, int lead5, int lead6, int lead7,
+                        int lead8, int lead9, int lead10, int lead11, int lead12) {
+        this.lead1 = lead1;
+        this.lead2 = lead2;
+        this.lead3 = lead3;
+        this.lead4 = lead4;
+        this.lead5 = lead5;
+        this.lead6 = lead6;
+        this.lead7 = lead7;
+        this.lead8 = lead8;
+        this.lead9 = lead9;
+        this.lead10 = lead10;
+        this.lead11 = lead11;
+        this.lead12 = lead12;
     }
 
-    public int getL1() {
-        return L1;
+    public int getLead1() {
+        return lead1;
     }
 
-    public void setL1(int l1) {
-        L1 = l1;
+    public void setLead1(int lead1) {
+        this.lead1 = lead1;
     }
 
-    public int getL2() {
-        return L2;
+    public int getLead2() {
+        return lead2;
     }
 
-    public void setL2(int l2) {
-        L2 = l2;
+    public void setLead2(int lead2) {
+        this.lead2 = lead2;
     }
 
-    public int getL3() {
-        return L3;
+    public int getLead3() {
+        return lead3;
     }
 
-    public void setL3(int l3) {
-        L3 = l3;
+    public void setLead3(int lead3) {
+        this.lead3 = lead3;
     }
 
-    public int getL4() {
-        return L4;
+    public int getLead4() {
+        return lead4;
     }
 
-    public void setL4(int l4) {
-        L4 = l4;
+    public void setLead4(int lead4) {
+        this.lead4 = lead4;
     }
 
-    public int getL5() {
-        return L5;
+    public int getLead5() {
+        return lead5;
     }
 
-    public void setL5(int l5) {
-        L5 = l5;
+    public void setLead5(int lead5) {
+        this.lead5 = lead5;
     }
 
-    public int getL6() {
-        return L6;
+    public int getLead6() {
+        return lead6;
     }
 
-    public void setL6(int l6) {
-        L6 = l6;
+    public void setLead6(int lead6) {
+        this.lead6 = lead6;
     }
 
-    public int getL7() {
-        return L7;
+    public int getLead7() {
+        return lead7;
     }
 
-    public void setL7(int l7) {
-        L7 = l7;
+    public void setLead7(int lead7) {
+        this.lead7 = lead7;
     }
 
-    public int getL8() {
-        return L8;
+    public int getLead8() {
+        return lead8;
     }
 
-    public void setL8(int l8) {
-        L8 = l8;
+    public void setLead8(int lead8) {
+        this.lead8 = lead8;
     }
 
-    public int getL9() {
-        return L9;
+    public int getLead9() {
+        return lead9;
     }
 
-    public void setL9(int l9) {
-        L9 = l9;
+    public void setLead9(int lead9) {
+        this.lead9 = lead9;
     }
 
-    public int getL10() {
-        return L10;
+    public int getLead10() {
+        return lead10;
     }
 
-    public void setL10(int l10) {
-        L10 = l10;
+    public void setLead10(int lead10) {
+        this.lead10 = lead10;
     }
 
-    public int getL11() {
-        return L11;
+    public int getLead11() {
+        return lead11;
     }
 
-    public void setL11(int l11) {
-        L11 = l11;
+    public void setLead11(int lead11) {
+        this.lead11 = lead11;
     }
 
-    public int getL12() {
-        return L12;
+    public int getLead12() {
+        return lead12;
     }
 
-    public void setL12(int l12) {
-        L12 = l12;
+    public void setLead12(int lead12) {
+        this.lead12 = lead12;
     }
 
-    public int getvalueByLeadname(int l) {
-        switch (l) {
+    public int getValueByLeadName(int lead) {
+        switch (lead) {
             case 1:
-                return getL1();
+                return getLead1();
             case 2:
-                return getL2();
+                return getLead2();
             case 3:
-                return getL3();
+                return getLead3();
             case 4:
-                return getL4();
+                return getLead4();
             case 5:
-                return getL5();
+                return getLead5();
             case 6:
-                return getL6();
+                return getLead6();
             case 7:
-                return getL7();
+                return getLead7();
             case 8:
-                return getL8();
+                return getLead8();
             case 9:
-                return getL9();
+                return getLead9();
             case 10:
-                return getL10();
+                return getLead10();
             case 11:
-                return getL11();
+                return getLead11();
             case 12:
-                return getL12();
+                return getLead12();
             default:
                 return 0;
         }

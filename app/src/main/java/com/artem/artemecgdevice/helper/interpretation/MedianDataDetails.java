@@ -78,7 +78,7 @@ public void addMedianPoints(Float iMedPoint){
 		mcPoints.add(iMedPoint);
 	}
 	public void SetMedianData(ArrayList<Double> iMedData){
-		for(int i = 0; i< Constant.MAX_MED_WIDTH; i++){
+		for(int i = 0; i< Constant.maxMedWidth; i++){
 			miMedData.add(iMedData.get(i));
 		}
 	}

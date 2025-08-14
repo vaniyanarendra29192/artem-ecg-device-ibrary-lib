@@ -1,22 +1,22 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 public class NegativelPositiveQrs {
-private float n;
-private float p;
-public NegativelPositiveQrs(float lNegativeQrs, float lPositiveQrs) {
-	this.n = lNegativeQrs;
-	this.p = lPositiveQrs;
+private float negativeQrs;
+private float positiveQrs;
+public NegativelPositiveQrs(float negativeQrs, float positiveQrs) {
+	this.negativeQrs = negativeQrs;
+	this.positiveQrs = positiveQrs;
 }
-public float getN() {
-	return n;
+public float getNegativeQrs() {
+	return negativeQrs;
 }
-public void setN(float n) {
-	this.n = n;
+public void setNegativeQrs(float negativeQrs) {
+	this.negativeQrs = negativeQrs;
 }
-public float getP() {
-	return p;
+public float getPositiveQrs() {
+	return positiveQrs;
 }
-public void setP(float p) {
-	this.p = p;
+public void setPositiveQrs(float positiveQrs) {
+	this.positiveQrs = positiveQrs;
 }
 }

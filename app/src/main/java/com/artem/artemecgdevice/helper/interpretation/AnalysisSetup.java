@@ -1,14 +1,14 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 public class AnalysisSetup {
-	private int msPostJpoint;
-	public AnalysisSetup(int sPostJpoint){
-		msPostJpoint=sPostJpoint;
+	private int msPostJPoint;
+	public AnalysisSetup(int msPostJPoint){
+		this.msPostJPoint = msPostJPoint;
 	}
-	public int getMsPostJpoint() {
-		return msPostJpoint;
+	public int getMsPostJPoint() {
+		return msPostJPoint;
 	}
-	public void setMsPostJpoint(int sPostJpoint) {
-	msPostJpoint = sPostJpoint;
+	public void setMsPostJPoint(int msPostJPoint) {
+		this.msPostJPoint = msPostJPoint;
 	}
 }

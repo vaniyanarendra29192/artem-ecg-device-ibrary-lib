@@ -5,114 +5,114 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class InterpretationResult {
-    public String hr, pr, st, rr, Qt, Qtc, Qrs, pxis, Qxis, Txis;
+    public String heartRate, prInterval, stSegment, rrInterval, qtInterval, qtcInterval, qrsDuration, pAxis, qAxis, tAxis;
 
-    public InterpretationResult(String hr, String pr, String st, String rr, String qt, String qtc, String qrs, String pxis, String qxis, String txis) {
-        this.hr = hr;
-        this.pr = pr;
-        this.st = st;
-        this.rr = rr;
-        this.Qt = qt;
-        this.Qtc = qtc;
-        this.Qrs = qrs;
-        this.pxis = pxis;
-        this.Qxis = qxis;
-        this.Txis = txis;
+    public InterpretationResult(String heartRate, String prInterval, String stSegment, String rrInterval, String qtInterval, String qtcInterval, String qrsDuration, String pAxis, String qAxis, String tAxis) {
+        this.heartRate = heartRate;
+        this.prInterval = prInterval;
+        this.stSegment = stSegment;
+        this.rrInterval = rrInterval;
+        this.qtInterval = qtInterval;
+        this.qtcInterval = qtcInterval;
+        this.qrsDuration = qrsDuration;
+        this.pAxis = pAxis;
+        this.qAxis = qAxis;
+        this.tAxis = tAxis;
     }
 
-    public String getHr() {
-        return hr;
+    public String getHeartRate() {
+        return heartRate;
     }
 
-    public void setHr(String hr) {
-        this.hr = hr;
+    public void setHeartRate(String heartRate) {
+        this.heartRate = heartRate;
     }
 
-    public String getPr() {
-        return pr;
+    public String getPrInterval() {
+        return prInterval;
     }
 
-    public void setPr(String pr) {
-        this.pr = pr;
+    public void setPrInterval(String prInterval) {
+        this.prInterval = prInterval;
     }
 
-    public String getSt() {
-        return st;
+    public String getStSegment() {
+        return stSegment;
     }
 
-    public void setSt(String st) {
-        this.st = st;
+    public void setStSegment(String stSegment) {
+        this.stSegment = stSegment;
     }
 
-    public String getRr() {
-        return rr;
+    public String getRrInterval() {
+        return rrInterval;
     }
 
-    public void setRr(String rr) {
-        this.rr = rr;
+    public void setRrInterval(String rrInterval) {
+        this.rrInterval = rrInterval;
     }
 
-    public String getQt() {
-        return Qt;
+    public String getQtInterval() {
+        return qtInterval;
     }
 
-    public void setQt(String qt) {
-        Qt = qt;
+    public void setQtInterval(String qtInterval) {
+        this.qtInterval = qtInterval;
     }
 
-    public String getQtc() {
-        return Qtc;
+    public String getQtcInterval() {
+        return qtcInterval;
     }
 
-    public void setQtc(String qtc) {
-        Qtc = qtc;
+    public void setQtcInterval(String qtcInterval) {
+        this.qtcInterval = qtcInterval;
     }
 
-    public String getQrs() {
-        return Qrs;
+    public String getQrsDuration() {
+        return qrsDuration;
     }
 
-    public void setQrs(String qrs) {
-        Qrs = qrs;
+    public void setQrsDuration(String qrsDuration) {
+        this.qrsDuration = qrsDuration;
     }
 
-    public String getPxis() {
-        return pxis;
+    public String getPAxis() {
+        return pAxis;
     }
 
-    public void setPxis(String pxis) {
-        this.pxis = pxis;
+    public void setPAxis(String pAxis) {
+        this.pAxis = pAxis;
     }
 
-    public String getQxis() {
-        return Qxis;
+    public String getQAxis() {
+        return qAxis;
     }
 
-    public void setQxis(String qxis) {
-        Qxis = qxis;
+    public void setQAxis(String qAxis) {
+        this.qAxis = qAxis;
     }
 
-    public String getTxis() {
-        return Txis;
+    public String getTAxis() {
+        return tAxis;
     }
 
-    public void setTxis(String txis) {
-        Txis = txis;
+    public void setTAxis(String tAxis) {
+        this.tAxis = tAxis;
     }
 
     public String jsonString() {
         try {
             JSONArray measurementsArray = new JSONArray();
-            measurementsArray.put(getMeasurementJSON("HR",this.hr,"bpm"));
-            measurementsArray.put(getMeasurementJSON("PR",this.pr,"ms"));
-            measurementsArray.put(getMeasurementJSON("ST",this.st,"ms"));
-            measurementsArray.put(getMeasurementJSON("R-R",this.rr,"ms"));
-            measurementsArray.put(getMeasurementJSON("QT",this.Qt,"ms"));
-            measurementsArray.put(getMeasurementJSON("QTc",this.Qtc,"ms"));
-            measurementsArray.put(getMeasurementJSON("QRs",this.Qrs,"ms"));
-            measurementsArray.put(getMeasurementJSON("P",this.pxis,"deg"));
-            measurementsArray.put(getMeasurementJSON("QRS",this.Qxis,"deg"));
-            measurementsArray.put(getMeasurementJSON("T",this.Txis,"deg"));
+            measurementsArray.put(getMeasurementJSON("HR",this.heartRate,"bpm"));
+            measurementsArray.put(getMeasurementJSON("PR",this.prInterval,"ms"));
+            measurementsArray.put(getMeasurementJSON("ST",this.stSegment,"ms"));
+            measurementsArray.put(getMeasurementJSON("R-R",this.rrInterval,"ms"));
+            measurementsArray.put(getMeasurementJSON("QT",this.qtInterval,"ms"));
+            measurementsArray.put(getMeasurementJSON("QTc",this.qtcInterval,"ms"));
+            measurementsArray.put(getMeasurementJSON("QRs",this.qrsDuration,"ms"));
+            measurementsArray.put(getMeasurementJSON("P",this.pAxis,"deg"));
+            measurementsArray.put(getMeasurementJSON("QRS",this.qAxis,"deg"));
+            measurementsArray.put(getMeasurementJSON("T",this.tAxis,"deg"));
             return measurementsArray.toString();
         } catch (Exception e) {
             return "{}";
