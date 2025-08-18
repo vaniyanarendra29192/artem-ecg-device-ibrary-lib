@@ -10,22 +10,21 @@ public class CalculetedObject {
 	private double valmax;
 	private double valt;
 	private double valqrs;
-	public CalculetedObject(double Imax, double Ptqon, double Ptj, double Ptst,
-			double Pttend, double Valmin, double Valmax, double Valt,
-			double Valqrs) {
-		imax=Imax;
-		ptqon=Ptqon;
-		ptj=Ptj;
-		ptst=Ptst;
-		pttend=Pttend;
-		valmin=Valmin;
-		valmax=Valmax;
-		valt=Valt;
-		valqrs=Valqrs;
+
+	public CalculetedObject(double Imax, double Ptqon, double Ptj, double Ptst, double Pttend, double Valmin, double Valmax, double Valt, double Valqrs) {
+		this.imax = Imax;
+		this.ptqon = Ptqon;
+		this.ptj = Ptj;
+		this.ptst = Ptst;
+		this.pttend = Pttend;
+		this.valmin = Valmin;
+		this.valmax = Valmax;
+		this.valt = Valt;
+		this.valqrs = Valqrs;
 	}
 
 	public double getImax() {
-		return imax;
+		return this.imax;
 	}
 
 	public void setImax(double imax) {
@@ -33,7 +32,7 @@ public class CalculetedObject {
 	}
 
 	public double getPtqon() {
-		return ptqon;
+		return this.ptqon;
 	}
 
 	public void setPtqon(double ptqon) {
@@ -41,7 +40,7 @@ public class CalculetedObject {
 	}
 
 	public double getPtj() {
-		return ptj;
+		return this.ptj;
 	}
 
 	public void setPtj(double ptj) {
@@ -49,7 +48,7 @@ public class CalculetedObject {
 	}
 
 	public double getPtst() {
-		return ptst;
+		return this.ptst;
 	}
 
 	public void setPtst(double ptst) {
@@ -57,7 +56,7 @@ public class CalculetedObject {
 	}
 
 	public double getPttend() {
-		return pttend;
+		return this.pttend;
 	}
 
 	public void setPttend(double pttend) {
@@ -65,7 +64,7 @@ public class CalculetedObject {
 	}
 
 	public double getValmin() {
-		return valmin;
+		return this.valmin;
 	}
 
 	public void setValmin(double valmin) {
@@ -73,7 +72,7 @@ public class CalculetedObject {
 	}
 
 	public double getValmax() {
-		return valmax;
+		return this.valmax;
 	}
 
 	public void setValmax(double valmax) {
@@ -81,7 +80,7 @@ public class CalculetedObject {
 	}
 
 	public double getValt() {
-		return valt;
+		return this.valt;
 	}
 
 	public void setValt(double valt) {
@@ -89,11 +88,10 @@ public class CalculetedObject {
 	}
 
 	public double getValqrs() {
-		return valqrs;
+		return this.valqrs;
 	}
 
 	public void setValqrs(double valqrs) {
 		this.valqrs = valqrs;
 	}
-	
 }

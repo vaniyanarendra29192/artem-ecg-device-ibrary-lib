@@ -3,9 +3,10 @@ package com.artem.artemecgdevice.helper.interpretation;
 import org.json.JSONObject;
 
 public class InterpretationResult {
-    public String hr, pr, st, rr, Qt, Qtc, Qrs, pxis, Qxis, Txis;
+    public String  pr, st, rr, Qt, Qtc, Qrs, pxis, Qxis, Txis;
+    double hr;
 
-    public InterpretationResult(String hr, String pr, String st, String rr, String qt, String qtc, String qrs, String pxis, String qxis, String txis) {
+    public InterpretationResult(double hr, String pr, String st, String rr, String qt, String qtc, String qrs, String pxis, String qxis, String txis) {
         this.hr = hr;
         this.pr = pr;
         this.st = st;
@@ -18,11 +19,11 @@ public class InterpretationResult {
         this.Txis = txis;
     }
 
-    public String getHr() {
+    public double getHr() {
         return hr;
     }
 
-    public void setHr(String hr) {
+    public void setHr(double hr) {
         this.hr = hr;
     }
 

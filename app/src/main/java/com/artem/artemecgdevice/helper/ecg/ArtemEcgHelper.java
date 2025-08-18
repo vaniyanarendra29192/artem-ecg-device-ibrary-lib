@@ -304,9 +304,10 @@ public class ArtemEcgHelper implements ArtemEcgHelperApi {
                 ecgLeadSamples[index] = new EcgsLeadData(Arrays.stream(withoutScaleSamples).mapToInt(element -> (int) (element * 0.05)).toArray());
                 ecgRawDataBuilder.append(StringUtils.commaSeparatedString(withoutScaleSamples)).append("\n");
             }
-            qrs._init(ecgLeadSamples);
+            EcgsLeadData[] ecgLeadSamples2400 =   qrs._5000TO2400(ecgLeadSamples);
+            qrs._init(ecgLeadSamples2400);
 
-            artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs());
+            artemEcgUpdates.onMeasurementData(qrs.findPositiveNegativeQrs(ecgLeadSamples2400));
             artemEcgUpdates.onRecordedRawEcgData(ecgRawDataBuilder.toString());
             _currentEcgProcessState = CurrentEcgProcessState.LivePlotting;
         } catch (Exception e) {
