@@ -3,6 +3,7 @@ package com.artem.artemecgdevice.helper.interpretation;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 
 
@@ -205,143 +206,109 @@ public class QRS {
 
     public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray) {
         giLog = false;
-        int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0,val = 0;
+        int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0, val;
 
         iPosQrsCount = 0;
-        Log.d(LOG_TAG, "rs_qs_wave_detection_auto");
+        log("rs_qs_wave_detection_auto");
 
         int[] iPosQrsLead = new int[Constant.TOTAL_RHYTHM_LEADS];
         int[] iNegQrsLead = new int[Constant.TOTAL_RHYTHM_LEADS];
         int[] iQrsLead    = new int[Constant.TOTAL_RHYTHM_LEADS];
 
+        // --- RS wave detection (Positive QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-            iPosQrsLead[i] = -1;
-            val = 0;
-            for (int j = 0; j < Constant.TOTAL_LEADS; j++) {
-                NegativelPositiveQrs NParrayObject = NParray.get(j);
-                if (giLog) {
-                    Log.d(LOG_TAG, "RS wave lPositiveQrs['" + j + "']='" + NParrayObject.getP() + "'");
-                }
-                if (val < NParrayObject.getP()) {
+            int[] result = findMaxQrsLead(true); // returns {leadIndex, maxValue}
+            iPosQrsLead[i] = result[0];
+            val = result[1];
 
-                    val = (int) NParrayObject.getP();
-                    iPosQrsLead[i] = j;
-                }
-            }
-            if (giLog) {
-                Log.d(LOG_TAG, "RS wave val= '" + val + "'");
-            }
             if (val > 0) {
-                if (giLog) {
-                    Log.d(LOG_TAG, "Found '" + iPosQrsLead[i] + "', PositiveQRS is '" + val + "'");
-                }
                 lTotalPosQrs += val;
                 NParray.get(iPosQrsLead[i]).setP(0);
                 iPosQrsCount++;
             }
         }
-        if (giLog) {
-            Log.d(LOG_TAG, "TotalPosQRS '" + lTotalPosQrs + "' PosQRSCount '" + iPosQrsCount + "'");
-        }
-        Log.d(LOG_TAG, "QS wave detection");
+        log("TotalPosQRS = " + lTotalPosQrs + " PosQRSCount = " + iPosQrsCount);
+
+        // --- QS wave detection (Negative QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
+            int[] result = findMaxQrsLead(false); // returns {leadIndex, maxValue}
+            iNegQrsLead[i] = result[0];
+            val = result[1];
 
-            iNegQrsLead[i] = -1;
-
-            val = 0;
-            for (int j = 0; j < Constant.TOTAL_LEADS; j++) {
-                NegativelPositiveQrs nObject = NParray.get(j);
-                if (giLog) {
-                    Log.d(LOG_TAG, "QS wave lNegativeQrs['" + j + "']='" + nObject.getN() + "'");
-                }
-                if (val < nObject.getN()) {
-                    val = (int) nObject.getN();
-                    iNegQrsLead[i]=j;
-                }
-            }
-            if (giLog) {
-                Log.d(LOG_TAG, "QS wave val='" + val + "'");
-            }
             if (val > 0) {
-                if (giLog) {
-                    Log.d(LOG_TAG, "Found '" + iNegQrsLead[i] + "' NegativeQRS is '" + val + "'");
-                }
                 lTotalNegQrs += val;
                 NParray.get(iNegQrsLead[i]).setN(0);
                 iNegQrsCount++;
             }
         }
-        if (giLog) {
-            Log.d(LOG_TAG, "TotalNegQRS '" + lTotalNegQrs + "' NegQRSCount '" + iNegQrsCount + "'");
-        }
+        log("TotalNegQRS = " + lTotalNegQrs + " NegQRSCount = " + iNegQrsCount);
+
+        // --- Decision Logic ---
         if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS && iNegQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
-            if (giLog) {
-                Log.d(LOG_TAG, "(1) iPosQrsCount= '" + iPosQrsCount + "' iNegQrsCount= '" + iNegQrsCount + "'");
-            }
-            if (lTotalPosQrs > lTotalNegQrs) {
-                if (giLog) {
-                    Log.d(LOG_TAG, "(1-1) lTotalPosQrs='" + lTotalPosQrs + "'\tlTotalNegQrs='" + lTotalNegQrs + "'");
-                    Log.d(LOG_TAG, "Equal count, RS wins");
-                }
-
-                System.arraycopy(iPosQrsLead, 0, iQrsLead, 0, Constant.TOTAL_RHYTHM_LEADS);
-
-                msTraceAllQrst = (int) ((lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0);
+            if (lTotalPosQrs >= lTotalNegQrs) {
+                log("Equal count, RS wins");
+                iQrsLead = Arrays.copyOf(iPosQrsLead, Constant.TOTAL_RHYTHM_LEADS);
+                msTraceAllQrst = (lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0;
             } else {
-                if (giLog) {
-                    Log.d(LOG_TAG, "(1-2) lTotalPosQrs='" + lTotalPosQrs + "'\tlTotalNegQrs='" + lTotalNegQrs + "'");
-                    Log.d(LOG_TAG, "Equal count, QS wins");
-                }
-
-                System.arraycopy(iNegQrsLead, 0, iQrsLead, 0, Constant.TOTAL_RHYTHM_LEADS);
-
-                msTraceAllQrst = (int) ((lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0);
+                log("Equal count, QS wins");
+                iQrsLead = Arrays.copyOf(iNegQrsLead, Constant.TOTAL_RHYTHM_LEADS);
+                msTraceAllQrst = (lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0;
             }
-        } else if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS && iNegQrsCount < Constant.TOTAL_RHYTHM_LEADS) {
-            if (giLog) {
-                Log.d(LOG_TAG, "(2) iPosQrsCount='" + iPosQrsCount + "'\tiNegQrsCount='" + iNegQrsCount + "'");
-                Log.d(LOG_TAG, "RS wins");
-            }
-
-            System.arraycopy(iPosQrsLead, 0, iQrsLead, 0, Constant.TOTAL_RHYTHM_LEADS);
-
-            msTraceAllQrst = (int) ((lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0);
-        } else if (iPosQrsCount < Constant.TOTAL_RHYTHM_LEADS && iNegQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
-            if (giLog) {
-                Log.d(LOG_TAG, "(3) iPosQrsCount='" + iPosQrsCount + "'\tiNegQrsCount='" + iNegQrsCount + "'");
-                Log.d(LOG_TAG, "QS wins");
-            }
-            System.arraycopy(iNegQrsLead, 0, iQrsLead, 0, Constant.TOTAL_RHYTHM_LEADS);
-
-            msTraceAllQrst = (int) ((lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0);
+        } else if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
+            log("RS wins");
+            iQrsLead = Arrays.copyOf(iPosQrsLead, Constant.TOTAL_RHYTHM_LEADS);
+            msTraceAllQrst = (lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0;
+        } else if (iNegQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
+            log("QS wins");
+            iQrsLead = Arrays.copyOf(iNegQrsLead, Constant.TOTAL_RHYTHM_LEADS);
+            msTraceAllQrst = (lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0;
         } else {
-            if (giLog) {
-                Log.d(LOG_TAG, "(4) iPosQrsCount='" + iPosQrsCount + "'\tiNegQrsCount='" + iNegQrsCount + "'");
-                Log.d(LOG_TAG, "No luck, default Rhythm leads selected");
-            }
+            log("No luck, default Rhythm leads selected");
             for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-                iQrsLead[i] =msTraceRhythmLeads.get(i);
+                iQrsLead[i] = msTraceRhythmLeads.get(i);
             }
             msTraceAllQrst = 0;
         }
+
+        // --- Compute Analysis Differences ---
         int iAnaLeads = Constant.TOTAL_RHYTHM_LEADS;
         for (int i = 1; i < iHistoryDataSize; i++) {
-            val = 0;
-            for (int j = 0; j < Constant.TOTAL_RHYTHM_LEADS; j++) {
-                int LNumber = (iQrsLead[j] + 1);
-
-                val += msAnalysisArray[i].getvalueByLeadname(LNumber) - msAnalysisArray[i - 1].getvalueByLeadname(LNumber);
-
+            int diff = 0;
+            for (int lead : iQrsLead) {
+                int LNumber = lead + 1;
+                diff += msAnalysisArray[i].getvalueByLeadname(LNumber) -
+                        msAnalysisArray[i - 1].getvalueByLeadname(LNumber);
             }
-            msAnaDataDifference.get(i).setAllLeads(val / iAnaLeads);
-
-
+            msAnaDataDifference.get(i).setAllLeads(diff / iAnaLeads);
         }
+    }
+    /**
+     * Helper method to find max positive or negative QRS value.
+     * @param positive true for Positive QRS, false for Negative QRS
+     * @return {leadIndex, maxValue}
+     */
+    private int[] findMaxQrsLead(boolean positive) {
+        int leadIndex = -1;
+        int maxVal = 0;
 
+        for (int j = 0; j < Constant.TOTAL_LEADS; j++) {
+            NegativelPositiveQrs obj = NParray.get(j);
+            int val = positive ? (int) obj.getP() : (int) obj.getN();
 
+            if (val > maxVal) {
+                maxVal = val;
+                leadIndex = j;
+            }
+        }
+        return new int[]{leadIndex, maxVal};
     }
 
-
+    /**
+     * Logging wrapper
+     */
+    private void log(String msg) {
+        if (giLog) Log.d(LOG_TAG, msg);
+    }
     public void FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
         int i = 0, j = 0, k = 0, iEndPoint = 0, a = 0;
         int iCuts = 0;
