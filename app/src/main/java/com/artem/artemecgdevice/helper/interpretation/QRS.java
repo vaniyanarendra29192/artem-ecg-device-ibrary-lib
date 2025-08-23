@@ -21,7 +21,6 @@ public class QRS {
     ArrayList<Integer> msTraceRhythmLeads = new ArrayList<Integer>();
 
 
-
     int msTraceAllQrst;
     ArrayList<Double> mlMedDataSummation = new ArrayList<Double>();
     float msRRInterval;
@@ -266,8 +265,7 @@ public class QRS {
             int diff = 0;
             for (int lead : iQrsLead) {
                 int LNumber = lead + 1;
-                diff += msAnalysisArray[i].getvalueByLeadname(LNumber) -
-                        msAnalysisArray[i - 1].getvalueByLeadname(LNumber);
+                diff += msAnalysisArray[i].getvalueByLeadname(LNumber) - msAnalysisArray[i - 1].getvalueByLeadname(LNumber);
             }
             msAnaDataDifference.get(i).setAllLeads(diff / iAnaLeads);
         }
@@ -304,7 +302,8 @@ public class QRS {
 
     public FindQRSResultData FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
         double[] msAnaPoints = new double[iHistoryDataSize];
-        double[] msQPoint = new double[ iHistoryDataSize ];
+        double[] msQPoint = new double[iHistoryDataSize];
+        float[] iQRS_Points = new float[50];
 
         int i = 0, j = 0, k = 0, iEndPoint = 0, a = 0;
         int iCuts = 0;
@@ -312,11 +311,10 @@ public class QRS {
         int iPVC_Count = 0;
         int iCurrent_Q_Point = 0, iPrevious_Q_Point = 0, iRR_Interval_Summation = 0, iTotal_RR_Intervals = 0;
         int iDifferenceValue = 0;
-        ArrayList<Float> iQRS_Points = new ArrayList<Float>();
+
         int iHistoryDataSize = 2400;//not define_vipul
         minflatv = (msTraceAllQrst != 0) ? msTraceAllQrst / 30 : Constant.MINFLATV;    // MODI//MINFLATV=28 _vipul
         int iThresholdQRSValue = Constant.THRESHOLD_QRS_VALUE;//THRESHOLD_QRS_VALUE=51_vipul
-        boolean giLog = false;
         int iTotal_QRS_Complexes = 0;
         iHistoryDataSize = msAnalysisArray.length;
         minflatv = (iThresholdQRSValue / 2);
@@ -325,12 +323,6 @@ public class QRS {
         }
         if (minflatv > Constant.MAXFLATV) {
             minflatv = Constant.MAXFLATV;
-        }
-        if (giLog) {
-            Log.d(LOG_TAG, "msTraceAllQrst='" + msTraceAllQrst + "'\tminflatv='" + minflatv + "'");
-        }
-        if (giLog) {
-            Log.d(LOG_TAG, "Original iThresholdQRSValue='" + iThresholdQRSValue + "'");
         }
 
         do {
@@ -352,9 +344,7 @@ public class QRS {
             } else {
                 iThresholdQRSValue -= 10;
             }
-            if (giLog) {
-                Log.d(LOG_TAG, "Number of cuts='" + iCuts + "'");
-            }
+
         } while (iCuts < 5 && iThresholdQRSValue > 30);//End of do andwhile_vipul
         if (iCuts >= 5) {
             minflatv = (iThresholdQRSValue / 2);
@@ -364,21 +354,14 @@ public class QRS {
             if (minflatv > Constant.MAXFLATV) {
                 minflatv = Constant.MAXFLATV;
             }
-            if (giLog) {
-                Log.d(LOG_TAG, "\n(1) Final iThresholdQRSValue='" + iThresholdQRSValue + "'\n");
-            }
+
             iThresholdQRSValue = (int) ((iThresholdQRSValue) * (0.9));
             if (iThresholdQRSValue <= minflatv) {
                 iThresholdQRSValue = minflatv + 1;
             }
-            if (giLog) {
-                Log.d(LOG_TAG, "\n(2) Final iThresholdQRSValue='" + iThresholdQRSValue + "'\n");
-            }
+
             iAverageQpointAt = iAverageJpointAt = iCount = 0;
-
             msTotalQRSComplex = 0;
-            iCurrent_Q_Point = -1;
-
             msMinRRInterval = iHistoryDataSize;
             msMaxRRInterval = 0;
 
@@ -393,17 +376,11 @@ public class QRS {
                 if (iDifferenceValue > iThresholdQRSValue) {
                     iMaximumValue = iDifferenceValue;
                     iMaximumValueAt = i;
-                    if (giLog) {
-                        Log.d(LOG_TAG, "\nOld Maximum value='" + iMaximumValue + "'\tMaximum Value At='" + iMaximumValueAt + "'\n");
-                    }
                     iEndPoint = i + Constant.MAXIMUM_QRS_WIDTH;
                     if (msAnaDataDifference.get(i).getvalueByLeadname(i) >= 0) {
                         for (j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) > iThresholdQRSValue; j++) {
-
                             iDifferenceValue = msAnaDataDifference.get(j).getvalueByLeadname(j);
-
                             if (iMaximumValue < iDifferenceValue) {
-                                //iMaximumValue = msAbsoluteAnaDataDifference[j];
                                 iMaximumValue = iDifferenceValue;
                                 iMaximumValueAt = j;
                             }
@@ -417,9 +394,6 @@ public class QRS {
                                 iMaximumValueAt = j;
                             }
                         }
-                    }
-                    if (giLog) {
-                        Log.d(LOG_TAG, "\nNew Maximum value='" + iMaximumValue + "'\tMaximum Value At='" + iMaximumValueAt + "'\n");
                     }
                     iQpointAt = iJpointAt = -1;
                     iEndPoint = iMaximumValueAt - Constant.MAXIMUM_QRS_WIDTH;
@@ -435,9 +409,6 @@ public class QRS {
                         } else {
                         }
                     }
-                    if (giLog) {
-                        Log.d(LOG_TAG, "\nGot the Q point At='" + iQpointAt + "'\n");
-                    }
                     if (iQpointAt >= 0) {
                         iJpointAt = -1;
                         iEndPoint = iMaximumValueAt + Constant.MAXIMUM_QRS_WIDTH;//MAXIMUM_QRS_WIDTH=40
@@ -450,12 +421,9 @@ public class QRS {
                             }
                             if (k == Constant.MINFLATH) {
                                 iJpointAt = j;
-                            } else {
                             }
                         }
-                        if (giLog) {
-                            Log.d(LOG_TAG, "\nGot the J point At='" + iJpointAt + "'\n");
-                        }
+
                     }
                     if (iQpointAt >= 0 && iJpointAt >= 0 && (iJpointAt - iQpointAt) > Constant.MINIMUM_QRS_WIDTH) {
 
@@ -469,25 +437,15 @@ public class QRS {
                         }
                         if (iPrevious_Q_Point > 0) {
                             iCurrent_Q_Point = iQpointAt;
-                            if (giLog) {
-                                Log.d(LOG_TAG, "\nFirst iCurrent_Q_Point ='" + iCurrent_Q_Point + "'\tiPrevious_Q_Point='" + iPrevious_Q_Point + "'\tdifference='" + (iCurrent_Q_Point - iPrevious_Q_Point) + "'\n");
-                            }
                             if ((iCurrent_Q_Point - iPrevious_Q_Point) < Constant.MAXIMUM_RR_INTERVAL && (iCurrent_Q_Point - iPrevious_Q_Point) > Constant.MINIMUM_RR_INTERVAL) {
                                 iRR_Interval_Summation += (iCurrent_Q_Point - iPrevious_Q_Point);
                                 iTotal_RR_Intervals++;
-                                if (giLog) {
-                                    Log.d(LOG_TAG, "\nsecond iCurrent_Q_Point ='" + iCurrent_Q_Point + "'\tiPrevious_Q_Point='" + iPrevious_Q_Point + "'\tdifference='" + (iCurrent_Q_Point - iPrevious_Q_Point) + "'\tiRR_Interval_Summation='" + iRR_Interval_Summation + "'\tiTotal_RR_Intervals='" + iTotal_RR_Intervals + "'\n");
-                                }
                             }
                             iPrevious_Q_Point = iCurrent_Q_Point;
                         } else {
                             iPrevious_Q_Point = iQpointAt;
                         }
                         i = iJpointAt + (Constant.MAXIMUM_QRS_WIDTH / 2);  // Put i ahead of current QRS
-                        // Also skip T wave.
-                        if (giLog) {
-                            Log.d(LOG_TAG, "\n\n New value of i ='" + i + "'\tiJpointAt = '" + iJpointAt + "'\n\n");
-                        }
 
                     }
                 }
@@ -496,9 +454,6 @@ public class QRS {
             msHeartRate = msTotalPVC = 0;
             msRRInterval = 0;
         }
-        if (giLog) {
-            Log.d(LOG_TAG, "\n\nNow calculating msTotalQRSComplex\n\n");
-        }
         if (iCount > 0) {
             iAverageQpointAt = ((iAverageQpointAt / iCount) + 1) + 3;
             iAverageJpointAt = (iAverageJpointAt / iCount + 1) + 3;
@@ -506,46 +461,27 @@ public class QRS {
             msStartOfQRSComplex = iAverageQpointAt;
             int val = Constant.MINIMUM_RR_INTERVAL; //MINIMUM_RR_INTERVAL=56_vipul
 
-            for (i = 0; i < 50; i++) {
-                iQRS_Points.add(0f);
-            }
 
             for (i = 0; i < iHistoryDataSize; i++) {
 
                 if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
-                    iQRS_Points.set(iTotal_QRS_Complexes, (float) i);
-
+                    iQRS_Points[iTotal_QRS_Complexes] = (float) i;
                     iTotal_QRS_Complexes++;
                 }
-            }
-            if (giLog) {
-                Log.d(LOG_TAG, "\nFinal iTotal_QRS_Complexes ='" + iTotal_QRS_Complexes + "'\n");
             }
             iTotal_QRS_Complexes = 0;
             for (i = 0; i < iHistoryDataSize; i++) {
                 if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
                     if (iTotal_QRS_Complexes != 0) {
-                        if ((iQRS_Points.get(iTotal_QRS_Complexes) - iQRS_Points.get(iTotal_QRS_Complexes - 1)) > val) {
+                        if ((iQRS_Points[iTotal_QRS_Complexes] - iQRS_Points[iTotal_QRS_Complexes - 1]) > val) {
                             if ((i - iAverageQpointAt) >= 0 && (i + iAverageJpointAt) < iHistoryDataSize && msTotalQRSComplex < Constant.MAX_QRS_COUNT) {
 
                                 msAnaPoints[i - iAverageQpointAt] = Constant.POINT_Q;
                                 msAnaPoints[i + iAverageJpointAt] = Constant.POINT_J;
 
                                 msQPoint[msTotalQRSComplex] = i - iAverageQpointAt;
-                                if (giLog) {
-                                    Log.d(LOG_TAG, "\n(1) iQRS_Points['" + iTotal_QRS_Complexes + "'] = '" + iQRS_Points.get(iTotal_QRS_Complexes) + "'\tiQRS_Points['" + (iTotal_QRS_Complexes - 1) + "'] = '" + iQRS_Points.get(iTotal_QRS_Complexes - 1) + "'\tand their difference='" + (iQRS_Points.get(iTotal_QRS_Complexes) - iQRS_Points.get(iTotal_QRS_Complexes - 1)) + "'\n");
-                                }
-                                if (giLog) {
-                                    Log.d(LOG_TAG, "\nFirst (i-iAverageQpointAt) = '" + (i - iAverageQpointAt) + "," + (i + iAverageJpointAt) + "'\t(i+iAverageJpointAt) = %d\n");
-                                }
                                 msTotalQRSComplex++;
-                                if (giLog) {
-                                    Log.d(LOG_TAG, "\nFirst msTotalQRSComplex = '" + msTotalQRSComplex + "'\n");
-                                }
                             } else {
-                                if (giLog) {
-                                    Log.d(LOG_TAG, "\nsecond (i-iAverageQpointAt) = '" + (i - iAverageQpointAt) + "'\t(i+iAverageJpointAt) = '" + (i + iAverageJpointAt) + "'\n");
-                                }
                                 msAnaPoints[i] = 0d;
                             }
                         } else {
@@ -554,17 +490,11 @@ public class QRS {
                         }
                     } else {
                         if ((i - iAverageQpointAt) >= 0 && (i + iAverageJpointAt) < iHistoryDataSize && msTotalQRSComplex < Constant.MAX_QRS_COUNT) {
-
-
                             msAnaPoints[i - iAverageQpointAt] = Constant.POINT_Q;
                             msAnaPoints[i + iAverageJpointAt] = Constant.POINT_J;
-
                             msQPoint[msTotalQRSComplex] = i - iAverageQpointAt;
-
                             msTotalQRSComplex++;
-                            if (giLog) {
-                                Log.d(LOG_TAG, "\nSecond msTotalQRSComplex = '" + msTotalQRSComplex + "'\n");
-                            }
+
                         } else {
                             msAnaPoints[i] = 0d;
                         }
@@ -577,11 +507,9 @@ public class QRS {
             msRRInterval = (float) iRR_Interval_Summation / (float) iTotal_RR_Intervals;
             if (msRRInterval < Constant.MAX_MED_WIDTH) {
                 ////////// Formula of calculation of Heart Rate.////////////
-
                 msHeartRate = 60 * Constant.TEAK_PER_SECOND / msRRInterval;
                 msTotalPVC = iPVC_Count * (60 / Constant.TOTAL_ANALYSIS_TIME);
 
-                Log.d(LOG_TAG, "\n\nmsRRInterval = '" + msRRInterval + "'\tiRR_Interval_Summation = '" + iRR_Interval_Summation + "'\tiTotal_RR_Intervals = '" + iTotal_RR_Intervals + "'\tmsTotalQRSComplex = '" + msTotalQRSComplex + "'\n\n");
 
             } else {
                 msHeartRate = msTotalPVC = 0;
