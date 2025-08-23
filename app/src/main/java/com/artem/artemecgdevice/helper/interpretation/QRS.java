@@ -7,33 +7,25 @@ import java.util.Arrays;
 import java.util.Collections;
 
 public class QRS {
-    public static int msTotalQRSComplex = 0;
+    public int msTotalQRSComplex = 0;
     int counter = 0;
     double commonhret;
-    int iHistoryDataSize = 0, iDone0, iPositiveAt = 0, iNegativeAt = 0, iPosQrsCount = 0;
+    int iHistoryDataSize = 0, iPositiveAt = 0, iNegativeAt = 0, iPosQrsCount = 0;
     float iCount = 0f;
 
 
     ArrayList<EcgsLeadData> msAnaDataDifference = new ArrayList<EcgsLeadData>();
     boolean iDone;
-    int TOTAL_lEADS = 12;
     ArrayList<NegativelPositiveQrs> NParray = new ArrayList<NegativelPositiveQrs>();
-    ArrayList<Integer> msTraceRhythmLeads = new ArrayList<Integer>();
 
 
     int msTraceAllQrst;
     ArrayList<Double> mlMedDataSummation = new ArrayList<Double>();
     float msRRInterval;
-    ArrayList<Double> msMaximumPoint = new ArrayList<Double>();
-    ArrayList<Double> msPosPoint = new ArrayList<Double>();
-    ArrayList<Double> msNegPoint = new ArrayList<Double>();
-    ArrayList<Boolean> msQrsCheck = new ArrayList<Boolean>();
+
     boolean giLog = false;
     AnalysisSetup moAnaSetup;
     ArrayList<MedianDataDetails> moMedDataDetails = new ArrayList<MedianDataDetails>();
-
-    int msMinRRInterval;
-    int msMaxRRInterval;
     float msHeartRate, msTotalPVC, msQRSWidth, msStartOfQRSComplex;
     Axis opAxis = new Axis(0, 0, 0);
     String LOG_TAG = "QRS_LOGS";
@@ -77,11 +69,6 @@ public class QRS {
         msRRInterval = 0;
         mlMedDataSummation.addAll(Collections.nCopies(Constant.MAX_MED_WIDTH, 0d));
         moMedDataDetails.addAll(Collections.nCopies(Constant.TOTAL_LEADS, new MedianDataDetails(0, 0, 0, 0, 0, false, 0)));
-        msTraceRhythmLeads.addAll(Collections.nCopies(Constant.TOTAL_RHYTHM_LEADS, 0));
-        msMaximumPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
-        msPosPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
-        msNegPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
-        msQrsCheck.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, Boolean.FALSE));
 
 
     }
@@ -204,6 +191,7 @@ public class QRS {
         int[] iNegQrsLead = new int[Constant.TOTAL_RHYTHM_LEADS];
         int[] iQrsLead = new int[Constant.TOTAL_RHYTHM_LEADS];
 
+
         // --- RS wave detection (Positive QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
             int[] result = findMaxQrsLead(true); // returns {leadIndex, maxValue}
@@ -253,9 +241,6 @@ public class QRS {
             msTraceAllQrst = (lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0;
         } else {
             log("No luck, default Rhythm leads selected");
-            for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-                iQrsLead[i] = msTraceRhythmLeads.get(i);
-            }
             msTraceAllQrst = 0;
         }
 
@@ -305,7 +290,7 @@ public class QRS {
         double[] msQPoint = new double[iHistoryDataSize];
         float[] iQRS_Points = new float[50];
 
-        int i = 0, j = 0, k = 0, iEndPoint = 0, a = 0;
+        int k = 0, iEndPoint = 0, a = 0;
         int iCuts = 0;
         int iMaximumValue = 0, iMaximumValueAt = 0, iQpointAt = 0, iJpointAt = 0, iAverageQpointAt = 0, iAverageJpointAt = 0, iCount = 0, minflatv = 0;
         int iPVC_Count = 0;
@@ -313,21 +298,14 @@ public class QRS {
         int iDifferenceValue = 0;
 
         int iHistoryDataSize = 2400;//not define_vipul
-        minflatv = (msTraceAllQrst != 0) ? msTraceAllQrst / 30 : Constant.MINFLATV;    // MODI//MINFLATV=28 _vipul
         int iThresholdQRSValue = Constant.THRESHOLD_QRS_VALUE;//THRESHOLD_QRS_VALUE=51_vipul
         int iTotal_QRS_Complexes = 0;
         iHistoryDataSize = msAnalysisArray.length;
-        minflatv = (iThresholdQRSValue / 2);
-        if (minflatv < Constant.MINFLATV) {
-            minflatv = Constant.MINFLATV;
-        }
-        if (minflatv > Constant.MAXFLATV) {
-            minflatv = Constant.MAXFLATV;
-        }
+        minflatv = Constant.MINFLATV;
 
         do {
             iCuts = 0;
-            for (i = 0; i < iHistoryDataSize; i++) {
+            for (int i = 0; i < iHistoryDataSize; i++) {
                 iDifferenceValue = msAnaDataDifference.get(i).getL1();
 
                 if (iDifferenceValue > iThresholdQRSValue) {
@@ -339,7 +317,7 @@ public class QRS {
             }
             if (iThresholdQRSValue > 100) {
                 iThresholdQRSValue -= 20;
-            } else if (iThresholdQRSValue <= 100 && iThresholdQRSValue > 50) {
+            } else if (iThresholdQRSValue > 50) {
                 iThresholdQRSValue -= 15;
             } else {
                 iThresholdQRSValue -= 10;
@@ -359,17 +337,9 @@ public class QRS {
             if (iThresholdQRSValue <= minflatv) {
                 iThresholdQRSValue = minflatv + 1;
             }
-
-            iAverageQpointAt = iAverageJpointAt = iCount = 0;
             msTotalQRSComplex = 0;
-            msMinRRInterval = iHistoryDataSize;
-            msMaxRRInterval = 0;
 
-            for (i = 0; i < iHistoryDataSize; i++) {
-                msAnaPoints[i] = 0d;
-            }
-
-            for (i = 0; i < iHistoryDataSize; i++) {
+            for (int i = 0; i < iHistoryDataSize; i++) {
 
                 iDifferenceValue = msAnaDataDifference.get(i).getL1();
 
@@ -378,7 +348,7 @@ public class QRS {
                     iMaximumValueAt = i;
                     iEndPoint = i + Constant.MAXIMUM_QRS_WIDTH;
                     if (msAnaDataDifference.get(i).getvalueByLeadname(i) >= 0) {
-                        for (j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) > iThresholdQRSValue; j++) {
+                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) > iThresholdQRSValue; j++) {
                             iDifferenceValue = msAnaDataDifference.get(j).getvalueByLeadname(j);
                             if (iMaximumValue < iDifferenceValue) {
                                 iMaximumValue = iDifferenceValue;
@@ -386,7 +356,7 @@ public class QRS {
                             }
                         }
                     } else {
-                        for (j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) < (-1 * iThresholdQRSValue); j++) {
+                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) < (-1 * iThresholdQRSValue); j++) {
                             iDifferenceValue = msAnaDataDifference.get(j).getvalueByLeadname(j);
 
                             if (iMaximumValue < iDifferenceValue) {
@@ -400,22 +370,20 @@ public class QRS {
                     if (iEndPoint < Constant.MINFLATH) {
                         iEndPoint = Constant.MINFLATH;
                     }
-                    for (j = iMaximumValueAt; j > iEndPoint && iQpointAt < 0; j--) {
+                    for (int j = iMaximumValueAt; j > iEndPoint && iQpointAt < 0; j--) {
                         for (k = 0; k < Constant.MINFLATH && (a = Math.abs(msAnaDataDifference.get(j - k).getL1())) < minflatv; k++)//TODO Change by Vipul
                         {
                         }
                         if (k == Constant.MINFLATH) {
                             iQpointAt = j;
-                        } else {
                         }
                     }
                     if (iQpointAt >= 0) {
-                        iJpointAt = -1;
                         iEndPoint = iMaximumValueAt + Constant.MAXIMUM_QRS_WIDTH;//MAXIMUM_QRS_WIDTH=40
                         if (iEndPoint > (iHistoryDataSize - Constant.MINFLATH)) {
                             iEndPoint = iHistoryDataSize - Constant.MINFLATH;
                         }
-                        for (j = iMaximumValueAt; j < iEndPoint && iJpointAt < 0; j++) {
+                        for (int j = iMaximumValueAt; j < iEndPoint && iJpointAt < 0; j++) {
                             for (k = 0; k < Constant.MINFLATH && (a = Math.abs(msAnaDataDifference.get(j + k).getL1())) < minflatv; k++) { //TODO Change by Vipul
                                 //for( var k = 0; k < Constant.MINFLATH && msAbsoluteAnaDataDifference[j+k] < minflatv; k++){
                             }
@@ -462,7 +430,7 @@ public class QRS {
             int val = Constant.MINIMUM_RR_INTERVAL; //MINIMUM_RR_INTERVAL=56_vipul
 
 
-            for (i = 0; i < iHistoryDataSize; i++) {
+            for (int i = 0; i < iHistoryDataSize; i++) {
 
                 if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
                     iQRS_Points[iTotal_QRS_Complexes] = (float) i;
@@ -470,7 +438,7 @@ public class QRS {
                 }
             }
             iTotal_QRS_Complexes = 0;
-            for (i = 0; i < iHistoryDataSize; i++) {
+            for (int i = 0; i < iHistoryDataSize; i++) {
                 if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
                     if (iTotal_QRS_Complexes != 0) {
                         if ((iQRS_Points[iTotal_QRS_Complexes] - iQRS_Points[iTotal_QRS_Complexes - 1]) > val) {
@@ -530,6 +498,7 @@ public class QRS {
     public void findMedianData(int iLeadName, EcgsLeadData[] msAnalysisArray, int iLeadNamei, FindQRSResultData resultCollection) {
         double[] msAnaPoints = resultCollection.msAnaPoints;
         double[] msQPoint = resultCollection.msQPoint;
+        boolean[] msQrsCheck = new boolean[Constant.MAX_QRS_COUNT];
         giLog = false;
         int iEndPoint = 0, iMedDataDifference = 0, iPositivePeakPoint = 0, iNegativePeakPoint = 0;
         int iPositiveMinimum = 0, iPositiveMaximum = 0, iNegativeMinimum = 0, iNegativeMaximum = 0;
@@ -572,8 +541,6 @@ public class QRS {
                 } else {
                 }
             }
-            msPosPoint.set(i, (double) iPositivePeakPoint);
-            msNegPoint.set(i, (double) iNegativePeakPoint);
             lPositive += iPositivePeakPoint;
             lNegative += iNegativePeakPoint;
         }
@@ -602,9 +569,9 @@ public class QRS {
         for (i = 0; i < msTotalQRSComplex; i++) {
             if ((msQPoint[i] - Constant.LEFT_OF_Q_POINT) >= 0 && (msQPoint[i] - Constant.LEFT_OF_Q_POINT + iMedianWidth) < iHistoryDataSize) {
 
-                msQrsCheck.set(i, true);
+                msQrsCheck[i] = true;
             } else {
-                msQrsCheck.set(i, false);
+                msQrsCheck[i] = false;
             }
         }
         for (i = 0; i < Constant.MAX_MED_WIDTH; i++) {
@@ -616,7 +583,7 @@ public class QRS {
         }
 
         for (i = 0; i < msTotalQRSComplex; i++) {
-            if (msQrsCheck.get(i)) {
+            if (msQrsCheck[i]) {
                 iIndex = (int) ((msQPoint[i]) - Constant.LEFT_OF_Q_POINT);
                 iMedDataDifference = msAnalysisArray[(int) (msQPoint[i] + 0)].getvalueByLeadname(iLeadName);
 
