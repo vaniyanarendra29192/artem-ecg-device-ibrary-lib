@@ -19,9 +19,7 @@ public class QRS {
     int TOTAL_lEADS = 12;
     ArrayList<NegativelPositiveQrs> NParray = new ArrayList<NegativelPositiveQrs>();
     ArrayList<Integer> msTraceRhythmLeads = new ArrayList<Integer>();
-    double[] msAnalysisArray;
 
-    ArrayList<Double> msAbsoluteAnaDataDifference = new ArrayList<Double>();
 
 
     int msTraceAllQrst;
@@ -78,7 +76,6 @@ public class QRS {
         samples2400 = _5000TO2400(_12leadArray5000);
         iHistoryDataSize = samples2400.length;
         msRRInterval = 0;
-        msAbsoluteAnaDataDifference.addAll(Collections.nCopies(iHistoryDataSize, 0.0));
         mlMedDataSummation.addAll(Collections.nCopies(Constant.MAX_MED_WIDTH, 0d));
         moMedDataDetails.addAll(Collections.nCopies(Constant.TOTAL_LEADS, new MedianDataDetails(0, 0, 0, 0, 0, false, 0)));
         msTraceRhythmLeads.addAll(Collections.nCopies(Constant.TOTAL_RHYTHM_LEADS, 0));
@@ -307,7 +304,7 @@ public class QRS {
 
     public FindQRSResultData FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
         double[] msAnaPoints = new double[iHistoryDataSize];
-        double[] msQPoint = new double[Constant.MAX_QRS_COUNT + iHistoryDataSize ];
+        double[] msQPoint = new double[ iHistoryDataSize ];
 
         int i = 0, j = 0, k = 0, iEndPoint = 0, a = 0;
         int iCuts = 0;
