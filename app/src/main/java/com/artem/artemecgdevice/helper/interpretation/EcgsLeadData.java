@@ -45,6 +45,20 @@ public class EcgsLeadData {
         L12 = l12;
     }
 
+    public void setAllLeads(int leadData) {
+        L1 = leadData;
+        L2 = leadData;
+        L3 = leadData;
+        L4 = leadData;
+        L5 = leadData;
+        L6 = leadData;
+        L7 = leadData;
+        L8 = leadData;
+        L9 = leadData;
+        L10 = leadData;
+        L11 = leadData;
+        L12 = leadData;
+    }
     public int getL1() {
         return L1;
     }
