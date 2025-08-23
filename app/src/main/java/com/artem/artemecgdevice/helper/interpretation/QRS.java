@@ -3,6 +3,7 @@ package com.artem.artemecgdevice.helper.interpretation;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 
 public class QRS {
@@ -26,29 +27,18 @@ public class QRS {
     ArrayList<Double> msAbsoluteAnaDataDifference = new ArrayList<Double>();
     ArrayList<Double> msAnaPoints = new ArrayList<Double>();
     ArrayList<Double> msAnaRhythmCheck = new ArrayList<Double>();
-    double minflatv;
     int msTraceAllQrst;
     ArrayList<Double> mlMedDataSummation = new ArrayList<Double>();
-    double msFault;
-    double msWidth;
-    double msMiddlePoint;
     float msRRInterval;
-    double msStAmplitude;
-    double msStSlope;
-    ArrayList<Double> miMedData = new ArrayList<Double>();
-    ArrayList<Double> mcPoints = new ArrayList<Double>();
     ArrayList<Double> msQPoint = new ArrayList<Double>();
     ArrayList<Double> msMaximumPoint = new ArrayList<Double>();
     ArrayList<Double> msPosPoint = new ArrayList<Double>();
     ArrayList<Double> msNegPoint = new ArrayList<Double>();
     ArrayList<Boolean> msQrsCheck = new ArrayList<Boolean>();
-    double[] MedianDataDetailsObject;
     boolean giLog = false;
     AnalysisSetup moAnaSetup;
-    boolean iQrsDet = false;
     ArrayList<MedianDataDetails> moMedDataDetails = new ArrayList<MedianDataDetails>();
-    int msPostJpoint;
-    boolean mbOk = false;
+
     int msMinRRInterval;
     int msMaxRRInterval;
     float msHeartRate, msTotalPVC, msQRSWidth, msStartOfQRSComplex;
@@ -91,79 +81,47 @@ public class QRS {
     public void _init(EcgsLeadData[] _12leadArray5000) throws Exception {
         samples2400 = _5000TO2400(_12leadArray5000);
         iHistoryDataSize = samples2400.length;
-        msFault = 0;
-        msWidth = 0;
-        msMiddlePoint = 0;
         msRRInterval = 0;
-        msStAmplitude = 0;
-        msStSlope = 0;
-        for (int i = 0; i < Constant.MAX_MED_WIDTH; i++) {
+        msAnaPoints.addAll(Collections.nCopies(iHistoryDataSize, 0.0));
+        msAnaRhythmCheck.addAll(Collections.nCopies(iHistoryDataSize, 0.0));
+        msAbsoluteAnaDataDifference.addAll(Collections.nCopies(iHistoryDataSize, 0.0));
+        msQPoint.addAll(Collections.nCopies(iHistoryDataSize, 0.0));
+        mlMedDataSummation.addAll(Collections.nCopies(Constant.MAX_MED_WIDTH, 0d));
+        msTraceQrs.addAll(Collections.nCopies(Constant.TOTAL_LEADS, Boolean.FALSE));
+        moMedDataDetails.addAll(Collections.nCopies(Constant.TOTAL_LEADS, new MedianDataDetails(0, 0, 0, 0, 0, false, 0)));
+        msTraceRhythmLeads.addAll(Collections.nCopies(Constant.TOTAL_RHYTHM_LEADS, 0));
+        msMaximumPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
+        msQPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
+        msPosPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
+        msNegPoint.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, 0d));
+        msQrsCheck.addAll(Collections.nCopies(Constant.MAX_QRS_COUNT, Boolean.FALSE));
 
-            miMedData.add((double) 0);
-            mcPoints.add((double) 0);
-        }
-        for (int i = 0; i < iHistoryDataSize; i++) {
-
-            msAnaPoints.add((double) 0);
-            msAnaRhythmCheck.add((double) 0);
-            msAbsoluteAnaDataDifference.add((double) 0);
-            msQPoint.add((double) 0);
-        }
-        for (int i = 0; i < Constant.MAX_MED_WIDTH; i++) {
-            //mlMedDataSummation[i] = 0;
-            mlMedDataSummation.add(0d);
-        }
-        for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            msTraceQrs.add(false);
-        }
-        for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            moMedDataDetails.add(new MedianDataDetails(0, 0, 0, 0, 0, false, 0));
-        }
-        for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-            msTraceRhythmLeads.add(0);
-
-        }
-        for (int i = 0; i < Constant.MAX_QRS_COUNT; i++) {
-            msMaximumPoint.add((double) 0);
-            msQPoint.add((double) 0);
-            msPosPoint.add((double) 0);
-            msNegPoint.add((double) 0);
-            msQrsCheck.add(false);
-        }
 
     }
 
     public InterpretationResult findPositiveNegativeQrs() {
         EcgsLeadData[] msAnalysisArray = samples2400;
-        int i;
+
         msAnaDataDifference.add(new EcgsLeadData(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         moAnaSetup = new AnalysisSetup(Constant.POSTJ_POINT);
+
         for (int j = 1; j < iHistoryDataSize; j++) {
-            EcgsLeadData a = msAnalysisArray[j];
-            EcgsLeadData b = msAnalysisArray[j - 1];
-            msAnaDataDifference.add(getdiff(a, b));
+            msAnaDataDifference.add(getdiff(msAnalysisArray[j], msAnalysisArray[j - 1]));
+        }
+// QRS detection loop
+        for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
+            NParray.add(QRSdetection(msAnaDataDifference, i + 1, i));
+        }
 
-        }
-        for (i = 0; i < Constant.TOTAL_LEADS; i++) {
-            int Lead = (i + 1);
-            NegativelPositiveQrs nPObject = QRSdetection(msAnaDataDifference, Lead, i);
-            NParray.add(nPObject);
-        }
-        iQrsDet = true; // put is daynamic when you select rehem or Auto
-        if (iQrsDet) {
-            rs_qs_wave_detection_auto(msAnalysisArray, i);
-        }
-        if (iQrsDet = false) {
-            //module.exports.qs_wave_detection_RHYTHM(i);
-        }
+        rs_qs_wave_detection_auto(msAnalysisArray);
+
         FindQRSComplex(msAnalysisArray);
-        for (i = 0; i < Constant.TOTAL_LEADS; i++) {
-            int Lead = i + 1;
+        // median data extraction
+        for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
             if (giLog) {
-                Log.d(LOG_TAG, String.valueOf('L' + Lead));
+                Log.d(LOG_TAG, "L" + (i + 1));
             }
-            findMedianData(Lead, msAnalysisArray, i);
-
+            findMedianData(i + 1, msAnalysisArray, i);
         }
         dynamicMedianSelection();
         return DetailedAnalysis(msAnalysisArray);
@@ -248,7 +206,7 @@ public class QRS {
     }
 
 
-    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray, int k) {
+    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray) {
         giLog = false;
         lTotalPosQrs = 0;
         iPosQrsCount = 0;
