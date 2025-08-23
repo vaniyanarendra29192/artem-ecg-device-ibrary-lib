@@ -58,21 +58,19 @@ public class Interpretation1 {
         poGlobDurations.add(iLeadIndex, poDuration);
     }
 
-    public void FillInputData(EcgsLeadData[] siRawData, ArrayList<Double> siAnalysisPoints, float siPostJpoint, float iAge) {
+    public void FillInputData(EcgsLeadData[] siRawData, double[] siAnalysisPoints, float siPostJpoint, float iAge) {
         giLog = false;
         for (int i = 0; i < AnalysisObjectConstant.MAXTRACE; i++) {
             for (int j = 0; j < AnalysisObjectConstant.TRACEWID; j++) {
                 traceList.get(i).getArr().add(siRawData[j].getvalueByLeadname(i + 1));
-                if (giLog) {
-                    //Log.d(AppLog.appLogTag,"siAnalysisPoints[j]"+ siAnalysisPoints.get(j));
-                }
-                if (siAnalysisPoints.get(j) == AnalysisObjectConstant.POINT_Q) {
+
+                if (siAnalysisPoints[j] == AnalysisObjectConstant.POINT_Q) {
                     tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.QON);
                     if (giLog) {
 
                     }
                     // AnnotationBuffer[i][j] = 5;
-                } else if (siAnalysisPoints.get(j) == AnalysisObjectConstant.POINT_J) {
+                } else if (siAnalysisPoints[j]  == AnalysisObjectConstant.POINT_J) {
                     tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.J);
                     if (giLog) {
 
