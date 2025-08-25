@@ -8,7 +8,6 @@ import java.util.ArrayList;
 
 
 public class Interpretation1 {
-    //double pr1,qt1,qtc1;
     float pd, pr, qt, qrs, rr;
 
     Double qtc;
@@ -53,46 +52,24 @@ public class Interpretation1 {
         hrat = hratcnt = rrcnt = qrscnt = qtcnt = qtccnt = 0;
     }
 
-    public void SendClassPointers(float poInterval, Integer poDuration, int iLeadIndex) {
-        poGlobIntervals.add(iLeadIndex, poInterval);
-        poGlobDurations.add(iLeadIndex, poDuration);
-    }
 
     public void FillInputData(EcgsLeadData[] siRawData, double[] siAnalysisPoints, float iAge) {
         giLog = false;
         for (int i = 0; i < AnalysisObjectConstant.MAXTRACE; i++) {
             for (int j = 0; j < AnalysisObjectConstant.TRACEWID; j++) {
                 traceList.get(i).getArr().add(siRawData[j].getvalueByLeadname(i + 1));
-
                 if (siAnalysisPoints[j] == AnalysisObjectConstant.POINT_Q) {
                     tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.QON);
-                    if (giLog) {
-
-                    }
-                    // AnnotationBuffer[i][j] = 5;
                 } else if (siAnalysisPoints[j]  == AnalysisObjectConstant.POINT_J) {
                     tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.J);
-                    if (giLog) {
-
-                    }
-                    //ekta to ask
                     float iIndex = j + (float) ((Constant.POSTJ_POINT + 1) * 10 * AnalysisObjectConstant.TEAK_PER_SECOND) / 1000;
                     if (iIndex < AnalysisObjectConstant.TRACEWID) {
                         tanaDetails.get(i).getPts().set((int) iIndex, AnalysisObjectConstant.ST);
-
-                        if (giLog) {
-
-                        }
                     }
-                    // AnnotationBuffer[i][j] = 10;
-                    // AnnotationBuffer[i][iIndex] = 15;
                 }
-                // TRACE("\nRaw data interpret[%d][%d]=%d\n",i,j,trace[i].arr[j]);
 
             }
-            // traceList.push(traceObject);
         }
-        // uanaObject.age = iAge;
         uanaObject.setAge(iAge);
     }
 

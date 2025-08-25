@@ -1,14 +1,10 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
 import android.util.Log;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 
 public class QRS {
 
-
-    String LOG_TAG = "QRS_LOGS";
     FindQRSResultData qrsResultData = new FindQRSResultData();
 
 
@@ -31,20 +27,17 @@ public class QRS {
     }
 
 
-    public InterpretationResult findPositiveNegativeQrs(EcgsLeadData[] _12leadArray5000) throws Exception {
+    public InterpretationResult findInterpretationResult(EcgsLeadData[] _12leadArray5000)  {
         qrsResultData.setSamples2400(_5000TO2400(_12leadArray5000));
         EcgsLeadData[] msAnalysisArray = qrsResultData.getSamples2400();
         NegativelPositiveQrs[] negativePositiveQrs = qrsResultData.getNegativePositiveQrs();
         EcgsLeadData[] analysisDifference = qrsResultData.getAnalysisDifference();
-
         for (int j = 1; j < qrsResultData.getSamples2400().length; j++) {
             analysisDifference[j] = getdiff(msAnalysisArray[j], msAnalysisArray[j - 1]);
         }
-// QRS detection loop
         for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
             negativePositiveQrs[i] = calculateNegativelPositiveQrs(analysisDifference, i + 1);
         }
-
         rs_qs_wave_detection_auto(msAnalysisArray, negativePositiveQrs, analysisDifference);
         FindQRSComplex(msAnalysisArray, analysisDifference);
         return DetailedAnalysis(msAnalysisArray, qrsResultData);
@@ -52,8 +45,6 @@ public class QRS {
     }
 
     public NegativelPositiveQrs calculateNegativelPositiveQrs(EcgsLeadData[] msAnaDataDifference, int LNo) {
-        final boolean giLog = false;
-
         float positiveSum = 0f;
         float negativeSum = 0f;
         int qrsCount = 0;
@@ -79,9 +70,6 @@ public class QRS {
                 }
 
                 int width = k - j;
-                if (giLog) {
-                    Log.d(LOG_TAG, "Found AQRSTHRESH at " + j + " Width=" + width);
-                }
 
                 // Step 3: check width limits
                 if (width > Constant.AQRSWIDMIN && width < Constant.AQRSWIDMAX) {
@@ -98,11 +86,6 @@ public class QRS {
                             iNegativeAt = l;
                         }
                     }
-
-                    if (giLog) {
-                        Log.d(LOG_TAG, "PositiveAt " + iPositiveAt + " NegativeAt " + iNegativeAt);
-                    }
-
                     // Step 5: accumulate QRS amplitude
                     if (iPositiveAt < iNegativeAt) {
                         positiveSum += msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo);
@@ -121,11 +104,6 @@ public class QRS {
         // Step 6: average values
         float avgPositive = qrsCount > 0 ? positiveSum / qrsCount : 0f;
         float avgNegative = qrsCount > 0 ? negativeSum / qrsCount : 0f;
-
-        if (giLog) {
-            Log.d(LOG_TAG, "Count=" + qrsCount + " PosAvg=" + avgPositive + " NegAvg=" + avgNegative);
-        }
-
         return new NegativelPositiveQrs(avgNegative, avgPositive);
     }
 
@@ -134,13 +112,11 @@ public class QRS {
     }
 
     public int getabsvalue(int value) {
-        int returnval = Math.abs(value) < Constant.AQRSTHRESH ? 0 : value;
-        return returnval;
+        return Math.abs(value) < Constant.AQRSTHRESH ? 0 : value;
     }
 
 
     public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray, NegativelPositiveQrs[] negativePositiveQrs, EcgsLeadData[] msAnaDataDifference) {
-        boolean giLog = false;
         int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0, val, iPosQrsCount = 0;
         log("rs_qs_wave_detection_auto");
 
@@ -234,7 +210,7 @@ public class QRS {
      * Logging wrapper
      */
     private void log(String msg) {
-        Log.d(LOG_TAG, msg);
+        Log.d("ORS Log : ", msg);
     }
 
     public void FindQRSComplex(EcgsLeadData[] msAnalysisArray, EcgsLeadData[] analysisDifference) {
@@ -244,8 +220,6 @@ public class QRS {
 
         int historySize = msAnalysisArray.length;
         double[] msAnaPoints = new double[historySize];
-        float[] qrsPoints = new float[Constant.MAX_QRS_COUNT];
-
         int threshold = Constant.THRESHOLD_QRS_VALUE;
         int cuts;
         int minFlatV = Constant.MINFLATV;
@@ -259,7 +233,7 @@ public class QRS {
         // Step 2: If enough QRS detected, refine threshold
         if (cuts >= 5) {
             threshold = refineThreshold(threshold);
-            minFlatV = clamp(minFlatV, Constant.MINFLATV, Constant.MAXFLATV);
+            minFlatV = clamp(minFlatV);
 
             // Detect QRS complexes
             QrsDetectionStats stats = detectQRS(analysisDifference, msAnaPoints, threshold, minFlatV);
@@ -272,7 +246,7 @@ public class QRS {
             qrsResultData.setMsQPoint(msAnaPoints);
             qrsResultData.setHeartRate(hrResult.heartRate);
 
-            Log.d(LOG_TAG, "msHeartRate= " + hrResult.heartRate +
+            Log.d("ORS Log : ", "msHeartRate= " + hrResult.heartRate +
                     " totalQRS= " + stats.totalQRS +
                     " PVC= " + stats.pvcCount +
                     " RRIntervals= " + stats.totalRRIntervals +
@@ -304,8 +278,8 @@ public class QRS {
         return Math.max(threshold, Constant.MINFLATV + 1);
     }
 
-    private int clamp(int val, int min, int max) {
-        return Math.max(min, Math.min(val, max));
+    private int clamp(int val) {
+        return Math.max(Constant.MINFLATV, Math.min(val, Constant.MAXFLATV));
     }
     private HeartRateResult computeHeartRate(QrsDetectionStats stats) {
         HeartRateResult result = new HeartRateResult();
@@ -397,10 +371,9 @@ public class QRS {
 
     public InterpretationResult DetailedAnalysis(EcgsLeadData[] msAnalysisArray, FindQRSResultData qrsResultData) {
         double[] msAnaPoints = qrsResultData.msAnaPoints;
-        int iYY = 0, iDD = 0, iMM = 0;
         Interpretation1 obj = new Interpretation1();
         obj.InitializeAnalysis(qrsResultData.heartRate);
-        obj.FillInputData(msAnalysisArray, msAnaPoints, iYY);
+        obj.FillInputData(msAnalysisArray, msAnaPoints,0);
         return obj.analyse();
     }
 }
