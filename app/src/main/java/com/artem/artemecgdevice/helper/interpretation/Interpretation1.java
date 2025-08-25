@@ -113,7 +113,7 @@ public class Interpretation1 {
 
         // EDSTrace3("analyse\n",0,0,0,0,0);
         if (giLog) {
-            // Log.d(AppLog.appLogTag,"analyse 0,0,0,0,0");
+            // Log.d("Log :: ","analyse 0,0,0,0,0");
 
         }
         anaaxis();
@@ -173,7 +173,7 @@ public class Interpretation1 {
             if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON) {
                 prevq = i;
                 if (giLog) {
-                    // Log.d(AppLog.appLogTag,"\nQON  tana["+lead+"].pts["+i+"] = "+i+"");
+                    // Log.d("Log :: ","\nQON  tana["+lead+"].pts["+i+"] = "+i+"");
                 }
             }
         }
@@ -242,7 +242,7 @@ public class Interpretation1 {
             return (true);
         } else {
             if (giLog) {
-                Log.d(AppLog.appLogTag, "done=" + done + "  k=" + k + "  j=" + j + " jmin=" + jmin + "");
+                Log.d("Log :: ", "done=" + done + "  k=" + k + "  j=" + j + " jmin=" + jmin + "");
             }
             /* Find opposite side of bulge */
             for (done = false, k = j; !done && k >= jmin; k--) {
@@ -278,7 +278,7 @@ public class Interpretation1 {
                         if (traceList.get(lead).getArr().get(stpt) > traceList.get(lead).getArr().get(k - l)) {
                             stpt = k - l;
                             if (giLog) {
-                                Log.d(AppLog.appLogTag, "stpt=" + stpt + "  k=" + k + "  l=" + l + "");
+                                Log.d("Log :: ", "stpt=" + stpt + "  k=" + k + "  l=" + l + "");
                             }
                         } else {
                         }
@@ -334,8 +334,8 @@ public class Interpretation1 {
         for (i = AnalysisObjectConstant.TSTICK; i < AnalysisObjectConstant.TRACEWID; i++) {
             tv1.set(i, traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.TSTICK));
             if (giLog) {
-                //Log.d(AppLog.appLogTag,"\n\nIn Ana_T tv1["+tv1[i]+"]="+i+"");
-                Log.d(AppLog.appLogTag, "\n\nIn Ana_T tv1[" + tv1.get(i) + "]=" + i + "");
+                //Log.d("Log :: ","\n\nIn Ana_T tv1["+tv1[i]+"]="+i+"");
+                Log.d("Log :: ", "\n\nIn Ana_T tv1[" + tv1.get(i) + "]=" + i + "");
             }
         }
         for (i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
@@ -412,14 +412,14 @@ public class Interpretation1 {
             /* Find HRAT, RR, QRS, ST etc. */
             val = (qons[qcnt - 1] - qons[0]) / (qcnt - 1);
             // tanaDetails[lead].hrat = ((60000.0 / (val * 8.25))*2);
-            Log.d(AppLog.appLogTag, "hrat:-" + ((60000.0 / (val * 8.25)) * 2));
+            Log.d("Log :: ", "hrat:-" + ((60000.0 / (val * 8.25)) * 2));
             tanaDetails.get(lead).setHrat((60000.0 / (val * 8.25)) * 2);
             // if(tanaDetails[lead].hrat > 0)
             if (tanaDetails.get(lead).getHrat() > 0) {
                 hratcnt++;
                 if (giLog) {
                     // console.log("hrat:-"+hrat);
-                    Log.d(AppLog.appLogTag, "hrat:-" + hrat);
+                    Log.d("Log :: ", "hrat:-" + hrat);
                 }
                 // hrat += parseInt(tanaDetails[lead].hrat);
                 hrat += tanaDetails.get(lead).getHrat();
@@ -439,13 +439,13 @@ public class Interpretation1 {
             // console.log("lead="+lead+" qcnt="+qcnt);
             if (giLog) {
                 // console.log("\nlead='"+lead+"' qcnt='"+qcnt+"'");
-                Log.d(AppLog.appLogTag, "\nlead='" + lead + "' qcnt='" + qcnt + "'");
+                Log.d("Log :: ", "\nlead='" + lead + "' qcnt='" + qcnt + "'");
             }
             ptq = qons[1];
             jmax = (qcnt > 2) ? qons[2] : AnalysisObjectConstant.TRACEWID;
 
             for (j = qons[1]; j < jmax; j++) {
-                //Log.d(AppLog.appLogTag,"lead con gaurav ::::::Cons.J::"+ (tanaDetails.get(lead).getPts().get(j)==AnalysisObjectConstant.ST));
+                //Log.d("Log :: ","lead con gaurav ::::::Cons.J::"+ (tanaDetails.get(lead).getPts().get(j)==AnalysisObjectConstant.ST));
                 if (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.J)) {
                     tanaDetails.get(lead).setQrs((j - qons[1]) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                     qrscnt++;
@@ -455,12 +455,12 @@ public class Interpretation1 {
                 } else {
                 }
                 if (giLog) {
-                    //	Log.d(AppLog.appLogTag,"lead con gaurav ::::::ST::"+ (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.ST)));
+                    //	Log.d("Log :: ","lead con gaurav ::::::ST::"+ (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.ST)));
                 }
                 if (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.ST)) // todo
                 {
                     if (giLog) {
-                        Log.d(AppLog.appLogTag, "tan[" + lead + "].pts[" + j + "] == " + AnalysisObjectConstant.ST + "=" + j);
+                        Log.d("Log :: ", "tan[" + lead + "].pts[" + j + "] == " + AnalysisObjectConstant.ST + "=" + j);
                     }
                     ptst = j;
                 } else {
@@ -471,7 +471,7 @@ public class Interpretation1 {
             // ppeak = npeak = traceList[lead].arr[ptq];
             ppeak = npeak = traceList.get(lead).getArr().get(ptq); // QON(1)
             ppeakat = npeakat = ptq;
-            //Log.d(AppLog.appLogTag,"ppeak::"+ppeak   +"    ppeakat::ptq::::   "+ptq);
+            //Log.d("Log :: ","ppeak::"+ppeak   +"    ppeakat::ptq::::   "+ptq);
             for (j = (int) (ptq + 1); j < ptj; j++) {
                 // if( traceList[lead].arr[j] > ppeak)
                 if (traceList.get(lead).getArr().get(j) > ppeak) {
@@ -495,7 +495,7 @@ public class Interpretation1 {
                 tanaDetails.get(lead).setVat((ppeakat - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                 if (giLog) {
                     // console.log("Interpretation1 tana['"+lead+"'].vat= '"+tanaDetails[lead].vat+"'\n");
-                    Log.d(AppLog.appLogTag, "Interpretation1 tana['" + lead + "'].vat= '" + tanaDetails.get(lead).getVat() + "'\n");
+                    Log.d("Log :: ", "Interpretation1 tana['" + lead + "'].vat= '" + tanaDetails.get(lead).getVat() + "'\n");
                 }
                 // fprintf(
                 // fp_ana,"Interpretation1 tanaDetails[%d].vat= %.2f\n",
@@ -515,7 +515,7 @@ public class Interpretation1 {
                         qpeak = traceList.get(lead).getArr().get(j);
                         if (giLog) {
                             // consol.log("\nqpeak="+qpeak+" trace["+lead+"].arr["+j+"]="+traceList[lead].arr[j]+"");
-                            Log.d(AppLog.appLogTag, "qpeak=" + qpeak + " trace[" + lead + "].arr[" + j + "]=" + traceList.get(lead).getArr().get(j) + "");
+                            Log.d("Log :: ", "qpeak=" + qpeak + " trace[" + lead + "].arr[" + j + "]=" + traceList.get(lead).getArr().get(j) + "");
                         }
 
                     }
@@ -524,7 +524,7 @@ public class Interpretation1 {
                         qrcross = j;
                         if (giLog) {
                             // consol.log("\nqrcross="+qrcross+" j="+j+" ");
-                            //Log.d(AppLog.appLogTag,"qrcross=" + qrcross + " j="	+ j + " ");
+                            //Log.d("Log :: ","qrcross=" + qrcross + " j="	+ j + " ");
                         }
                     }
                 }
@@ -543,7 +543,7 @@ public class Interpretation1 {
                         rscross = j;
                         if (giLog) {
                             // console.log("\nrscross="+rscross+" j="+j+"");
-                            //Log.d(AppLog.appLogTag,"\nrscross=" + rscross + " j="+ j + "");
+                            //Log.d("Log :: ","\nrscross=" + rscross + " j="+ j + "");
                         }
                     }
                 }
@@ -561,18 +561,18 @@ public class Interpretation1 {
                     tanaDetails.get(lead).setQd((qrcross - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                     tanaDetails.get(lead).setSd((ptj - rscross) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                     tanaDetails.get(lead).setQa((qpeak - traceList.get(lead).getArr().get(ptq)) / 819.2);
-					/*Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getQd());
-					Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getSd());
-					Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getQa());*/
+					/*Log.d("Log :: ","tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getQd());
+					Log.d("Log :: ","tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getSd());
+					Log.d("Log :: ","tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getQa());*/
                     if (ptj > rscross) {
                         // tanaDetails[lead].sa =
                         // (speak-traceList[lead].arr[qons[1]]) / 819.2;
                         tanaDetails.get(lead).setSa((speak - traceList.get(lead).getArr().get(qons[1])) / 819.2);
-                        //	Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setSa:::"+tanaDetails.get(lead).getSa());
+                        //	Log.d("Log :: ","tanaDetails.get(lead).setSa:::"+tanaDetails.get(lead).getSa());
                     } else {
                         // tanaDetails[lead].sa = 0;
                         tanaDetails.get(lead).setSa(0d);
-                        //	Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setSa:::"+tanaDetails.get(lead).getSa());
+                        //	Log.d("Log :: ","tanaDetails.get(lead).setSa:::"+tanaDetails.get(lead).getSa());
                     }
                 } else {
                     /*
@@ -593,12 +593,12 @@ public class Interpretation1 {
                     // tanaDetails[lead].sd = (ptj-ptq) * 1000.0 /
                     // moduleexportsInterpretation1.constant.TICKPERSEC;
                     tanaDetails.get(lead).setSd((ptj - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-                    Log.d(AppLog.appLogTag, "tanaDetails.get(lead).setQd::" + tanaDetails.get(lead).getSd());
+                    Log.d("Log :: ", "tanaDetails.get(lead).setQd::" + tanaDetails.get(lead).getSd());
 
                 } else {
                     // tanaDetails[lead].sd = 0;//later
                     tanaDetails.get(lead).setSd(0d);
-                    Log.d(AppLog.appLogTag, "tanaDetails.get(lead).setQd::" + tanaDetails.get(lead).getSd());
+                    Log.d("Log :: ", "tanaDetails.get(lead).setQd::" + tanaDetails.get(lead).getSd());
                 }
                 /*
                  * tanaDetails[lead].qa = tanaDetails[lead].ra = 0;
@@ -609,12 +609,12 @@ public class Interpretation1 {
                 tanaDetails.get(lead).setQa(0d);
                 tanaDetails.get(lead).setRa(0d);
                 tanaDetails.get(lead).setSa((npeak - traceList.get(lead).getArr().get((int) ptq)) / 819.2);
-                //	Log.d(AppLog.appLogTag,"tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getSa());
+                //	Log.d("Log :: ","tanaDetails.get(lead).setQd::"+tanaDetails.get(lead).getSa());
             }
             /* Find Pa, Pd, PR etc. *///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
             pos1 = pos2 = pos3 = -1;
             for (i = qons[0] + 1; i < qons[1]; i++) { // if(
-                //Log.d(AppLog.appLogTag,"tanaDetails.get(lead).getPts() ("+i+")::"+tanaDetails.get(lead).getPts().get(i));
+                //Log.d("Log :: ","tanaDetails.get(lead).getPts() ("+i+")::"+tanaDetails.get(lead).getPts().get(i));
                 if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.PON) // todo
                 {
                     pos1 = i;
@@ -628,7 +628,7 @@ public class Interpretation1 {
                     pos3 = i;
                 }
             }
-            //Log.d(AppLog.appLogTag,"pos1:::"+pos1+"  pos2  "+pos2+"   pos3  "+pos3 );
+            //Log.d("Log :: ","pos1:::"+pos1+"  pos2  "+pos2+"   pos3  "+pos3 );
             if (pos1 >= 0) {
                 // tanaDetails[lead].pok = true;
                 tanaDetails.get(lead).setPok(true);
@@ -638,7 +638,7 @@ public class Interpretation1 {
                 // val += (traceList[lead].arr[pos2]-traceList[lead].arr[pos3]);
                 val += (traceList.get(lead).getArr().get(pos2) - traceList.get(lead).getArr().get(pos3));
                 pval = (float) (val / 2.0 / 820.0);
-                //Log.d(AppLog.appLogTag,"PVAL::::::::::::::Gaurav::::::::: "+pval);
+                //Log.d("Log :: ","PVAL::::::::::::::Gaurav::::::::: "+pval);
                 if (pval >= 0) {
                     // tanaDetails[lead].papos = pval;
                     tanaDetails.get(lead).setPapos(pval);
@@ -664,7 +664,7 @@ public class Interpretation1 {
                 pr += (i - pos1) * 1000.0 / AnalysisObjectConstant.TICKPERSEC;
                 if (giLog) {
                     // console.log("\n pd = "+pd+" pr = "+pr+" pos3 ="+pos3+" pos1="+pos1+" i="+i+" pdcnt="+pdcnt+" prcnt="+prcnt+"");
-                    Log.d(AppLog.appLogTag, "\n gaurav pd = " + pd + " pr = " + pr + " pos3 =" + pos3 + " pos1=" + pos1 + " i=" + i + " pdcnt=" + pdcnt + " prcnt=" + prcnt + "QRS:" + qrs);
+                    Log.d("Log :: ", "\n gaurav pd = " + pd + " pr = " + pr + " pos3 =" + pos3 + " pos1=" + pos1 + " i=" + i + " pdcnt=" + pdcnt + " prcnt=" + prcnt + "QRS:" + qrs);
                 }
                 pdcnt++;
                 prcnt++;
@@ -676,7 +676,7 @@ public class Interpretation1 {
             jmax = (qcnt > 2) ? qons[2] : AnalysisObjectConstant.TRACEWID;
             pos1 = pos2 = -1;
             //giLog=true;
-            //Log.d(AppLog.appLogTag,"jmax??????"+jmax);
+            //Log.d("Log :: ","jmax??????"+jmax);
             for (j = qons[1]; j < jmax; j++) {
                 // if( tanaDetails[lead].pts[j] ==
                 // moduleexportsInterpretation1.constant.ST)
@@ -684,7 +684,7 @@ public class Interpretation1 {
                     pos1 = j;
                     if (giLog) {
                         // console.log("\n pos1="+pos1+" j="+j+"");
-                        Log.d(AppLog.appLogTag, "\n pos1=" + pos1 + " j=" + j + "");
+                        Log.d("Log :: ", "\n pos1=" + pos1 + " j=" + j + "");
                     }
                 }
                 // if( tanaDetails[lead].pts[j] ==
@@ -693,12 +693,12 @@ public class Interpretation1 {
                     pos2 = j;
                     if (giLog) {
                         // console.log("\n pos2="+pos2+" j="+j+" ");
-                        Log.d(AppLog.appLogTag, "\n pos2=" + pos2 + " j=" + j + " ");
+                        Log.d("Log :: ", "\n pos2=" + pos2 + " j=" + j + " ");
                     }
 
                 }
             }
-            //Log.d(AppLog.appLogTag,"pos1?????????????????????????"+pos2);
+            //Log.d("Log :: ","pos1?????????????????????????"+pos2);
             if (pos1 >= 0 && pos2 >= 0) {
                 // tanaDetails[lead].tok = true;
                 tanaDetails.get(lead).setTok(true);
@@ -711,7 +711,7 @@ public class Interpretation1 {
                         vmin = traceList.get(lead).getArr().get(j);
                         if (giLog) {
                             // console.log("\n vmin='"+vmin+"' trace["+lead+"].arr["+j+"]= "+traceList[lead].arr[j]+"");
-                            Log.d(AppLog.appLogTag, "\n vmin='" + vmin + "' trace[" + lead + "].arr[" + j + "]= " + traceList.get(lead).getArr().get(j) + "");
+                            Log.d("Log :: ", "\n vmin='" + vmin + "' trace[" + lead + "].arr[" + j + "]= " + traceList.get(lead).getArr().get(j) + "");
                         }
                     }
                     // if( traceList[lead].arr[j] > vmax)
@@ -734,7 +734,7 @@ public class Interpretation1 {
                 // dval1 = tanaDetails[lead].qt / 1000.0;
                 // dval2 = tanaDetails[lead].rr / 1000.0;
                 dval1 = tanaDetails.get(lead).getQt() / 1000.0;
-                //Log.d(AppLog.appLogTag,"dval1dval1::"+dval1+"    tanaDetails.get(lead).getQt()::"+ tanaDetails.get(lead).getQt());
+                //Log.d("Log :: ","dval1dval1::"+dval1+"    tanaDetails.get(lead).getQt()::"+ tanaDetails.get(lead).getQt());
                 dval2 = tanaDetails.get(lead).getRr() / 1000.0;
                 if (dval2 > 0) {
                     // tanaDetails[lead].qtc = (dval1 / Math.sqrt( dval2)) *
@@ -760,7 +760,7 @@ public class Interpretation1 {
                     if (giLog) {
                         // to be cheacked ekta
                         // console.log("\n tana["+lead+"].tapos="+tanaDetails[lead]+"  tana["+tapos+"].taneg="+tanaDetails[lead].taneg+"");
-                        Log.d(AppLog.appLogTag, "\n tana[" + lead + "].tapos=" + tanaDetails.get(lead).getTapos() + "  tana[ tapos ].taneg=" + tanaDetails.get(lead).getTaneg() + "");
+                        Log.d("Log :: ", "\n tana[" + lead + "].tapos=" + tanaDetails.get(lead).getTapos() + "  tana[ tapos ].taneg=" + tanaDetails.get(lead).getTaneg() + "");
                     }
                 } else {
                     for (done = false, j = pos1 + 1; !done && j < pos2; j++) {
@@ -834,7 +834,7 @@ public class Interpretation1 {
                 center = (ptj + 9);
                 if (giLog) {
                     //	console.log("\ncenter=" + center + " ptj=" + ptj + "");
-                    Log.d(AppLog.appLogTag, "\ncenter=" + center + " ptj=" + ptj + "");
+                    Log.d("Log :: ", "\ncenter=" + center + " ptj=" + ptj + "");
                 }
                 off = (20 * AnalysisObjectConstant.TICKPERSEC / 1000) + 1; // 20MS
                 if ((center + off) < AnalysisObjectConstant.TRACEWID && (center - off) > 0) {
@@ -851,7 +851,7 @@ public class Interpretation1 {
                     if (giLog) {
 						/*console.log("\ntana[" + lead + "].sts ="
 								+ tanaDetails[lead].stslop + " ");*/
-                        Log.d(AppLog.appLogTag, "\ntana[" + lead + "].sts =" + tanaDetails.get(lead).getStslop() + " ");
+                        Log.d("Log :: ", "\ntana[" + lead + "].sts =" + tanaDetails.get(lead).getStslop() + " ");
                     }
                 } else {
                 }
@@ -872,7 +872,7 @@ public class Interpretation1 {
         boolean done, gotit;
         jmin = i + AnalysisObjectConstant.TSEARCHL;   // todo not found in file
         jmax = i + AnalysisObjectConstant.TSEARCHR;    // todo not found in file
-        //Log.d(AppLog.appLogTag,"Jmin???????"+jmin+" Jmax?????"+jmax);
+        //Log.d("Log :: ","Jmin???????"+jmin+" Jmax?????"+jmax);
 		/*for( k = i; k < (moduleexportsInterpretation1.constant.TRACEWID-moduleexportsInterpretation1.constant.TSTICKL) && 
 		 * tanaDetails[lead].pts[k] != moduleexportsInterpretation1.constant.PON && 
 		     tanaDetails[lead].pts[k] != moduleexportsInterpretation1.constant.QON; k++)
@@ -1028,20 +1028,20 @@ public class Interpretation1 {
 
         }
         //end
-        //Log.d(AppLog.appLogTag,"valIpvalIpvalIpvalIpvalIpvalIpvalIp::::::::: "+aftercalculetedObject.get(leadI).getValqrs() +"hhhhhh    "+aftercalculetedObject.get(leadaVF).getValqrs());
+        //Log.d("Log :: ","valIpvalIpvalIpvalIpvalIpvalIpvalIp::::::::: "+aftercalculetedObject.get(leadI).getValqrs() +"hhhhhh    "+aftercalculetedObject.get(leadaVF).getValqrs());
         uanaObject.setPaxis(anaaxiscal(valIp, valaVFp));
-        //Log.d(AppLog.appLogTag,"anaaxiscal( valIp, valaVFp)::"+valIp);
+        //Log.d("Log :: ","anaaxiscal( valIp, valaVFp)::"+valIp);
         uanaObject.setQaxis(anaaxiscal(aftercalculetedObject.get(leadI).getValqrs(), aftercalculetedObject.get(leadaVF).getValqrs()));
         uanaObject.setTaxis(anaaxiscal(aftercalculetedObject.get(leadI).getValt(), aftercalculetedObject.get(leadaVF).getValt()));
         if (false) {
-            Log.d(AppLog.appLogTag, "\nPaxis= " + uanaObject.getPaxis() + ", Qaxis=" + uanaObject.getQaxis() + ", Taxis=" + uanaObject.getTaxis() + "\n");
+            Log.d("Log :: ", "\nPaxis= " + uanaObject.getPaxis() + ", Qaxis=" + uanaObject.getQaxis() + ", Taxis=" + uanaObject.getTaxis() + "\n");
         }
         //	fprintf( fp_ana,"Interpretation1 Paxis= %d, Qaxis=%d, Taxis=%d\n", uanaObject.paxis, uanaObject.qaxis, uanaObject.taxis, deb4, deb5);
 
         //	poAxis->SetPAxis(short int(uanaObject.paxis));
         //	poAxis->SetQAxis(short int(uanaObject.qaxis));
         //	poAxis->SetTAxis(short int(uanaObject.taxis));
-        Log.d(AppLog.appLogTag, "\nPaxis= " + uanaObject.getPaxis() + ", Qaxis=" + uanaObject.getQaxis() + ", Taxis=" + uanaObject.getTaxis() + "\n");
+        Log.d("Log :: ", "\nPaxis= " + uanaObject.getPaxis() + ", Qaxis=" + uanaObject.getQaxis() + ", Taxis=" + uanaObject.getTaxis() + "\n");
 
         //return true;
 //	}
@@ -1056,10 +1056,10 @@ public class Interpretation1 {
         imax = tanaDetails.get(lead).getSpt() + tanaDetails.get(lead).getLen();
         ptqon = ptj = ptst = pttend = -1;
         if (giLog) {
-            Log.d(AppLog.appLogTag, "imax =" + imax + " tana[" + lead + "].spt =" + tanaDetails.get(lead).getSpt() + "  tana[" + lead + "].len =" + tanaDetails.get(lead).getLen() + "");
+            Log.d("Log :: ", "imax =" + imax + " tana[" + lead + "].spt =" + tanaDetails.get(lead).getSpt() + "  tana[" + lead + "].len =" + tanaDetails.get(lead).getLen() + "");
         }
         for (i = Math.round(tanaDetails.get(lead).getSpt()); i < imax; i++) {
-            //Log.d(AppLog.appLogTag,"In anaaxisval  tana["+lead+"].pts["+i+"] ="+tanaDetails[lead].pts[i]+"");
+            //Log.d("Log :: ","In anaaxisval  tana["+lead+"].pts["+i+"] ="+tanaDetails[lead].pts[i]+"");
 
             if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON) {
                 ptqon = i;
@@ -1085,7 +1085,7 @@ public class Interpretation1 {
                 }
             }
             valqrs = (valmax - traceList.get(lead).getArr().get((int) ptqon)) - (traceList.get(lead).getArr().get((int) ptqon) - valmin);
-            //Log.d(AppLog.appLogTag,"valqrsvalqrsvalqrs::: "+valqrs);
+            //Log.d("Log :: ","valqrsvalqrsvalqrs::: "+valqrs);
         } else {
             valqrs = 0;
         }
@@ -1105,10 +1105,10 @@ public class Interpretation1 {
             valt = 0;
         }
         if (giLog) {
-            Log.d(AppLog.appLogTag, "lead=" + lead + "imax=" + imax + " ptqon=" + ptqon + " ptj=" + ptj + " ptst=" + ptst + " pttend=" + pttend + " valmin=" + valmin + " valmax=" + valmax + "  valt =" + valt + "  valqrs=" + valqrs + "");
+            Log.d("Log :: ", "lead=" + lead + "imax=" + imax + " ptqon=" + ptqon + " ptj=" + ptj + " ptst=" + ptst + " pttend=" + pttend + " valmin=" + valmin + " valmax=" + valmax + "  valt =" + valt + "  valqrs=" + valqrs + "");
         }
         //TODOCONSOLE
-        //Log.d(AppLog.appLogTag,"lead="+lead+"imax="+imax+" ptqon="+ptqon+" ptj="+ptj+" ptst="+ptst+" pttend="+pttend+" valmin="+valmin+" valmax="+valmax+"  valt ="+valt+"  valqrs="+valqrs+"");
+        //Log.d("Log :: ","lead="+lead+"imax="+imax+" ptqon="+ptqon+" ptj="+ptj+" ptst="+ptst+" pttend="+pttend+" valmin="+valmin+" valmax="+valmax+"  valt ="+valt+"  valqrs="+valqrs+"");
         return new CalculetedObject(imax, ptqon, ptj, ptst, pttend, valmin, valmax, valt, valqrs);
 
 
@@ -1149,50 +1149,50 @@ public class Interpretation1 {
     }
 
     public void upuana(int lead) {
-//	Log.d(AppLog.appLogTag,"Gaurav patel::: qtccnt :: "+qtccnt+" ::qtcnt:::"+qtccnt );
+//	Log.d("Log :: ","Gaurav patel::: qtccnt :: "+qtccnt+" ::qtcnt:::"+qtccnt );
         giLog = false;
         if (hratcnt > 0) {
             uanaObject.setHr(hrat / hratcnt);
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.hr=" + uanaObject.getHr() + " hrat=" + hrat + "  hratcnt=" + hratcnt + "");
+                Log.d("Log :: ", "\nuana.hr=" + uanaObject.getHr() + " hrat=" + hrat + "  hratcnt=" + hratcnt + "");
             }
         }
         if (prcnt > 0) {
             uanaObject.setPr(pr / prcnt);
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.pr=" + uanaObject.getPr() + " pr=" + pr + " prcnt = " + prcnt + "");
+                Log.d("Log :: ", "\nuana.pr=" + uanaObject.getPr() + " pr=" + pr + " prcnt = " + prcnt + "");
             }
         }
         if (pdcnt > 0) {
             uanaObject.setPd(pd / pdcnt);
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.pd=" + uanaObject.getPd() + " pd=" + pd + " pdcnt = " + pdcnt + "");
+                Log.d("Log :: ", "\nuana.pd=" + uanaObject.getPd() + " pd=" + pd + " pdcnt = " + pdcnt + "");
             }
         }
         if (rrcnt > 0) {
             uanaObject.setRr(rr / rrcnt);
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.rr=" + uanaObject.getRr() + " rr=" + rr + " rrcnt = " + rrcnt + "");
+                Log.d("Log :: ", "\nuana.rr=" + uanaObject.getRr() + " rr=" + rr + " rrcnt = " + rrcnt + "");
             }
         }
         if (qrscnt > 0) {
             uanaObject.setQrs(qrs / qrscnt);
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.qrs=" + uanaObject.getQrs() + " qrs=" + qrs + " qrscnt = " + qrscnt + "");
+                Log.d("Log :: ", "\nuana.qrs=" + uanaObject.getQrs() + " qrs=" + qrs + " qrscnt = " + qrscnt + "");
             }
 
         }
-        if (qtcnt > 0) {//Log.d(AppLog.appLogTag,"qt:::"+qt);
+        if (qtcnt > 0) {//Log.d("Log :: ","qt:::"+qt);
             uanaObject.setQt((double) (qt / qtcnt));
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.qt=" + uanaObject.getQt() + " qt=" + qt + " qtcnt = " + qtcnt + "");
+                Log.d("Log :: ", "\nuana.qt=" + uanaObject.getQt() + " qt=" + qt + " qtcnt = " + qtcnt + "");
             }
         }
         if (qtccnt > 0) {
-            //Log.d(AppLog.appLogTag,"qtc:::"+qtc);
+            //Log.d("Log :: ","qtc:::"+qtc);
             uanaObject.setQtc((qtc / qtccnt));
             if (giLog) {
-                Log.d(AppLog.appLogTag, "\nuana.qt=" + uanaObject.getQtc() + " qt=" + qtc + " qtcnt = " + qtccnt + "");
+                Log.d("Log :: ", "\nuana.qt=" + uanaObject.getQtc() + " qt=" + qtc + " qtcnt = " + qtccnt + "");
             }
         }
 
@@ -1201,10 +1201,10 @@ public class Interpretation1 {
         //EDSTrace3("upuanaObject\n",0,0,0,0,0);
 
 
-        //Log.d(AppLog.appLogTag,"hr:"+tanaDetails.get(lead).getHrat()+"\nPR:"+tanaDetails.get(lead).getPr()+"\nST:"+tanaDetails.get(lead).getSt()+"\nR-R"+tanaDetails.get(lead).getRr()+"\nQT:"+tanaDetails.get(lead).getQt()+"\nQTc:"+tanaDetails.get(lead).getQtc()+"\nQRS:"+tanaDetails.get(lead).getQrs()+"\nP:"+tanaDetails.get(lead).getPaneg()+"\nT:"+tanaDetails.get(lead).getTaneg());
-        //Log.d(AppLog.appLogTag,"Lead "+lead+"Interpretation1 uana.pr= "+uanaObject.getPr()+"\tuana.qrs="+uanaObject.getQrs()+"\tuana.qt="+uanaObject.getQt()+"\tuana.qtc="+uanaObject.getQtc()+"\tuana.pd="+uanaObject.getPd()+"\tuana.hr="+uanaObject.getHr()+"\t T:"+uanaObject.getTaxis()+"\tP:"+uanaObject.getPaxis()+"\t R-R:"+uanaObject.getRr());
+        //Log.d("Log :: ","hr:"+tanaDetails.get(lead).getHrat()+"\nPR:"+tanaDetails.get(lead).getPr()+"\nST:"+tanaDetails.get(lead).getSt()+"\nR-R"+tanaDetails.get(lead).getRr()+"\nQT:"+tanaDetails.get(lead).getQt()+"\nQTc:"+tanaDetails.get(lead).getQtc()+"\nQRS:"+tanaDetails.get(lead).getQrs()+"\nP:"+tanaDetails.get(lead).getPaneg()+"\nT:"+tanaDetails.get(lead).getTaneg());
+        //Log.d("Log :: ","Lead "+lead+"Interpretation1 uana.pr= "+uanaObject.getPr()+"\tuana.qrs="+uanaObject.getQrs()+"\tuana.qt="+uanaObject.getQt()+"\tuana.qtc="+uanaObject.getQtc()+"\tuana.pd="+uanaObject.getPd()+"\tuana.hr="+uanaObject.getHr()+"\t T:"+uanaObject.getTaxis()+"\tP:"+uanaObject.getPaxis()+"\t R-R:"+uanaObject.getRr());
         //TODOCONSOLE
-        //Log.d(AppLog.appLogTag,"iLead="+lead+" uana.pr= "+uanaObject.getPr()+"\tuana.qrs="+uanaObject.getQrs()+"\tuana.qt="+uanaObject.getQt()+"\tuana.qtc="+uanaObject.getQtc()+"\tuana.pd="+uanaObject.getPd()+"\n");
+        //Log.d("Log :: ","iLead="+lead+" uana.pr= "+uanaObject.getPr()+"\tuana.qrs="+uanaObject.getQrs()+"\tuana.qt="+uanaObject.getQt()+"\tuana.qtc="+uanaObject.getQtc()+"\tuana.pd="+uanaObject.getPd()+"\n");
 	
 	
 		
@@ -1218,7 +1218,7 @@ public class Interpretation1 {
 
 	//	poGlobDurations[iLeadIndex]->SetPduration(uana.pd);
 //		EDSTrace3("Set Duration Value%f\n",uana.pd,0,0,0,0);
-	Log.d(AppLog.appLogTag,"Set Duration Value "+uanaObject.pd);
+	Log.d("Log :: ","Set Duration Value "+uanaObject.pd);
 	}*/
 
     }

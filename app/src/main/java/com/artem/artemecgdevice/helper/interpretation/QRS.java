@@ -42,7 +42,7 @@ public class QRS {
         }
 // QRS detection loop
         for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            negativePositiveQrs[i] = QRSdetection(analysisDifference, i + 1, i);
+            negativePositiveQrs[i] = calculateNegativelPositiveQrs(analysisDifference, i + 1);
         }
 
         rs_qs_wave_detection_auto(msAnalysisArray, negativePositiveQrs, analysisDifference);
@@ -51,73 +51,82 @@ public class QRS {
 
     }
 
-    public NegativelPositiveQrs QRSdetection(EcgsLeadData[] msAnaDataDifference, int LNo, int i) {
-        boolean giLog = false;
-        int iPositiveAt = 0, iNegativeAt = 0, iCount = 0;
-        ArrayList<Float> lPositiveQrs = new ArrayList<Float>();
-        ArrayList<Float> lNegativeQrs = new ArrayList<Float>();
-        int k = 0, l = 0;
-        lPositiveQrs.add(0F);
-        lNegativeQrs.add(0F);
-        boolean iDone;
-        for (int j = 0; j < qrsResultData.getSamples2400().length; j++) {
-            if (Math.abs(msAnaDataDifference[j].getvalueByLeadname(LNo)) >= Constant.AQRSTHRESH) {     //AQRSTHRESH=102
-                iDone = false;
-                for (k = j; !iDone && k < (qrsResultData.getSamples2400().length - Constant.AQRSPAUSE); k++) { //AQRSPAUSE=40
-                    for (l = 0; l < Constant.AQRSPAUSE && Math.abs(msAnaDataDifference[k + l].getvalueByLeadname(LNo)) < Constant.AQRSTHRESH; l++) {    //AQRSTHRESH=102
+    public NegativelPositiveQrs calculateNegativelPositiveQrs(EcgsLeadData[] msAnaDataDifference, int LNo) {
+        final boolean giLog = false;
+
+        float positiveSum = 0f;
+        float negativeSum = 0f;
+        int qrsCount = 0;
+
+        int length = qrsResultData.getSamples2400().length;
+
+        for (int j = 0; j < length; j++) {
+            float value = Math.abs(msAnaDataDifference[j].getvalueByLeadname(LNo));
+
+            // Step 1: detect crossing threshold
+            if (value >= Constant.AQRSTHRESH) {
+                int k = j;
+
+                // Step 2: advance k until pause satisfied
+                while (k < length - Constant.AQRSPAUSE) {
+                    int l = 0;
+                    while (l < Constant.AQRSPAUSE &&
+                            Math.abs(msAnaDataDifference[k + l].getvalueByLeadname(LNo)) < Constant.AQRSTHRESH) {
+                        l++;
                     }
-                    if (l == Constant.AQRSPAUSE) { //AQRSPAUSE=40
-                        iDone = true;
-                    }
+                    if (l == Constant.AQRSPAUSE) break; // valid QRS region found
+                    k++;
                 }
+
+                int width = k - j;
                 if (giLog) {
-                    Log.d(LOG_TAG, "Found AQRSTHRESH at '" + j + "' Width  '" + (k - j) + "'");
+                    Log.d(LOG_TAG, "Found AQRSTHRESH at " + j + " Width=" + width);
                 }
-                //AQRSWIDMIN=10  AQRSWIDMAX=40
-                if (iDone && (k - j) > Constant.AQRSWIDMIN && (k - j) < Constant.AQRSWIDMAX) {
-                    //AQRSWIDMIN=10  AQRSWIDMAX= 40
-                    if (giLog) {
-                        Log.d(LOG_TAG, "Width Criteria Satisfied");
-                    }
-                    iPositiveAt = iNegativeAt = j;
-                    for (l = j + 1; l < k; l++) {
-                        if (msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo) < msAnaDataDifference[l].getvalueByLeadname(LNo)) {
+
+                // Step 3: check width limits
+                if (width > Constant.AQRSWIDMIN && width < Constant.AQRSWIDMAX) {
+                    // Step 4: find peak positive and negative indices
+                    int iPositiveAt = j;
+                    int iNegativeAt = j;
+
+                    for (int l = j + 1; l < k; l++) {
+                        float v = msAnaDataDifference[l].getvalueByLeadname(LNo);
+                        if (msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo) < v) {
                             iPositiveAt = l;
                         }
-                        if (msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo) > msAnaDataDifference[l].getvalueByLeadname(LNo)) {
+                        if (msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo) > v) {
                             iNegativeAt = l;
                         }
                     }
+
                     if (giLog) {
-
-                        Log.d(LOG_TAG, "PostiveAt '" + iPositiveAt + "' NegativeAt '" + iNegativeAt + "'");
+                        Log.d(LOG_TAG, "PositiveAt " + iPositiveAt + " NegativeAt " + iNegativeAt);
                     }
+
+                    // Step 5: accumulate QRS amplitude
                     if (iPositiveAt < iNegativeAt) {
-                        lPositiveQrs.set(0, lPositiveQrs.get(0) + msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo));
-
+                        positiveSum += msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo);
                     } else {
-                        lNegativeQrs.set(0, lNegativeQrs.get(0) + Math.abs(msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo)));
+                        negativeSum += Math.abs(msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo));
                     }
-                    iCount++;
-                    j = k + Constant.AQRSPAUSE - 1;
+
+                    qrsCount++;
+                    j = k + Constant.AQRSPAUSE - 1; // skip ahead to avoid re-detecting
                 } else {
-                    j = k;
+                    j = k; // skip invalid
                 }
             }
         }
-        if (iCount != 0) {
-            lPositiveQrs.set(0, lPositiveQrs.get(0) / iCount);
-            lNegativeQrs.set(0, lNegativeQrs.get(0) / iCount);
 
-            if (giLog) {
-                Log.d(LOG_TAG, String.valueOf(iCount));
-            }
-        } else {
-        }
+        // Step 6: average values
+        float avgPositive = qrsCount > 0 ? positiveSum / qrsCount : 0f;
+        float avgNegative = qrsCount > 0 ? negativeSum / qrsCount : 0f;
+
         if (giLog) {
-            Log.d(LOG_TAG, "Count '" + iCount + "' lPositiveQrs '" + lPositiveQrs.get(0) + "' lNegativeQrs '" + lNegativeQrs.get(0) + "'");
+            Log.d(LOG_TAG, "Count=" + qrsCount + " PosAvg=" + avgPositive + " NegAvg=" + avgNegative);
         }
-        return new NegativelPositiveQrs(lNegativeQrs.get(0), lPositiveQrs.get(0));
+
+        return new NegativelPositiveQrs(avgNegative, avgPositive);
     }
 
     private EcgsLeadData getdiff(EcgsLeadData a, EcgsLeadData b) {
