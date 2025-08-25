@@ -8,6 +8,17 @@ public class FindQRSResultData {
     EcgsLeadData[] samples2400;
 
     NegativelPositiveQrs[] negativePositiveQrs;
+    EcgsLeadData[] analysisDifference;
+
+    public EcgsLeadData[] getAnalysisDifference() {
+        analysisDifference = new EcgsLeadData[getSamples2400().length];
+        analysisDifference[0]=new EcgsLeadData(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        return analysisDifference;
+    }
+
+    public void setAnalysisDifference(EcgsLeadData[] analysisDifference) {
+        this.analysisDifference = analysisDifference;
+    }
 
     public NegativelPositiveQrs[] getNegativePositiveQrs() {
         negativePositiveQrs = new NegativelPositiveQrs[Constant.TOTAL_LEADS];

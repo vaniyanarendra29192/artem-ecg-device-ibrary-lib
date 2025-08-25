@@ -8,7 +8,6 @@ import java.util.Arrays;
 public class QRS {
 
 
-    ArrayList<EcgsLeadData> msAnaDataDifference = new ArrayList<EcgsLeadData>();
     boolean iDone;
 
     float msRRInterval;
@@ -62,25 +61,24 @@ public class QRS {
     public InterpretationResult findPositiveNegativeQrs() {
         EcgsLeadData[] msAnalysisArray = qrsResultData.getSamples2400();
         NegativelPositiveQrs[] negativePositiveQrs = qrsResultData.getNegativePositiveQrs();
-
-        msAnaDataDifference.add(new EcgsLeadData(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        EcgsLeadData[] analysisDifference = qrsResultData.getAnalysisDifference();
         moAnaSetup = new AnalysisSetup(Constant.POSTJ_POINT);
 
         for (int j = 1; j <  qrsResultData.getSamples2400().length; j++) {
-            msAnaDataDifference.add(getdiff(msAnalysisArray[j], msAnalysisArray[j - 1]));
+            analysisDifference[j]=getdiff(msAnalysisArray[j], msAnalysisArray[j - 1]);
         }
 // QRS detection loop
         for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            negativePositiveQrs[i]=QRSdetection(msAnaDataDifference, i + 1, i);
+            negativePositiveQrs[i]=QRSdetection(analysisDifference, i + 1, i);
         }
 
-        rs_qs_wave_detection_auto(msAnalysisArray,negativePositiveQrs);
-        FindQRSComplex(msAnalysisArray);
+        rs_qs_wave_detection_auto(msAnalysisArray,negativePositiveQrs,analysisDifference);
+        FindQRSComplex(msAnalysisArray,analysisDifference);
         return DetailedAnalysis(msAnalysisArray, qrsResultData);
 
     }
 
-    public NegativelPositiveQrs QRSdetection(ArrayList<EcgsLeadData> msAnaDataDifference, int LNo, int i) {
+    public NegativelPositiveQrs QRSdetection(EcgsLeadData[] msAnaDataDifference, int LNo, int i) {
         boolean giLog = false;
         int iPositiveAt = 0, iNegativeAt = 0, iCount = 0;
         ArrayList<Float> lPositiveQrs = new ArrayList<Float>();
@@ -89,10 +87,10 @@ public class QRS {
         lPositiveQrs.add(0F);
         lNegativeQrs.add(0F);
         for (int j = 0; j <  qrsResultData.getSamples2400().length; j++) {
-            if (Math.abs(msAnaDataDifference.get(j).getvalueByLeadname(LNo)) >= Constant.AQRSTHRESH) {     //AQRSTHRESH=102
+            if (Math.abs(msAnaDataDifference[j].getvalueByLeadname(LNo)) >= Constant.AQRSTHRESH) {     //AQRSTHRESH=102
                 iDone = false;
                 for (k = j; !iDone && k < ( qrsResultData.getSamples2400().length - Constant.AQRSPAUSE); k++) { //AQRSPAUSE=40
-                    for (l = 0; l < Constant.AQRSPAUSE && Math.abs(msAnaDataDifference.get(k + l).getvalueByLeadname(LNo)) < Constant.AQRSTHRESH; l++) {    //AQRSTHRESH=102
+                    for (l = 0; l < Constant.AQRSPAUSE && Math.abs(msAnaDataDifference[k + l].getvalueByLeadname(LNo)) < Constant.AQRSTHRESH; l++) {    //AQRSTHRESH=102
                     }
                     if (l == Constant.AQRSPAUSE) { //AQRSPAUSE=40
                         iDone = true;
@@ -109,10 +107,10 @@ public class QRS {
                     }
                     iPositiveAt = iNegativeAt = j;
                     for (l = j + 1; l < k; l++) {
-                        if (msAnaDataDifference.get(iPositiveAt).getvalueByLeadname(LNo) < msAnaDataDifference.get(l).getvalueByLeadname(LNo)) {
+                        if (msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo) < msAnaDataDifference[l].getvalueByLeadname(LNo)) {
                             iPositiveAt = l;
                         }
-                        if (msAnaDataDifference.get(iNegativeAt).getvalueByLeadname(LNo) > msAnaDataDifference.get(l).getvalueByLeadname(LNo)) {
+                        if (msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo) > msAnaDataDifference[l].getvalueByLeadname(LNo)) {
                             iNegativeAt = l;
                         }
                     }
@@ -121,10 +119,10 @@ public class QRS {
                         Log.d(LOG_TAG, "PostiveAt '" + iPositiveAt + "' NegativeAt '" + iNegativeAt + "'");
                     }
                     if (iPositiveAt < iNegativeAt) {
-                        lPositiveQrs.set(0, lPositiveQrs.get(0) + msAnaDataDifference.get(iPositiveAt).getvalueByLeadname(LNo));
+                        lPositiveQrs.set(0, lPositiveQrs.get(0) + msAnaDataDifference[iPositiveAt].getvalueByLeadname(LNo));
 
                     } else {
-                        lNegativeQrs.set(0, lNegativeQrs.get(0) + Math.abs(msAnaDataDifference.get(iNegativeAt).getvalueByLeadname(LNo)));
+                        lNegativeQrs.set(0, lNegativeQrs.get(0) + Math.abs(msAnaDataDifference[iNegativeAt].getvalueByLeadname(LNo)));
                     }
                     iCount++;
                     j = k + Constant.AQRSPAUSE - 1;
@@ -158,7 +156,7 @@ public class QRS {
     }
 
 
-    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray,NegativelPositiveQrs[] negativePositiveQrs) {
+    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray, NegativelPositiveQrs[] negativePositiveQrs, EcgsLeadData[] msAnaDataDifference) {
         giLog = false;
         int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0, val, iPosQrsCount = 0;
         log("rs_qs_wave_detection_auto");
@@ -223,7 +221,7 @@ public class QRS {
                 int LNumber = lead + 1;
                 diff += msAnalysisArray[i].getvalueByLeadname(LNumber) - msAnalysisArray[i - 1].getvalueByLeadname(LNumber);
             }
-            msAnaDataDifference.get(i).setAllLeads(diff / iAnaLeads);
+            msAnaDataDifference[i].setAllLeads(diff / iAnaLeads);
         }
     }
 
@@ -256,7 +254,7 @@ public class QRS {
         if (giLog) Log.d(LOG_TAG, msg);
     }
 
-    public void FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
+    public void FindQRSComplex(EcgsLeadData[] msAnalysisArray, EcgsLeadData[] analysisDifference) {
         double[] msAnaPoints = new double[ qrsResultData.getSamples2400().length];
 
         float[] iQRS_Points = new float[50];
@@ -277,7 +275,7 @@ public class QRS {
         do {
             iCuts = 0;
             for (int i = 0; i < iHistoryDataSize; i++) {
-                iDifferenceValue = msAnaDataDifference.get(i).getL1();
+                iDifferenceValue = analysisDifference[i].getL1();
 
                 if (iDifferenceValue > iThresholdQRSValue) {
                     iCuts++;
@@ -312,23 +310,23 @@ public class QRS {
 
             for (int i = 0; i < iHistoryDataSize; i++) {
 
-                iDifferenceValue = msAnaDataDifference.get(i).getL1();
+                iDifferenceValue = analysisDifference[i].getL1();
 
                 if (iDifferenceValue > iThresholdQRSValue) {
                     iMaximumValue = iDifferenceValue;
                     iMaximumValueAt = i;
                     iEndPoint = i + Constant.MAXIMUM_QRS_WIDTH;
-                    if (msAnaDataDifference.get(i).getvalueByLeadname(i) >= 0) {
-                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) > iThresholdQRSValue; j++) {
-                            iDifferenceValue = msAnaDataDifference.get(j).getvalueByLeadname(j);
+                    if (analysisDifference[i].getvalueByLeadname(i) >= 0) {
+                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && analysisDifference[j].getvalueByLeadname(j) > iThresholdQRSValue; j++) {
+                            iDifferenceValue = analysisDifference[j].getvalueByLeadname(j);
                             if (iMaximumValue < iDifferenceValue) {
                                 iMaximumValue = iDifferenceValue;
                                 iMaximumValueAt = j;
                             }
                         }
                     } else {
-                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && msAnaDataDifference.get(j).getvalueByLeadname(j) < (-1 * iThresholdQRSValue); j++) {
-                            iDifferenceValue = msAnaDataDifference.get(j).getvalueByLeadname(j);
+                        for (int j = i + 1; j < iHistoryDataSize && j < iEndPoint && analysisDifference[j].getvalueByLeadname(j) < (-1 * iThresholdQRSValue); j++) {
+                            iDifferenceValue = analysisDifference[j].getvalueByLeadname(j);
 
                             if (iMaximumValue < iDifferenceValue) {
                                 iMaximumValue = iDifferenceValue;
@@ -342,7 +340,7 @@ public class QRS {
                         iEndPoint = Constant.MINFLATH;
                     }
                     for (int j = iMaximumValueAt; j > iEndPoint && iQpointAt < 0; j--) {
-                        for (k = 0; k < Constant.MINFLATH && (a = Math.abs(msAnaDataDifference.get(j - k).getL1())) < minflatv; k++)//TODO Change by Vipul
+                        for (k = 0; k < Constant.MINFLATH && (a = Math.abs(analysisDifference[j - k].getL1())) < minflatv; k++)//TODO Change by Vipul
                         {
                         }
                         if (k == Constant.MINFLATH) {
@@ -355,7 +353,7 @@ public class QRS {
                             iEndPoint = iHistoryDataSize - Constant.MINFLATH;
                         }
                         for (int j = iMaximumValueAt; j < iEndPoint && iJpointAt < 0; j++) {
-                            for (k = 0; k < Constant.MINFLATH && (a = Math.abs(msAnaDataDifference.get(j + k).getL1())) < minflatv; k++) { //TODO Change by Vipul
+                            for (k = 0; k < Constant.MINFLATH && (a = Math.abs(analysisDifference[j + k].getL1())) < minflatv; k++) { //TODO Change by Vipul
                                 //for( var k = 0; k < Constant.MINFLATH && msAbsoluteAnaDataDifference[j+k] < minflatv; k++){
                             }
                             if (k == Constant.MINFLATH) {
