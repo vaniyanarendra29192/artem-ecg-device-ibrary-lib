@@ -17,10 +17,8 @@ public class Interpretation1 {
     int qtcnt, qtccnt;
 
     int[] tv1 = new int[AnalysisObjectConstant.TRACEWID];
-    ArrayList<Integer> tv2 = new ArrayList<Integer>();
-    ArrayList<Float> poGlobIntervals = new ArrayList<Float>();
-    ArrayList<Integer> poGlobDurations = new ArrayList<Integer>();
-    ArrayList<Tana> tanaDetails = new ArrayList<Tana>();
+
+    Tana[] tanaDetails = new Tana[AnalysisObjectConstant.MAXTRACE];
     Uanar uanaObject;
     Trace[] traceDetails;
     ArrayList<Trace> traceList = new ArrayList<Trace>();
@@ -36,9 +34,10 @@ public class Interpretation1 {
         {
             Tana tanaObject = new Tana(new ArrayList<Integer>(), false, false, false, 0, 0, 0f, 0f, 0f, 0f, -1, -1, 0, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.0);
             Trace traceObject = new Trace("", 0, 0, 0, 0, new ArrayList<Integer>(), 0, 0, 0);
-            for (j = 0; j < AnalysisObjectConstant.TRACEWID; j++)
+            for (j = 0; j < AnalysisObjectConstant.TRACEWID; j++){
                 tanaObject.getPts().add(-1);
-            tanaDetails.add(tanaObject);
+            }
+            tanaDetails[i]=tanaObject;
             traceList.add(traceObject);
         }
         uanaObject = new Uanar(0, 0, 0, 0, 0f, 0f, 0d, 0d, 0f, 0f, 0, 0f, 0f, 0f, new ArrayList<Float>());
@@ -54,12 +53,12 @@ public class Interpretation1 {
             for (int j = 0; j < AnalysisObjectConstant.TRACEWID; j++) {
                 traceList.get(i).getArr().add(siRawData[j].getvalueByLeadname(i + 1));
                 if (siAnalysisPoints[j] == AnalysisObjectConstant.POINT_Q) {
-                    tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.QON);
+                    tanaDetails[i].getPts().set(j, AnalysisObjectConstant.QON);
                 } else if (siAnalysisPoints[j]  == AnalysisObjectConstant.POINT_J) {
-                    tanaDetails.get(i).getPts().set(j, AnalysisObjectConstant.J);
+                    tanaDetails[i].getPts().set(j, AnalysisObjectConstant.J);
                     float iIndex = j + (float) ((Constant.POSTJ_POINT + 1) * 10 * AnalysisObjectConstant.TEAK_PER_SECOND) / 1000;
                     if (iIndex < AnalysisObjectConstant.TRACEWID) {
-                        tanaDetails.get(i).getPts().set((int) iIndex, AnalysisObjectConstant.ST);
+                        tanaDetails[i].getPts().set((int) iIndex, AnalysisObjectConstant.ST);
                     }
                 }
 
@@ -79,9 +78,9 @@ public class Interpretation1 {
         anaaxis();
         String strHr = String.valueOf(intercommonhret).split("\\.")[0];
         if (strHr.equals("0")) {
-            strHr = String.valueOf(tanaDetails.get(1).getHrat()).split("\\.")[0];
+            strHr = String.valueOf(tanaDetails[1].getHrat()).split("\\.")[0];
         }
-        return new InterpretationResult(strHr, Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getSt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getRr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQtc()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails.get(1).getQrs()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getTaxis()))).toString());
+        return new InterpretationResult(strHr, Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails[1].getSt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails[1].getRr()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQt()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQtc()))).toString(), Double.valueOf(Double.parseDouble(decim.format(tanaDetails[1].getQrs()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getPaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getQaxis()))).toString(), Double.valueOf(Double.parseDouble(decim.format(uanaObject.getTaxis()))).toString());
     }
 
     public void anaP(int lead) {
@@ -92,7 +91,7 @@ public class Interpretation1 {
             tv1[i]= (traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.PSTICK));
         }
         for (prevq = -1, i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON && prevq >= 0) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.QON && prevq >= 0) {
                 jmin = prevq + 84; /* 42 is @350ms */
                 for (done = false, j = i; !done && j > jmin; j--) {
                     if (tv1[j] > AnalysisObjectConstant.PSLOPE && tv1[j - 1] > AnalysisObjectConstant.PSLOPE) { // upright
@@ -102,7 +101,7 @@ public class Interpretation1 {
                     }
                 }
             }
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.QON) {
                 prevq = i;
             }
         }
@@ -157,12 +156,12 @@ public class Interpretation1 {
                     side2 = traceList.get(lead).getArr().get(endpt) - traceList.get(lead).getArr().get(peakpt);
 
                     if ((endpt - stpt) > AnalysisObjectConstant.PWIDMIN && (endpt - stpt) < AnalysisObjectConstant.PWIDMAX && side1 > AnalysisObjectConstant.PHITMIN && side2 > AnalysisObjectConstant.PHITMIN) {
-                        tanaDetails.get(lead).getPts().set(stpt, AnalysisObjectConstant.PON);
-                        tanaDetails.get(lead).getPts().set(peakpt, AnalysisObjectConstant.PPEAK);
-                        if (tanaDetails.get(lead).getPts().get(endpt) != AnalysisObjectConstant.QON) {
-                            tanaDetails.get(lead).getPts().set(endpt, AnalysisObjectConstant.PEND);
+                        tanaDetails[lead].getPts().set(stpt, AnalysisObjectConstant.PON);
+                        tanaDetails[lead].getPts().set(peakpt, AnalysisObjectConstant.PPEAK);
+                        if (tanaDetails[lead].getPts().get(endpt) != AnalysisObjectConstant.QON) {
+                            tanaDetails[lead].getPts().set(endpt, AnalysisObjectConstant.PEND);
                         } else {
-                            tanaDetails.get(lead).getPts().set(endpt - 1, AnalysisObjectConstant.PEND);
+                            tanaDetails[lead].getPts().set(endpt - 1, AnalysisObjectConstant.PEND);
                         }
                         return (true);
                     }
@@ -205,12 +204,12 @@ public class Interpretation1 {
                     side1 = traceList.get(lead).getArr().get(peakpt) - traceList.get(lead).getArr().get(stpt);
                     side2 = traceList.get(lead).getArr().get(peakpt) - traceList.get(lead).getArr().get(endpt);
                     if ((endpt - stpt) > AnalysisObjectConstant.PWIDMIN && (endpt - stpt) < AnalysisObjectConstant.PWIDMAX && side1 > AnalysisObjectConstant.PHITMIN && side2 > AnalysisObjectConstant.PHITMIN) {
-                        tanaDetails.get(lead).getPts().set(stpt, AnalysisObjectConstant.PON);
-                        tanaDetails.get(lead).getPts().set(peakpt, AnalysisObjectConstant.PPEAK);
-                        if (tanaDetails.get(lead).getPts().get(endpt) != AnalysisObjectConstant.QON) {
-                            tanaDetails.get(lead).getPts().set(endpt, AnalysisObjectConstant.PEND);
+                        tanaDetails[lead].getPts().set(stpt, AnalysisObjectConstant.PON);
+                        tanaDetails[lead].getPts().set(peakpt, AnalysisObjectConstant.PPEAK);
+                        if (tanaDetails[lead].getPts().get(endpt) != AnalysisObjectConstant.QON) {
+                            tanaDetails[lead].getPts().set(endpt, AnalysisObjectConstant.PEND);
                         } else {
-                            tanaDetails.get(lead).getPts().set(endpt - 1, AnalysisObjectConstant.PEND);
+                            tanaDetails[lead].getPts().set(endpt - 1, AnalysisObjectConstant.PEND);
                         }
                         return (true);
                     }
@@ -232,7 +231,7 @@ public class Interpretation1 {
             tv1[i]= traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.TSTICK);
         }
         for (i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.ST) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.ST) {
                 isT(lead, i);
             }
         }
@@ -258,7 +257,7 @@ public class Interpretation1 {
         lenp1 = lenp2 = -1;
 
         for (qcnt = 0, i = 0; qcnt < 3 && i < AnalysisObjectConstant.TRACEWID; i++) {
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.QON) {
                 qons[qcnt] = i;
                 qcnt++;
             }
@@ -271,30 +270,30 @@ public class Interpretation1 {
             val = (qons[qcnt - 1] - qons[0]) / (qcnt - 1);
             // tanaDetails[lead].hrat = ((60000.0 / (val * 8.25))*2);
             Log.d("Log :: ", "hrat:-" + ((60000.0 / (val * 8.25)) * 2));
-            tanaDetails.get(lead).setHrat((60000.0 / (val * 8.25)) * 2);
+            tanaDetails[lead].setHrat((60000.0 / (val * 8.25)) * 2);
             // if(tanaDetails[lead].hrat > 0)
-            if (tanaDetails.get(lead).getHrat() > 0) {
+            if (tanaDetails[lead].getHrat() > 0) {
                 hratcnt++;
-                hrat += tanaDetails.get(lead).getHrat();
+                hrat += tanaDetails[lead].getHrat();
             }
-            tanaDetails.get(lead).setRr(val * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-            if (tanaDetails.get(lead).getRr() > 0) {
+            tanaDetails[lead].setRr(val * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+            if (tanaDetails[lead].getRr() > 0) {
                 rrcnt++;
-                rr += tanaDetails.get(lead).getRr();
+                rr += tanaDetails[lead].getRr();
             }
             ptq = qons[1];
             jmax = (qcnt > 2) ? qons[2] : AnalysisObjectConstant.TRACEWID;
 
             for (j = qons[1]; j < jmax; j++) {
-                if (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.J)) {
-                    tanaDetails.get(lead).setQrs((j - qons[1]) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                if (tanaDetails[lead].getPts().get(j).equals(AnalysisObjectConstant.J)) {
+                    tanaDetails[lead].setQrs((j - qons[1]) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                     qrscnt++;
-                    qrs += tanaDetails.get(lead).getQrs();
+                    qrs += tanaDetails[lead].getQrs();
                     ptj = j;
-                    tanaDetails.get(lead).setQrsok(true);
+                    tanaDetails[lead].setQrsok(true);
                 } else {
                 }
-                if (tanaDetails.get(lead).getPts().get(j).equals(AnalysisObjectConstant.ST)) // todo
+                if (tanaDetails[lead].getPts().get(j).equals(AnalysisObjectConstant.ST)) // todo
                 {
                     ptst = j;
                 }
@@ -314,8 +313,8 @@ public class Interpretation1 {
             }
 
             if (ppeak > traceList.get(lead).getArr().get((int) ptq) && ppeak > traceList.get(lead).getArr().get((int) ptj)) {
-                tanaDetails.get(lead).setVat((ppeakat - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-                tanaDetails.get(lead).setRa((ppeak - traceList.get(lead).getArr().get((int) ptq)) / 819.2);
+                tanaDetails[lead].setVat((ppeakat - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                tanaDetails[lead].setRa((ppeak - traceList.get(lead).getArr().get((int) ptq)) / 819.2);
                 qpeak = traceList.get(lead).getArr().get((int) ptq);
                 qrcross = Math.round(ptq);
                 for (j = (int) (ptq + 1); j <= ppeakat; j++) {
@@ -336,64 +335,64 @@ public class Interpretation1 {
                         rscross = j;
                     }
                 }
-                if (tanaDetails.get(lead).getQrsok()) {
-                    tanaDetails.get(lead).setQd((qrcross - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-                    tanaDetails.get(lead).setSd((ptj - rscross) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-                    tanaDetails.get(lead).setQa((qpeak - traceList.get(lead).getArr().get(ptq)) / 819.2);
+                if (tanaDetails[lead].getQrsok()) {
+                    tanaDetails[lead].setQd((qrcross - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                    tanaDetails[lead].setSd((ptj - rscross) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                    tanaDetails[lead].setQa((qpeak - traceList.get(lead).getArr().get(ptq)) / 819.2);
                     if (ptj > rscross) {
-                        tanaDetails.get(lead).setSa((speak - traceList.get(lead).getArr().get(qons[1])) / 819.2);
+                        tanaDetails[lead].setSa((speak - traceList.get(lead).getArr().get(qons[1])) / 819.2);
                     } else {
-                        tanaDetails.get(lead).setSa(0d);
+                        tanaDetails[lead].setSa(0d);
                     }
                 } else {
-                    tanaDetails.get(lead).setQd(0d);
-                    tanaDetails.get(lead).setQa(0d);
-                    tanaDetails.get(lead).setSd(0d);
+                    tanaDetails[lead].setQd(0d);
+                    tanaDetails[lead].setQa(0d);
+                    tanaDetails[lead].setSd(0d);
                 }
             } else {
-                tanaDetails.get(lead).setQd(0d);
-                tanaDetails.get(lead).setVat(0d);
+                tanaDetails[lead].setQd(0d);
+                tanaDetails[lead].setVat(0d);
                 if (ptj > 0) {
-                    tanaDetails.get(lead).setSd((ptj - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                    tanaDetails[lead].setSd((ptj - ptq) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
 
                 } else {
-                    tanaDetails.get(lead).setSd(0d);
+                    tanaDetails[lead].setSd(0d);
                 }
-                tanaDetails.get(lead).setQa(0d);
-                tanaDetails.get(lead).setRa(0d);
-                tanaDetails.get(lead).setSa((npeak - traceList.get(lead).getArr().get((int) ptq)) / 819.2);
+                tanaDetails[lead].setQa(0d);
+                tanaDetails[lead].setRa(0d);
+                tanaDetails[lead].setSa((npeak - traceList.get(lead).getArr().get((int) ptq)) / 819.2);
             }
             pos1 = pos2 = pos3 = -1;
             for (i = qons[0] + 1; i < qons[1]; i++) { // if(
-                if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.PON)
+                if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.PON)
                 {
                     pos1 = i;
                 }
-                if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.PPEAK)
+                if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.PPEAK)
                 {
                     pos2 = i;
                 }
-                if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.PEND)
+                if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.PEND)
                 {
                     pos3 = i;
                 }
             }
             if (pos1 >= 0) {
 
-                tanaDetails.get(lead).setPok(true);
+                tanaDetails[lead].setPok(true);
                 lenp1 = pos1;
                 val = traceList.get(lead).getArr().get(pos2) - traceList.get(lead).getArr().get(pos1);
                 val += (traceList.get(lead).getArr().get(pos2) - traceList.get(lead).getArr().get(pos3));
                 pval = (float) (val / 2.0 / 820.0);
                 if (pval >= 0) {
-                    tanaDetails.get(lead).setPapos(pval);
-                    tanaDetails.get(lead).setPtype(AnalysisObjectConstant.PUP);
+                    tanaDetails[lead].setPapos(pval);
+                    tanaDetails[lead].setPtype(AnalysisObjectConstant.PUP);
                 } else {
-                    tanaDetails.get(lead).setPaneg(pval);
-                    tanaDetails.get(lead).setPtype(AnalysisObjectConstant.PINV);
+                    tanaDetails[lead].setPaneg(pval);
+                    tanaDetails[lead].setPtype(AnalysisObjectConstant.PINV);
                 }
                 pd += (pos3 - pos1) * 1000.0 / AnalysisObjectConstant.TICKPERSEC;
-                tanaDetails.get(lead).setPr((float) ((i - pos1) * 1000.0 / AnalysisObjectConstant.TICKPERSEC));
+                tanaDetails[lead].setPr((float) ((i - pos1) * 1000.0 / AnalysisObjectConstant.TICKPERSEC));
                 pr += (i - pos1) * 1000.0 / AnalysisObjectConstant.TICKPERSEC;
                 pdcnt++;
                 prcnt++;
@@ -402,16 +401,16 @@ public class Interpretation1 {
             jmax = (qcnt > 2) ? qons[2] : AnalysisObjectConstant.TRACEWID;
             pos1 = pos2 = -1;
             for (j = qons[1]; j < jmax; j++) {
-                if (tanaDetails.get(lead).getPts().get(j) == AnalysisObjectConstant.ST) {
+                if (tanaDetails[lead].getPts().get(j) == AnalysisObjectConstant.ST) {
                     pos1 = j;
                 }
-                if (tanaDetails.get(lead).getPts().get(j) == AnalysisObjectConstant.TEND) {
+                if (tanaDetails[lead].getPts().get(j) == AnalysisObjectConstant.TEND) {
                     pos2 = j;
                 }
             }
             if (pos1 >= 0 && pos2 >= 0) {
                 // tanaDetails[lead].tok = true;
-                tanaDetails.get(lead).setTok(true);
+                tanaDetails[lead].setTok(true);
                 lenp2 = pos2;
                 vmin = vmax = traceList.get(lead).getArr().get(pos1);
                 for (j = pos1 + 1; j <= pos2; j++) {
@@ -423,35 +422,35 @@ public class Interpretation1 {
                     }
                 }
                 tval = (float) ((vmax - vmin) / 820.0);
-                tanaDetails.get(lead).setQt((pos2 - qons[1]) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
+                tanaDetails[lead].setQt((pos2 - qons[1]) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
                 // qt += tanaDetails[lead].qt;
-                qt += tanaDetails.get(lead).getQt();
+                qt += tanaDetails[lead].getQt();
                 qtcnt++;
                 // dval1 = tanaDetails[lead].qt / 1000.0;
                 // dval2 = tanaDetails[lead].rr / 1000.0;
-                dval1 = tanaDetails.get(lead).getQt() / 1000.0;
+                dval1 = tanaDetails[lead].getQt() / 1000.0;
                 //Log.d("Log :: ","dval1dval1::"+dval1+"    tanaDetails.get(lead).getQt()::"+ tanaDetails.get(lead).getQt());
-                dval2 = tanaDetails.get(lead).getRr() / 1000.0;
+                dval2 = tanaDetails[lead].getRr() / 1000.0;
                 if (dval2 > 0) {
                     // tanaDetails[lead].qtc = (dval1 / Math.sqrt( dval2)) *
                     // 1000.0;
-                    tanaDetails.get(lead).setQtc((dval1 / Math.sqrt(dval2)) * 1000);
+                    tanaDetails[lead].setQtc((dval1 / Math.sqrt(dval2)) * 1000);
 
                     // qtc += tanaDetails[lead].qtc;
-                    qtc += tanaDetails.get(lead).getQtc();
+                    qtc += tanaDetails[lead].getQtc();
                     qtccnt++;
                 }
                 val = (vmax - vmin) * 2 / 10;
                 if ((vmax - val) > traceList.get(lead).getArr().get(pos1) && (vmax - val) > traceList.get(lead).getArr().get(pos2) && (vmin + val) < traceList.get(lead).getArr().get(pos1) && (vmin + val) < traceList.get(lead).getArr().get(pos2)) {
                     // tanaDetails[lead].ttype =
                     // moduleexportsInterpretation1.constant.TBI;
-                    tanaDetails.get(lead).setTtype(AnalysisObjectConstant.TBI);
+                    tanaDetails[lead].setTtype(AnalysisObjectConstant.TBI);
                     if ((vmax - val) > (vmin + val)) {
                         // tanaDetails[lead].tapos = tval;
-                        tanaDetails.get(lead).setTapos(tval);
+                        tanaDetails[lead].setTapos(tval);
                     } else {
                         // tanaDetails[lead].taneg = -1*tval;
-                        tanaDetails.get(lead).setTaneg(-1 * tval);
+                        tanaDetails[lead].setTaneg(-1 * tval);
                     }
 
                 } else {
@@ -469,59 +468,59 @@ public class Interpretation1 {
                         if (val1 > AnalysisObjectConstant.TSLOPMIN && val2 > AnalysisObjectConstant.TSLOPMIN) {
                             done = true;
                             //tanaDetails[lead].ttype = moduleexportsInterpretation1.constant.TUP;
-                            tanaDetails.get(lead).setTtype(AnalysisObjectConstant.TUP);
+                            tanaDetails[lead].setTtype(AnalysisObjectConstant.TUP);
                         } else if (val1 < (-1 * AnalysisObjectConstant.TSLOPMIN) && val2 < (-1 * AnalysisObjectConstant.TSLOPMIN)) {
                             done = true;
                             //tanaDetails[lead].ttype = moduleexportsInterpretation1.constant.TINV;
-                            tanaDetails.get(lead).setTtype(AnalysisObjectConstant.TINV);
+                            tanaDetails[lead].setTtype(AnalysisObjectConstant.TINV);
                         } else {
                         }
                     }
                 }
             }
-            if (tanaDetails.get(lead).getTtype() == AnalysisObjectConstant.TUP) {
+            if (tanaDetails[lead].getTtype() == AnalysisObjectConstant.TUP) {
                 //tanaDetails[lead].tapos = tval;
-                tanaDetails.get(lead).setTapos(tval);
-            } else if (tanaDetails.get(lead).getTtype() == AnalysisObjectConstant.TINV) {
+                tanaDetails[lead].setTapos(tval);
+            } else if (tanaDetails[lead].getTtype() == AnalysisObjectConstant.TINV) {
                 //tanaDetails[lead].taneg = -1 * tval;
-                tanaDetails.get(lead).setTaneg(-1 * tval);
+                tanaDetails[lead].setTaneg(-1 * tval);
             }
 
             //tanaDetails[lead].len = (qons[qcnt - 1] - qons[0]) / (qcnt - 1);
-            tanaDetails.get(lead).setLen((qons[qcnt - 1] - qons[0]) / (qcnt - 1));
+            tanaDetails[lead].setLen((qons[qcnt - 1] - qons[0]) / (qcnt - 1));
             if (lenp1 >= 0) {
                 //tanaDetails[lead].spt = lenp1 - 15;
-                tanaDetails.get(lead).setSpt(lenp1 - 15);
+                tanaDetails[lead].setSpt(lenp1 - 15);
             } else {
 				/*tanaDetails[lead].spt = qons[1]
 						- (tanaDetails[lead].len * 3 / 10);*/
-                tanaDetails.get(lead).setSpt(qons[1] - tanaDetails.get(lead).getLen() * 3 / 10);
+                tanaDetails[lead].setSpt(qons[1] - tanaDetails[lead].getLen() * 3 / 10);
             }
 
-            if (lenp2 >= 0 && (lenp2 - tanaDetails.get(lead).getSpt() + 10) > tanaDetails.get(lead).getLen()) {
+            if (lenp2 >= 0 && (lenp2 - tanaDetails[lead].getSpt() + 10) > tanaDetails[lead].getLen()) {
                 //	tanaDetails[lead].len = lenp2 - tanaDetails[lead].spt + 5;
-                tanaDetails.get(lead).setLen(lenp2 - tanaDetails.get(lead).getSpt() + 5);
+                tanaDetails[lead].setLen(lenp2 - tanaDetails[lead].getSpt() + 5);
             }
-            if ((tanaDetails.get(lead).getSpt() + tanaDetails.get(lead).getLen()) > AnalysisObjectConstant.TRACEWID) {
+            if ((tanaDetails[lead].getSpt() + tanaDetails[lead].getLen()) > AnalysisObjectConstant.TRACEWID) {
                 //tanaDetails[lead].len = moduleexportsInterpretation1.constant.TRACEWID- tanaDetails[lead].spt;
-                tanaDetails.get(lead).setLen(AnalysisObjectConstant.TRACEWID - tanaDetails.get(lead).getSpt());
+                tanaDetails[lead].setLen(AnalysisObjectConstant.TRACEWID - tanaDetails[lead].getSpt());
             }
 
             // calculation of st(mm) & stslop(mv/s)
 
-            if (tanaDetails.get(lead).getQrsok()) {
+            if (tanaDetails[lead].getQrsok()) {
                 //valst = traceList[lead].arr[ptst] - traceList[lead].arr[ptq];
                 valst = traceList.get(lead).getArr().get((int) ptst) - traceList.get(lead).getArr().get((int) ptq);
                 //	tanaDetails[lead].st = ((valst * 500) / 4096) / 10;
-                tanaDetails.get(lead).setSt(((valst * 500) / 4096) / 10);
+                tanaDetails[lead].setSt(((valst * 500) / 4096) / 10);
                 // 100lL
 				
 			/*	if (tanaDetails[lead].st < -5 || tanaDetails[lead].st > 7)
 					tanaDetails[lead].st = 0;
 				*/
-                if (tanaDetails.get(lead).getSt() < -5 || tanaDetails.get(lead).getSt() > 7)
+                if (tanaDetails[lead].getSt() < -5 || tanaDetails[lead].getSt() > 7)
                     //tanaDetails[lead].st = 0;
-                    tanaDetails.get(lead).setSt(0);
+                    tanaDetails[lead].setSt(0);
 
                 center = (ptj + 9);
 
@@ -536,7 +535,7 @@ public class Interpretation1 {
                     //tanaDetails[lead].stslop = ((vall * 50) / 4096) / 10; // mV/s
                     // with
                     // 10x
-                    tanaDetails.get(lead).setStslop(((vall * 50) / 4096) / 10);
+                    tanaDetails[lead].setStslop(((vall * 50) / 4096) / 10);
 
                 } else {
                 }
@@ -562,7 +561,7 @@ public class Interpretation1 {
 		 * tanaDetails[lead].pts[k] != moduleexportsInterpretation1.constant.PON && 
 		     tanaDetails[lead].pts[k] != moduleexportsInterpretation1.constant.QON; k++)
 			;*/
-        for (k = i; k < (AnalysisObjectConstant.TRACEWID - AnalysisObjectConstant.TSTICKL) && tanaDetails.get(lead).getPts().get(k) != AnalysisObjectConstant.PON && tanaDetails.get(lead).getPts().get(k) != AnalysisObjectConstant.QON; k++)
+        for (k = i; k < (AnalysisObjectConstant.TRACEWID - AnalysisObjectConstant.TSTICKL) && tanaDetails[lead].getPts().get(k) != AnalysisObjectConstant.PON && tanaDetails[lead].getPts().get(k) != AnalysisObjectConstant.QON; k++)
             ;
 
         if (jmax > k) {
@@ -608,7 +607,7 @@ public class Interpretation1 {
                 }
             }
             if ((j - i) > AnalysisObjectConstant.TWIDMIN && (j - i) < AnalysisObjectConstant.TWIDMAX && (vmax - vmin) > AnalysisObjectConstant.THITMIN) {
-                tanaDetails.get(lead).getPts().set(j, AnalysisObjectConstant.TEND);
+                tanaDetails[lead].getPts().set(j, AnalysisObjectConstant.TEND);
                 pttend = j;
                 //	AnnotationBuffer[lead][j] = 20;
             }
@@ -639,27 +638,19 @@ public class Interpretation1 {
         leadI = 0;
         leadaVF = 5;
         iLeadII = 1;
-//	if( !traceList[leadI].filled || !traceList[leadaVF].filled)
-//	{
-//		return(FALSE);
-//	}
-//	else
-//	{
-        //added by kiran on 22\10\02 to find AVF value using lead I
-        //& II , when AVF is zero.
         for (int p = 0; p < AnalysisObjectConstant.TOTAL_LEADS; p++) {
             aftercalculetedObject.add(new CalculetedObject(0, 0, 0, 0, 0, 0, 0, 0, 0));
         }
-        iValII = (tanaDetails.get(iLeadII).getPapos() + tanaDetails.get(iLeadII).getPaneg()) * 1000;
-        valaVFp = (tanaDetails.get(leadaVF).getPapos() + tanaDetails.get(leadaVF).getPaneg()) * 1000;
-        valIp = (tanaDetails.get(leadI).getPapos() + tanaDetails.get(leadI).getPaneg()) * 1000;
+        iValII = (tanaDetails[iLeadII].getPapos() + tanaDetails[iLeadII].getPaneg()) * 1000;
+        valaVFp = (tanaDetails[leadaVF].getPapos() + tanaDetails[leadaVF].getPaneg()) * 1000;
+        valIp = (tanaDetails[leadI].getPapos() + tanaDetails[leadI].getPaneg()) * 1000;
 
         if (valaVFp == 0 && valIp == 0) {
-            tanaDetails.get(0).setPok(false);
-            tanaDetails.get(5).setPok(false);
+            tanaDetails[0].setPok(false);
+            tanaDetails[5].setPok(false);
         } else {
-            tanaDetails.get(0).setPok(true);
-            tanaDetails.get(5).setPok(true);
+            tanaDetails[0].setPok(true);
+            tanaDetails[5].setPok(true);
             if (valaVFp == 0 && valIp != 0) {
                 if (valIp > iValII)            // If lead I is > lead II value, then can't calculate.
                     valaVFp = 0;
@@ -692,13 +683,13 @@ public class Interpretation1 {
 
         if (valIt == 0 && valaVFt == 0) {
             //tanaDetails[0].tok = tanaDetails[5].tok = false;
-            tanaDetails.get(0).setTok(false);
-            tanaDetails.get(5).setTok(false);
+            tanaDetails[0].setTok(false);
+            tanaDetails[5].setTok(false);
 
         } else {
             //tanaDetails[0].tok = tanaDetails[5].tok = true;
-            tanaDetails.get(0).setTok(true);
-            tanaDetails.get(5).setTok(true);
+            tanaDetails[0].setTok(true);
+            tanaDetails[5].setTok(true);
             if (valaVFt == 0 && valIt != 0) {
                 if (valIt > iValII)            // If lead I is > lead II value, then can't calculate.
                     valaVFt = 0;
@@ -736,21 +727,21 @@ public class Interpretation1 {
         int i = 0;
         double imax = 0, ptqon = 0, ptj = 0, ptst = 0, pttend = 0, valmin = 0, valmax = 0;
 
-        imax = tanaDetails.get(lead).getSpt() + tanaDetails.get(lead).getLen();
+        imax = tanaDetails[lead].getSpt() + tanaDetails[lead].getLen();
         ptqon = ptj = ptst = pttend = -1;
-        for (i = Math.round(tanaDetails.get(lead).getSpt()); i < imax; i++) {
+        for (i = Math.round(tanaDetails[lead].getSpt()); i < imax; i++) {
             //Log.d("Log :: ","In anaaxisval  tana["+lead+"].pts["+i+"] ="+tanaDetails[lead].pts[i]+"");
 
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.QON) {
                 ptqon = i;
             }
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.J) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.J) {
                 ptj = i;
             }
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.ST) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.ST) {
                 ptst = i;
             }
-            if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.TEND) {
+            if (tanaDetails[lead].getPts().get(i) == AnalysisObjectConstant.TEND) {
                 pttend = i;
             }
         }
