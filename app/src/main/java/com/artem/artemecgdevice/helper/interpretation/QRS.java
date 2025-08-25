@@ -4,34 +4,25 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 
 public class QRS {
-    public int msTotalQRSComplex = 0;
-    int counter = 0;
-    double commonhret;
-    int iHistoryDataSize = 0, iPositiveAt = 0, iNegativeAt = 0, iPosQrsCount = 0;
-    float iCount = 0f;
 
 
     ArrayList<EcgsLeadData> msAnaDataDifference = new ArrayList<EcgsLeadData>();
     boolean iDone;
-    ArrayList<NegativelPositiveQrs> NParray = new ArrayList<NegativelPositiveQrs>();
-
-
-    int msTraceAllQrst;
 
     float msRRInterval;
 
     boolean giLog = false;
     AnalysisSetup moAnaSetup;
-    ArrayList<MedianDataDetails> moMedDataDetails = new ArrayList<MedianDataDetails>();
     float msHeartRate, msTotalPVC, msQRSWidth, msStartOfQRSComplex;
     Axis opAxis = new Axis(0, 0, 0);
     String LOG_TAG = "QRS_LOGS";
-    EcgsLeadData[] samples2400;
+    FindQRSResultData qrsResultData = new FindQRSResultData();
+
 
     public EcgsLeadData[] _5000TO2400(EcgsLeadData[] data10sec) throws Exception {
+        int counter = 0;
         EcgsLeadData[] Outputarray = new EcgsLeadData[2400];
         if (data10sec.length != 0) {
             for (int i = 0; i < data10sec.length; i++) {
@@ -64,56 +55,43 @@ public class QRS {
     }
 
     public void _init(EcgsLeadData[] _12leadArray5000) throws Exception {
-        samples2400 = _5000TO2400(_12leadArray5000);
-        iHistoryDataSize = samples2400.length;
+        qrsResultData.setSamples2400(_5000TO2400(_12leadArray5000));
         msRRInterval = 0;
-
-        moMedDataDetails.addAll(Collections.nCopies(Constant.TOTAL_LEADS, new MedianDataDetails(0, 0, 0, 0, 0, false, 0)));
-
-
     }
 
     public InterpretationResult findPositiveNegativeQrs() {
-        EcgsLeadData[] msAnalysisArray = samples2400;
+        EcgsLeadData[] msAnalysisArray = qrsResultData.getSamples2400();
+        NegativelPositiveQrs[] negativePositiveQrs = qrsResultData.getNegativePositiveQrs();
 
         msAnaDataDifference.add(new EcgsLeadData(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         moAnaSetup = new AnalysisSetup(Constant.POSTJ_POINT);
 
-        for (int j = 1; j < iHistoryDataSize; j++) {
+        for (int j = 1; j <  qrsResultData.getSamples2400().length; j++) {
             msAnaDataDifference.add(getdiff(msAnalysisArray[j], msAnalysisArray[j - 1]));
         }
 // QRS detection loop
         for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            NParray.add(QRSdetection(msAnaDataDifference, i + 1, i));
+            negativePositiveQrs[i]=QRSdetection(msAnaDataDifference, i + 1, i);
         }
 
-        rs_qs_wave_detection_auto(msAnalysisArray);
-
-        FindQRSResultData msAnaPoints = FindQRSComplex(msAnalysisArray);
-        // median data extraction
-        for (int i = 0; i < Constant.TOTAL_LEADS; i++) {
-            if (giLog) {
-                Log.d(LOG_TAG, "L" + (i + 1));
-            }
-            findMedianData(i + 1, msAnalysisArray, i, msAnaPoints);
-        }
-        dynamicMedianSelection();
-        return DetailedAnalysis(msAnalysisArray, msAnaPoints);
+        rs_qs_wave_detection_auto(msAnalysisArray,negativePositiveQrs);
+        FindQRSComplex(msAnalysisArray);
+        return DetailedAnalysis(msAnalysisArray, qrsResultData);
 
     }
 
     public NegativelPositiveQrs QRSdetection(ArrayList<EcgsLeadData> msAnaDataDifference, int LNo, int i) {
         boolean giLog = false;
-        iCount = 0;
+        int iPositiveAt = 0, iNegativeAt = 0, iCount = 0;
         ArrayList<Float> lPositiveQrs = new ArrayList<Float>();
         ArrayList<Float> lNegativeQrs = new ArrayList<Float>();
         int k = 0, l = 0;
         lPositiveQrs.add(0F);
         lNegativeQrs.add(0F);
-        for (int j = 0; j < iHistoryDataSize; j++) {
+        for (int j = 0; j <  qrsResultData.getSamples2400().length; j++) {
             if (Math.abs(msAnaDataDifference.get(j).getvalueByLeadname(LNo)) >= Constant.AQRSTHRESH) {     //AQRSTHRESH=102
                 iDone = false;
-                for (k = j; !iDone && k < (iHistoryDataSize - Constant.AQRSPAUSE); k++) { //AQRSPAUSE=40
+                for (k = j; !iDone && k < ( qrsResultData.getSamples2400().length - Constant.AQRSPAUSE); k++) { //AQRSPAUSE=40
                     for (l = 0; l < Constant.AQRSPAUSE && Math.abs(msAnaDataDifference.get(k + l).getvalueByLeadname(LNo)) < Constant.AQRSTHRESH; l++) {    //AQRSTHRESH=102
                     }
                     if (l == Constant.AQRSPAUSE) { //AQRSPAUSE=40
@@ -180,11 +158,9 @@ public class QRS {
     }
 
 
-    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray) {
+    public void rs_qs_wave_detection_auto(EcgsLeadData[] msAnalysisArray,NegativelPositiveQrs[] negativePositiveQrs) {
         giLog = false;
-        int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0, val;
-
-        iPosQrsCount = 0;
+        int iNegQrsCount = 0, lTotalPosQrs = 0, lTotalNegQrs = 0, val, iPosQrsCount = 0;
         log("rs_qs_wave_detection_auto");
 
         int[] iPosQrsLead = new int[Constant.TOTAL_RHYTHM_LEADS];
@@ -194,13 +170,13 @@ public class QRS {
 
         // --- RS wave detection (Positive QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-            int[] result = findMaxQrsLead(true); // returns {leadIndex, maxValue}
+            int[] result = findMaxQrsLead(true,negativePositiveQrs); // returns {leadIndex, maxValue}
             iPosQrsLead[i] = result[0];
             val = result[1];
 
             if (val > 0) {
                 lTotalPosQrs += val;
-                NParray.get(iPosQrsLead[i]).setP(0);
+                negativePositiveQrs[iPosQrsLead[i]].setP(0);
                 iPosQrsCount++;
             }
         }
@@ -208,13 +184,13 @@ public class QRS {
 
         // --- QS wave detection (Negative QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
-            int[] result = findMaxQrsLead(false); // returns {leadIndex, maxValue}
+            int[] result = findMaxQrsLead(false,negativePositiveQrs); // returns {leadIndex, maxValue}
             iNegQrsLead[i] = result[0];
             val = result[1];
 
             if (val > 0) {
                 lTotalNegQrs += val;
-                NParray.get(iNegQrsLead[i]).setN(0);
+                negativePositiveQrs[iNegQrsLead[i]].setN(0);
                 iNegQrsCount++;
             }
         }
@@ -225,28 +201,23 @@ public class QRS {
             if (lTotalPosQrs >= lTotalNegQrs) {
                 log("Equal count, RS wins");
                 iQrsLead = Arrays.copyOf(iPosQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-                msTraceAllQrst = (lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0;
+
             } else {
                 log("Equal count, QS wins");
                 iQrsLead = Arrays.copyOf(iNegQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-                msTraceAllQrst = (lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0;
+
             }
         } else if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
             log("RS wins");
             iQrsLead = Arrays.copyOf(iPosQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-            msTraceAllQrst = (lTotalPosQrs > Constant.AQRSTALL) ? lTotalPosQrs : 0;
+
         } else if (iNegQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
             log("QS wins");
             iQrsLead = Arrays.copyOf(iNegQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-            msTraceAllQrst = (lTotalNegQrs > Constant.AQRSTALL) ? lTotalNegQrs : 0;
-        } else {
-            log("No luck, default Rhythm leads selected");
-            msTraceAllQrst = 0;
         }
-
         // --- Compute Analysis Differences ---
         int iAnaLeads = Constant.TOTAL_RHYTHM_LEADS;
-        for (int i = 1; i < iHistoryDataSize; i++) {
+        for (int i = 1; i <  qrsResultData.getSamples2400().length; i++) {
             int diff = 0;
             for (int lead : iQrsLead) {
                 int LNumber = lead + 1;
@@ -262,12 +233,12 @@ public class QRS {
      * @param positive true for Positive QRS, false for Negative QRS
      * @return {leadIndex, maxValue}
      */
-    private int[] findMaxQrsLead(boolean positive) {
+    private int[] findMaxQrsLead(boolean positive,NegativelPositiveQrs[] negativePositiveQrs) {
         int leadIndex = -1;
         int maxVal = 0;
 
         for (int j = 0; j < Constant.TOTAL_LEADS; j++) {
-            NegativelPositiveQrs obj = NParray.get(j);
+            NegativelPositiveQrs obj = negativePositiveQrs[j];
             int val = positive ? (int) obj.getP() : (int) obj.getN();
 
             if (val > maxVal) {
@@ -285,11 +256,11 @@ public class QRS {
         if (giLog) Log.d(LOG_TAG, msg);
     }
 
-    public FindQRSResultData FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
-        double[] msAnaPoints = new double[iHistoryDataSize];
-        double[] msQPoint = new double[iHistoryDataSize];
-        float[] iQRS_Points = new float[50];
+    public void FindQRSComplex(EcgsLeadData[] msAnalysisArray) {
+        double[] msAnaPoints = new double[ qrsResultData.getSamples2400().length];
 
+        float[] iQRS_Points = new float[50];
+        int msTotalQRSComplex = 0;
         int k = 0, iEndPoint = 0, a = 0;
         int iCuts = 0;
         int iMaximumValue = 0, iMaximumValueAt = 0, iQpointAt = 0, iJpointAt = 0, iAverageQpointAt = 0, iAverageJpointAt = 0, iCount = 0, minflatv = 0;
@@ -447,7 +418,6 @@ public class QRS {
                                 msAnaPoints[i - iAverageQpointAt] = Constant.POINT_Q;
                                 msAnaPoints[i + iAverageJpointAt] = Constant.POINT_J;
 
-                                msQPoint[msTotalQRSComplex] = i - iAverageQpointAt;
                                 msTotalQRSComplex++;
                             } else {
                                 msAnaPoints[i] = 0d;
@@ -460,7 +430,6 @@ public class QRS {
                         if ((i - iAverageQpointAt) >= 0 && (i + iAverageJpointAt) < iHistoryDataSize && msTotalQRSComplex < Constant.MAX_QRS_COUNT) {
                             msAnaPoints[i - iAverageQpointAt] = Constant.POINT_Q;
                             msAnaPoints[i + iAverageJpointAt] = Constant.POINT_J;
-                            msQPoint[msTotalQRSComplex] = i - iAverageQpointAt;
                             msTotalQRSComplex++;
 
                         } else {
@@ -487,279 +456,20 @@ public class QRS {
             msHeartRate = msTotalPVC = 0;
             msRRInterval = 0;
         }
-
-        commonhret = msHeartRate;
-
         Log.d(LOG_TAG, "msHeartRate= " + msHeartRate + " iTotal_QRS_Complexes = " + iTotal_QRS_Complexes + " msTotalPVC= " + msTotalPVC + " iTotal_RR_Intervals= " + iTotal_RR_Intervals + " msRRIntervalmsRRInterval= " + msRRInterval);
-
-        return new FindQRSResultData(msAnaPoints, msQPoint);
+        qrsResultData.setMsAnaPoints(msAnaPoints);
+        qrsResultData.setMsQPoint(msAnaPoints);
+        qrsResultData.setHeartRate(msHeartRate);
     }
 
-    public void findMedianData(int iLeadName, EcgsLeadData[] msAnalysisArray, int iLeadNamei, FindQRSResultData resultCollection) {
-        double[] msAnaPoints = resultCollection.msAnaPoints;
-        double[] msQPoint = resultCollection.msQPoint;
-        boolean[] msQrsCheck = new boolean[Constant.MAX_QRS_COUNT];
-        double[] mlMedDataSummation = new double[Constant.MAX_MED_WIDTH];
-        giLog = false;
-        int iEndPoint = 0, iMedDataDifference = 0, iPositivePeakPoint = 0, iNegativePeakPoint = 0;
-        int iPositiveMinimum = 0, iPositiveMaximum = 0, iNegativeMinimum = 0, iNegativeMaximum = 0;
-        int i = 0, j = 0, iIndex = 0, iQrsCount = 0, iCenterPoint = 0, iOffSet = 0;
-        int lPositive = 0, lNegative = 0;
-        float lSTvalue = 0;
-        double dGrad = 0;
-        float dDiff = 0, iMedianWidth = 0;
-        int iPosition = 0;
-        ArrayList<Double> iMedianData = new ArrayList<Double>();
-        int sMedianFault = 0;
-        int sPostJpoint = 0;
-        int s;
-        int iHistoryDataSize = msAnalysisArray.length;
-        int miRpoint;
-        // added by ekta
-        if (giLog) {
-            Log.d(LOG_TAG, "In FindMedianData for lead " + iLeadName);
-        }
-        iMedianData.add(0d);
-        for (i = 0; i < Constant.MAX_MED_WIDTH; i++) {
-            moMedDataDetails.get(iLeadNamei).addMedianPoints(0f);
-            iMedianData.add(0d);
-        }
-        //done
-        lPositive = lNegative = 0;
-        for (i = 0; i < msTotalQRSComplex; i++) {
-            iPositivePeakPoint = iNegativePeakPoint = 0;
-            for (j = (int) (msQPoint[i] + 1), iEndPoint = (int) (msQPoint[i] + msQRSWidth); j <= iEndPoint; j++) {
-                iMedDataDifference = msAnalysisArray[j].getvalueByLeadname(iLeadName) - msAnalysisArray[(int) (msQPoint[i])].getvalueByLeadname(iLeadName);
-
-                if (iMedDataDifference > 0) {
-                    if (iMedDataDifference > iPositivePeakPoint) {
-                        iPositivePeakPoint = iMedDataDifference;
-                    }
-                } else if (iMedDataDifference < 0) {
-                    if (iMedDataDifference < iNegativePeakPoint) {
-                        iNegativePeakPoint = iMedDataDifference;
-                    }
-                } else {
-                }
-            }
-            lPositive += iPositivePeakPoint;
-            lNegative += iNegativePeakPoint;
-        }
-
-        if (msTotalQRSComplex == 0) {
-            lPositive = lPositive;
-            lNegative = lNegative;
-        } else {
-            lPositive = lPositive / msTotalQRSComplex;
-            lNegative = lNegative / msTotalQRSComplex;
-        }
-        iMedDataDifference = lPositive * 2 / 10;
-        if (iMedDataDifference < 82) {
-            iMedDataDifference = 82; // i.e. 0.1 mV
-        }
-        iPositiveMinimum = lPositive - iMedDataDifference;
-        iPositiveMaximum = lPositive + iMedDataDifference;
-        iMedDataDifference = lNegative * 2 / 10;
-        if (iMedDataDifference > (-82)) {
-            iMedDataDifference = (-82); // i.e. 0.1 mV
-        }
-        iNegativeMinimum = lNegative + iMedDataDifference;
-        iNegativeMaximum = lNegative - iMedDataDifference;
-        iMedianWidth = (Constant.MIN_MED_WIDTH > msRRInterval) ? Constant.MIN_MED_WIDTH : msRRInterval;
-
-        for (i = 0; i < msTotalQRSComplex; i++) {
-            if ((msQPoint[i] - Constant.LEFT_OF_Q_POINT) >= 0 && (msQPoint[i] - Constant.LEFT_OF_Q_POINT + iMedianWidth) < iHistoryDataSize) {
-
-                msQrsCheck[i] = true;
-            } else {
-                msQrsCheck[i] = false;
-            }
-        }
-        iQrsCount = 0;
-        if (giLog) {
-            Log.d(LOG_TAG, "\n\nmsTotalQRSComplex='" + msTotalQRSComplex + "'\tIn actual analysis\n\n");
-        }
-
-        for (i = 0; i < msTotalQRSComplex; i++) {
-            if (msQrsCheck[i]) {
-                iIndex = (int) ((msQPoint[i]) - Constant.LEFT_OF_Q_POINT);
-                iMedDataDifference = msAnalysisArray[(int) (msQPoint[i] + 0)].getvalueByLeadname(iLeadName);
-
-                for (j = 0; j < iMedianWidth; iIndex++, j++) {
-                    // TODO casting By vipul solanki
-                    iIndex = (iIndex);
-                    //	todo gaurav	//	mlMedDataSummation.get(j) += parseInt(msAnalysisArray[iIndex][iLeadName])+parseInt(iMedDataDifference);
-                    mlMedDataSummation[j]= mlMedDataSummation[j]+ (msAnalysisArray[iIndex].getvalueByLeadname(iLeadName) + iMedDataDifference);
-                    if (iLeadNamei == 7) { // Lead I
-
-                    }
-                }
-                if (giLog) {
-                    Log.d(LOG_TAG, "\nData end\n");
-                }
-                iQrsCount++;
-            }
-        }
-
-        if (iQrsCount > 0) {
-            Double iDisplayOffset;
-            for (i = 0; i < iMedianWidth; i++) {
-
-                iMedianData.set(i, (mlMedDataSummation[i] / iQrsCount));
-
-
-            }
-            //
-            iDisplayOffset = iMedianData.get(Constant.LEFT_OF_Q_POINT);//-(int)0x07FF ;
-            dGrad = (double) (iMedianData.get(Math.round((msRRInterval == 0 ? 1 : msRRInterval)) - 1) - (double) iMedianData.get(0)) / (double) msRRInterval;
-
-
-            iMedianData.set(0, iMedianData.get(0) - iDisplayOffset);
-
-            for (i = 1; i < iMedianWidth; i++) {
-
-                iMedianData.set(i, iMedianData.get(i) - (int) (dGrad * i));
-
-                iMedianData.set(i, iMedianData.get(i) - iDisplayOffset);
-
-            }
-
-            for (i = Math.round(iMedianWidth); i < Constant.MAX_MED_WIDTH; i++) {
-                iMedianData.set(i, iMedianData.get(Math.round(iMedianWidth) - 1));
-
-            }
-            iPositivePeakPoint = iNegativePeakPoint = (int) Math.round(iMedianData.get(0));
-            for (i = 1; i < iMedianWidth; i++) {
-                if (iPositivePeakPoint < iMedianData.get(i).intValue()) {
-                    iPositivePeakPoint = (int) Math.round(iMedianData.get(i));
-                }
-                if (iNegativePeakPoint > iMedianData.get(i).intValue()) {
-                    iNegativePeakPoint = (int) Math.round(iMedianData.get(i));
-                }
-            }
-            sPostJpoint = moAnaSetup.getMsPostJpoint();
-            iPosition = Constant.LEFT_OF_Q_POINT;
-            moMedDataDetails.get(iLeadNamei).SetMedianPoints(iPosition, (float) Constant.POINT_Q);
-            iPosition = Math.round(Constant.LEFT_OF_Q_POINT + msStartOfQRSComplex);
-            miRpoint = iPosition;
-            moMedDataDetails.get(iLeadNamei).SetMedianPoints(iPosition, (float) Constant.MAXIMUM_POINT);
-            iPosition = Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth);
-            moMedDataDetails.get(iLeadNamei).SetMedianPoints(iPosition, (float) Constant.POINT_J);
-            giLog = false;
-            if (giLog) {
-                Log.d(LOG_TAG, "POINT_J set at '" + (iPosition) + "'\n");
-            }
-            iMedDataDifference = (sPostJpoint + 1) * 10 * Constant.TEAK_PER_SECOND / 1000;
-            iPosition = Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth + iMedDataDifference);
-            moMedDataDetails.get(iLeadNamei).SetMedianPoints(iPosition, (float) Constant.POINT_ST);
-            msAnaPoints[iPosition] = Constant.POINT_ST;
-            lSTvalue = (float) (iMedianData.get(Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth + iMedDataDifference)) - iMedianData.get(Constant.LEFT_OF_Q_POINT)); // value in mm with 10x
-            moMedDataDetails.get(iLeadNamei).setMsStAmplitude((lSTvalue * 500 / 4096));
-            if (sPostJpoint > 3) {
-                iCenterPoint = Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth + (iMedDataDifference / 2));
-                iOffSet = (20 * Constant.TEAK_PER_SECOND / 1000) + 1;    // 20 msec
-                lSTvalue = (float) (iMedianData.get(iCenterPoint + iOffSet) - iMedianData.get(iCenterPoint - iOffSet));
-                lSTvalue = lSTvalue * 1000 / 40;
-                moMedDataDetails.get(iLeadNamei).setMsStSlope((lSTvalue * 50 / 4096));                    // value in mV/s with 10x
-            } else {
-                lSTvalue = (float) (iMedianData.get(Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth + iMedDataDifference)) - iMedianData.get(Math.round(Constant.LEFT_OF_Q_POINT + msQRSWidth)));
-                lSTvalue = (int) (lSTvalue * 1000 / (long) ((sPostJpoint + 1) * 10L));
-                moMedDataDetails.get(iLeadNamei).setMsStSlope((lSTvalue * 50 / 4096));    // value in mV/s with 10x
-            }
-            //All Set methods for class CMedianDataDetails
-            moMedDataDetails.get(iLeadNamei).setMbOk(true);
-            moMedDataDetails.get(iLeadNamei).setMsFault(0);
-            moMedDataDetails.get(iLeadNamei).setMsWidth(iMedianWidth);
-            moMedDataDetails.get(iLeadNamei).setMsMiddlePoint((iPositivePeakPoint + iNegativePeakPoint) / 2);
-            moMedDataDetails.get(iLeadNamei).setMsRRInterval(msRRInterval);
-            moMedDataDetails.get(iLeadNamei).SetMedianData(iMedianData);
-        } else if ((sMedianFault = Math.round(moMedDataDetails.get(iLeadNamei).getMsFault())) < Constant.MAXFAULT) {
-            Double iDisplayOffset;
-            iDisplayOffset = iMedianData.get(Constant.LEFT_OF_Q_POINT); // -(int)0x07FF ;
-            if (Math.round(msRRInterval) != 0) {
-                dGrad = ((iMedianData.get(Math.round(msRRInterval) - 1) - iMedianData.get(0)) / msRRInterval);
-            } else {
-                dGrad = ((iMedianData.get(Math.round(msRRInterval)) - iMedianData.get(0)) / msRRInterval);
-            }
-
-            iMedianData.set(0, (iMedianData.get(0) - iDisplayOffset));
-            for (i = 1, dDiff = (float) dGrad; i < iMedianWidth; i++, dDiff += dGrad) {
-
-                iMedianData.set(i, (iMedianData.get(i) - dDiff));
-                iMedianData.set(i, iMedianData.get(i) - iDisplayOffset);
-
-            }
-
-            for (i = Math.round(iMedianWidth); i < Constant.MAX_MED_WIDTH; i++) {
-                iMedianData.set(i, iMedianData.get((int) (iMedianWidth) - 1));
-            }
-            iPositivePeakPoint = iNegativePeakPoint = (int) Math.round(iMedianData.get(0));
-            for (i = 1; i < iMedianWidth; i++) {
-                if (iPositivePeakPoint < iMedianData.get(i)) {
-                    iPositivePeakPoint = (int) Math.round(iMedianData.get(i));
-                }
-                if (iNegativePeakPoint > iMedianData.get(i)) {
-                    iNegativePeakPoint = (int) Math.round(iMedianData.get(i));
-                }
-            }
-            moMedDataDetails.get(iLeadNamei).setMbOk(true);
-            sMedianFault++;
-            moMedDataDetails.get(iLeadNamei).setMsWidth(iMedianWidth);
-            moMedDataDetails.get(iLeadNamei).setMsRRInterval(msRRInterval);
-        } else {
-            moMedDataDetails.get(iLeadNamei).setMbOk(false);
-        }
-
-    }
-
-    public void dynamicMedianSelection() {
-        giLog = false;
-        int i, iDynamicLead;
-        ArrayList<Float> iStAmplitude = new ArrayList<Float>();
-        ArrayList<Boolean> bDynamicOk = new ArrayList<Boolean>();
-        for (i = 0; i < Constant.TOTAL_LEADS; i++) {
-            bDynamicOk.add(moMedDataDetails.get(i).isMbOk());
-            if (giLog) {
-                Log.d(LOG_TAG, "moMedDataDetails[i].GetMedDataCheck();" + moMedDataDetails.get(i).isMbOk());
-            }
-            iStAmplitude.add(moMedDataDetails.get(i).getMsStAmplitude());
-            if (i == 3) {
-                iStAmplitude.set(i, (iStAmplitude.get(i) * -1));
-            } else {
-                iStAmplitude.set(i, iStAmplitude.get(i));
-                //iStAmplitude[i] = iStAmplitude[i];
-                //todo log
-                if (giLog) {
-                    Log.d(LOG_TAG, "iStAmplitude[i]" + iStAmplitude.get(i));
-                }
-            }
-        }
-        for (i = 0; i < Constant.TOTAL_LEADS && !(bDynamicOk.get(i)); i++) {
-            if (i < Constant.TOTAL_LEADS) {
-                for (iDynamicLead = i, i = i + 1; i < Constant.TOTAL_LEADS; i++) {
-                    if (bDynamicOk.get(i) && iStAmplitude.get(i) < iStAmplitude.get(iDynamicLead)) {
-                        iDynamicLead = i;
-                        if (giLog) {
-                            Log.d(LOG_TAG, "iDynamicLead" + iDynamicLead);
-                        }
-
-                    } else {
-                    }
-                }
-            } else {
-            }
-        }
-
-    }
-
-    public InterpretationResult DetailedAnalysis(EcgsLeadData[] msAnalysisArray, FindQRSResultData resultCollection) {
-        double[] msAnaPoints = resultCollection.msAnaPoints;
+    public InterpretationResult DetailedAnalysis(EcgsLeadData[] msAnalysisArray, FindQRSResultData qrsResultData) {
+        double[] msAnaPoints = qrsResultData.msAnaPoints;
 
         giLog = false;
         int iYY = 0, iDD = 0, iMM = 0;
         int siPostJpoint = moAnaSetup.getMsPostJpoint();
         Interpretation1 obj = new Interpretation1();
-        obj.InitializeAnalysis(commonhret);
+        obj.InitializeAnalysis(qrsResultData.heartRate);
         if (giLog) {
             Log.d(LOG_TAG, "siPostJpoint" + siPostJpoint);
         }
