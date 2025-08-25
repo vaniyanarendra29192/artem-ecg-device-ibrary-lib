@@ -20,7 +20,7 @@ public class QRS {
 
 
     int msTraceAllQrst;
-    ArrayList<Double> mlMedDataSummation = new ArrayList<Double>();
+
     float msRRInterval;
 
     boolean giLog = false;
@@ -67,7 +67,7 @@ public class QRS {
         samples2400 = _5000TO2400(_12leadArray5000);
         iHistoryDataSize = samples2400.length;
         msRRInterval = 0;
-        mlMedDataSummation.addAll(Collections.nCopies(Constant.MAX_MED_WIDTH, 0d));
+
         moMedDataDetails.addAll(Collections.nCopies(Constant.TOTAL_LEADS, new MedianDataDetails(0, 0, 0, 0, 0, false, 0)));
 
 
@@ -499,6 +499,7 @@ public class QRS {
         double[] msAnaPoints = resultCollection.msAnaPoints;
         double[] msQPoint = resultCollection.msQPoint;
         boolean[] msQrsCheck = new boolean[Constant.MAX_QRS_COUNT];
+        double[] mlMedDataSummation = new double[Constant.MAX_MED_WIDTH];
         giLog = false;
         int iEndPoint = 0, iMedDataDifference = 0, iPositivePeakPoint = 0, iNegativePeakPoint = 0;
         int iPositiveMinimum = 0, iPositiveMaximum = 0, iNegativeMinimum = 0, iNegativeMaximum = 0;
@@ -574,9 +575,6 @@ public class QRS {
                 msQrsCheck[i] = false;
             }
         }
-        for (i = 0; i < Constant.MAX_MED_WIDTH; i++) {
-            mlMedDataSummation.set(i, 0d);
-        }
         iQrsCount = 0;
         if (giLog) {
             Log.d(LOG_TAG, "\n\nmsTotalQRSComplex='" + msTotalQRSComplex + "'\tIn actual analysis\n\n");
@@ -591,7 +589,7 @@ public class QRS {
                     // TODO casting By vipul solanki
                     iIndex = (iIndex);
                     //	todo gaurav	//	mlMedDataSummation.get(j) += parseInt(msAnalysisArray[iIndex][iLeadName])+parseInt(iMedDataDifference);
-                    mlMedDataSummation.set(j, mlMedDataSummation.get(j) + (msAnalysisArray[iIndex].getvalueByLeadname(iLeadName) + iMedDataDifference));
+                    mlMedDataSummation[j]= mlMedDataSummation[j]+ (msAnalysisArray[iIndex].getvalueByLeadname(iLeadName) + iMedDataDifference);
                     if (iLeadNamei == 7) { // Lead I
 
                     }
@@ -607,7 +605,7 @@ public class QRS {
             Double iDisplayOffset;
             for (i = 0; i < iMedianWidth; i++) {
 
-                iMedianData.set(i, (mlMedDataSummation.get(i) / iQrsCount));
+                iMedianData.set(i, (mlMedDataSummation[i] / iQrsCount));
 
 
             }
