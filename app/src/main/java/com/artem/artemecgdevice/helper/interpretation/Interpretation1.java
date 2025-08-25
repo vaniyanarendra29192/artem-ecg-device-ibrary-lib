@@ -15,8 +15,8 @@ public class Interpretation1 {
     int ptq, ptj, ptst, pttend;
     int pdcnt, prcnt, hrat, hratcnt, rrcnt, qrscnt;
     int qtcnt, qtccnt;
-    ArrayList<Integer> tf1 = new ArrayList<Integer>();
-    ArrayList<Integer> tv1 = new ArrayList<Integer>();
+
+    int[] tv1 = new int[AnalysisObjectConstant.TRACEWID];
     ArrayList<Integer> tv2 = new ArrayList<Integer>();
     ArrayList<Float> poGlobIntervals = new ArrayList<Float>();
     ArrayList<Integer> poGlobDurations = new ArrayList<Integer>();
@@ -88,20 +88,16 @@ public class Interpretation1 {
         int i = 0, j = 0, jmin = 0, prevq = 0;
         boolean done = false;
 
-        for (i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
-            // tv1[i] = 0;
-            tv1.add(0);
-        }
         for (i = AnalysisObjectConstant.PSTICK; i < AnalysisObjectConstant.TRACEWID; i++) {
-            tv1.set(i, (traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.PSTICK)));
+            tv1[i]= (traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.PSTICK));
         }
         for (prevq = -1, i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
             if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.QON && prevq >= 0) {
                 jmin = prevq + 84; /* 42 is @350ms */
                 for (done = false, j = i; !done && j > jmin; j--) {
-                    if (tv1.get(j) > AnalysisObjectConstant.PSLOPE && tv1.get(j - 1) > AnalysisObjectConstant.PSLOPE) { // upright
+                    if (tv1[j] > AnalysisObjectConstant.PSLOPE && tv1[j - 1] > AnalysisObjectConstant.PSLOPE) { // upright
                         done = isP(lead, j, jmin, true); //true indicates
-                    } else if (tv1.get(j) < (-1 * AnalysisObjectConstant.PSLOPE) && tv1.get(j - 1) < (-1 * AnalysisObjectConstant.PSLOPE)) {
+                    } else if (tv1[j] < (-1 * AnalysisObjectConstant.PSLOPE) && tv1[j - 1] < (-1 * AnalysisObjectConstant.PSLOPE)) {
                         done = isP(lead, j, jmin, false); //false indicates -ve slope
                     }
                 }
@@ -120,7 +116,7 @@ public class Interpretation1 {
         if (posslop) {
             /* Find opposite side of bulge */
             for (done = false, k = j; !done && k >= jmin; k--) {
-                if (tv1.get(k) < (-1 * AnalysisObjectConstant.PSLOPE) && tv1.get(k - 1) < (-1 * AnalysisObjectConstant.PSLOPE)) {
+                if (tv1[k] < (-1 * AnalysisObjectConstant.PSLOPE) && tv1[k - 1] < (-1 * AnalysisObjectConstant.PSLOPE)) {
                     done = true;
                 } else {
                 }
@@ -134,7 +130,7 @@ public class Interpretation1 {
                  * (@10 sticks)
                  */
                 for (done = true, l = 0; done == true && l < AnalysisObjectConstant.PSTICKL; l++) {
-                    if (tv1.get(k - l) < (-1 * AnalysisObjectConstant.PSLOPE)) {
+                    if (tv1[k - l] < (-1 * AnalysisObjectConstant.PSLOPE)) {
                         done = false;
                     }
                 }
@@ -175,7 +171,7 @@ public class Interpretation1 {
             return (true);
         } else {
             for (done = false, k = j; !done && k >= jmin; k--) {
-                if (tv1.get(k) > AnalysisObjectConstant.PSLOPE && tv1.get(k - 1) > AnalysisObjectConstant.PSLOPE) {
+                if (tv1[k] > AnalysisObjectConstant.PSLOPE && tv1[k - 1] > AnalysisObjectConstant.PSLOPE) {
                     done = true;
                 }
             }
@@ -184,7 +180,7 @@ public class Interpretation1 {
             }
             for (k++; k >= jmin; k--) {
                 for (done = true, l = 0; done == true && l < AnalysisObjectConstant.PSTICKL; l++) {
-                    if (tv1.get(k - l) > AnalysisObjectConstant.PSLOPE) {
+                    if (tv1[k - l] > AnalysisObjectConstant.PSLOPE) {
                         done = false;
                     }
                 }
@@ -232,12 +228,8 @@ public class Interpretation1 {
 			   It could be Upright, Inverted, BiphasicUpDn or BiphasicDnUp.
 			*/
 
-        for (i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
-            //tv1[i] = 0;
-            tv1.set(i, 0);
-        }
         for (i = AnalysisObjectConstant.TSTICK; i < AnalysisObjectConstant.TRACEWID; i++) {
-            tv1.set(i, traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.TSTICK));
+            tv1[i]= traceList.get(lead).getArr().get(i) - traceList.get(lead).getArr().get(i - AnalysisObjectConstant.TSTICK);
         }
         for (i = 0; i < AnalysisObjectConstant.TRACEWID; i++) {
             if (tanaDetails.get(lead).getPts().get(i) == AnalysisObjectConstant.ST) {
@@ -579,8 +571,8 @@ public class Interpretation1 {
         slope = 0;
         for (j = (int) jmin; j < jmax; j++) {
             //if( Math.abs(tv1[j]) > slope)
-            if (Math.abs(tv1.get(j)) > slope) {
-                slope = Math.abs(tv1.get(j));
+            if (Math.abs(tv1[j]) > slope) {
+                slope = Math.abs(tv1[j]);
             }
         }
         slope = slope / AnalysisObjectConstant.TSLOPDIV;
@@ -594,7 +586,7 @@ public class Interpretation1 {
         for (done = false, j = (int) jmin; !done && j < jmax; j++) {
             for (gotit = true, k = 0; gotit && k < AnalysisObjectConstant.TSTICKL; k++) {
                 //if( Math.abs(tv1[j+k]) > slope)
-                if (Math.abs(tv1.get(j + k)) > slope) {
+                if (Math.abs(tv1[j + k]) > slope) {
                     gotit = false;
                 }
             }
