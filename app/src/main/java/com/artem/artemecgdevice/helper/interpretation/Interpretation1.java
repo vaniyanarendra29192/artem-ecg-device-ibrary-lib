@@ -58,7 +58,7 @@ public class Interpretation1 {
         poGlobDurations.add(iLeadIndex, poDuration);
     }
 
-    public void FillInputData(EcgsLeadData[] siRawData, double[] siAnalysisPoints, float siPostJpoint, float iAge) {
+    public void FillInputData(EcgsLeadData[] siRawData, double[] siAnalysisPoints, float iAge) {
         giLog = false;
         for (int i = 0; i < AnalysisObjectConstant.MAXTRACE; i++) {
             for (int j = 0; j < AnalysisObjectConstant.TRACEWID; j++) {
@@ -76,7 +76,7 @@ public class Interpretation1 {
 
                     }
                     //ekta to ask
-                    float iIndex = j + (siPostJpoint + 1) * 10 * AnalysisObjectConstant.TEAK_PER_SECOND / 1000;
+                    float iIndex = j + (float) ((Constant.POSTJ_POINT + 1) * 10 * AnalysisObjectConstant.TEAK_PER_SECOND) / 1000;
                     if (iIndex < AnalysisObjectConstant.TRACEWID) {
                         tanaDetails.get(i).getPts().set((int) iIndex, AnalysisObjectConstant.ST);
 
@@ -97,7 +97,7 @@ public class Interpretation1 {
     }
 
     /////////////////////////////////////done...............
-    public InterpretationResult analyse(Axis poAxis) {
+    public InterpretationResult analyse() {
         giLog = false;
         //	anaP(0);
         /* anaP(1);
@@ -116,7 +116,7 @@ public class Interpretation1 {
             // Log.d(AppLog.appLogTag,"analyse 0,0,0,0,0");
 
         }
-        anaaxis(poAxis);
+        anaaxis();
 
         String strHr = String.valueOf(intercommonhret).split("\\.")[0];
         if (strHr.equals("0")) {
@@ -931,7 +931,7 @@ public class Interpretation1 {
     }
 
     //done...................
-    public void anaaxis(Axis poAxis) {
+    public void anaaxis() {
         giLog = false;
         // changes are made in this function by kiran & shyam
         //to calculate value of
