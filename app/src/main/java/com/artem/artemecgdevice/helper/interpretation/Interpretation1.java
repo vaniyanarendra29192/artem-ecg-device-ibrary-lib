@@ -20,19 +20,17 @@ public class Interpretation1 {
 
 
     public void InitializeAnalysis() {
-        int i, j, anapage = 0;
-        for (i = 0; i < AnalysisObjectConstant.MAXTRACE; i++)
+        for (int i = 0; i < AnalysisObjectConstant.MAXTRACE; i++)
         {
-            Tana tanaObject = new Tana(new ArrayList<Integer>(), false, false, false, 0, 0, 0f, 0f, 0f, 0f, -1, -1, 0, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.0);
-            Trace traceObject = new Trace("", 0, 0, 0, 0, new ArrayList<Integer>(), 0, 0, 0);
-            for (j = 0; j < AnalysisObjectConstant.TRACEWID; j++){
+            Tana tanaObject = new Tana(new ArrayList<>(), false, false, false, 0, 0, 0f, 0f, 0f, 0f, -1, -1, 0, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.0);
+            Trace traceObject = new Trace("", 0, 0, 0, 0, new ArrayList<>(), 0, 0, 0);
+            for (int j = 0; j < AnalysisObjectConstant.TRACEWID; j++){
                 tanaObject.getPts().add(-1);
             }
             tanaDetails[i]=tanaObject;
             traceList[i]=traceObject;
         }
-        uAnaObject = new Uanar(0, 0, 0, 0, 0f, 0f, 0d, 0d, 0f, 0f, 0, 0f, 0f, 0f, new ArrayList<Float>());
-
+        uAnaObject = new Uanar(0, 0, 0, 0, 0f, 0f, 0d, 0d, 0f, 0f, 0, 0f, 0f, 0f, new ArrayList<>());
         qtcInterval = 0.0;
         pdCount = prCount = 0;
         heartRate = heartRateCount = rrCount = qrsCount = qtCount = qtcCount = 0;
@@ -64,7 +62,7 @@ public class Interpretation1 {
         for (int i = 0; i < AnalysisObjectConstant.MAXTRACE; i++) {
             anaP(i);
             anaT(i);
-            anaparam(i);
+            analysisParam(i);
 
         }
         upuana();
@@ -77,8 +75,8 @@ public class Interpretation1 {
     }
 
     public void anaP(int lead) {
-        int i = 0, j = 0, jmin = 0, prevq = 0;
-        boolean done = false;
+        int i , j , jmin , prevq ;
+        boolean done ;
 
         for (i = AnalysisObjectConstant.PSTICK; i < AnalysisObjectConstant.TRACEWID; i++) {
             tv1[i]= (traceList[lead].getArr().get(i) - traceList[lead].getArr().get(i - AnalysisObjectConstant.PSTICK));
@@ -102,15 +100,14 @@ public class Interpretation1 {
 
     ///done...................
     public boolean isP(int lead, int j, int jmin, boolean posslop) {
-        int k = 0, l = 0, stpt = 0, peakpt = 0, endpt = 0;
-        int side1 = 0, side2 = 0;
-        boolean done = false;
+        int k , l , stpt , peakpt , endpt ;
+        int side1 , side2 ;
+        boolean done ;
         if (posslop) {
             /* Find opposite side of bulge */
             for (done = false, k = j; !done && k >= jmin; k--) {
                 if (tv1[k] < (-1 * AnalysisObjectConstant.PSLOPE) && tv1[k - 1] < (-1 * AnalysisObjectConstant.PSLOPE)) {
                     done = true;
-                } else {
                 }
             }
             if (!done) {
@@ -121,7 +118,7 @@ public class Interpretation1 {
                  * Find start of bulge by looking at PSTICKL consecutive sticks
                  * (@10 sticks)
                  */
-                for (done = true, l = 0; done == true && l < AnalysisObjectConstant.PSTICKL; l++) {
+                for (done = true, l = 0; done && l < AnalysisObjectConstant.PSTICKL; l++) {
                     if (tv1[k - l] < (-1 * AnalysisObjectConstant.PSLOPE)) {
                         done = false;
                     }
@@ -131,19 +128,16 @@ public class Interpretation1 {
                     for (endpt = j, l = 1; l <= AnalysisObjectConstant.PSTICK; l++)
                         if (traceList[lead].getArr().get(endpt) <= traceList[lead].getArr().get(j - l)) {
                             endpt = j - l;
-                        } else {
                         }
                     for (stpt = k, l = 1; l <= AnalysisObjectConstant.PSTICK; l++)
 
                         if (traceList[lead].getArr().get(stpt) < traceList[lead].getArr().get(k - l)) {
                             stpt = k - l;
-                        } else {
                         }
                     /* Find lowest peak between stpt & endpt */
                     for (peakpt = stpt, l = stpt + 1; l <= endpt; l++)
                         if (traceList[lead].getArr().get(l) < traceList[lead].getArr().get(peakpt)) {
                             peakpt = l;
-                        } else {
                         }
                     side1 = traceList[lead].getArr().get(stpt) - traceList[lead].getArr().get(peakpt);
                     side2 = traceList[lead].getArr().get(endpt) - traceList[lead].getArr().get(peakpt);
@@ -171,7 +165,7 @@ public class Interpretation1 {
                 return (false);
             }
             for (k++; k >= jmin; k--) {
-                for (done = true, l = 0; done == true && l < AnalysisObjectConstant.PSTICKL; l++) {
+                for (done = true, l = 0; done && l < AnalysisObjectConstant.PSTICKL; l++) {
                     if (tv1[k - l] > AnalysisObjectConstant.PSLOPE) {
                         done = false;
                     }
@@ -180,7 +174,6 @@ public class Interpretation1 {
                     for (endpt = j, l = 1; l <= AnalysisObjectConstant.PSTICK; l++) {
                         if (traceList[lead].getArr().get(endpt) >= traceList[lead].getArr().get(j - l)) {
                             endpt = j - l;
-                        } else {
                         }
                     }
                     for (stpt = k, l = 1; l <= AnalysisObjectConstant.PSTICK; l++) {
@@ -232,7 +225,7 @@ public class Interpretation1 {
     }
 
     //done.......................
-    public boolean anaparam(int lead) {
+    public void analysisParam(int lead) {
         boolean done;
         int[] qons = new int[3];
         int i, j, jmax, qcnt;
@@ -257,7 +250,7 @@ public class Interpretation1 {
         }
 
         if (qcnt < 2) {
-            return false;
+
         } else
         {
             val = (qons[qcnt - 1] - qons[0]) / (qcnt - 1);
@@ -294,7 +287,7 @@ public class Interpretation1 {
 
             ppeak = npeak = traceList[lead].getArr().get(ptQ);
             ppeakat = npeakat = ptQ;
-            for (j = (int) (ptQ + 1); j < ptJ; j++) {
+            for (j = ptQ + 1; j < ptJ; j++) {
                 if (traceList[lead].getArr().get(j) > ppeak) {
                     ppeak = traceList[lead].getArr().get(j);
                     ppeakat = j;
@@ -305,26 +298,26 @@ public class Interpretation1 {
                 }
             }
 
-            if (ppeak > traceList[lead].getArr().get((int) ptQ) && ppeak > traceList[lead].getArr().get((int) ptJ)) {
+            if (ppeak > traceList[lead].getArr().get(ptQ) && ppeak > traceList[lead].getArr().get(ptJ)) {
                 tanaDetails[lead].setVat((ppeakat - ptQ) * 1000.0 / AnalysisObjectConstant.TICKPERSEC);
-                tanaDetails[lead].setRa((ppeak - traceList[lead].getArr().get((int) ptQ)) / 819.2);
-                qpeak = traceList[lead].getArr().get((int) ptQ);
+                tanaDetails[lead].setRa((ppeak - traceList[lead].getArr().get(ptQ)) / 819.2);
+                qpeak = traceList[lead].getArr().get(ptQ);
                 qrcross = Math.round(ptQ);
-                for (j = (int) (ptQ + 1); j <= ppeakat; j++) {
+                for (j = ptQ + 1; j <= ppeakat; j++) {
                     if (traceList[lead].getArr().get(j) < qpeak) {
                         qpeak = traceList[lead].getArr().get(j);
                     }
-                    if (traceList[lead].getArr().get(j) < traceList[lead].getArr().get((int) ptQ)) {
+                    if (traceList[lead].getArr().get(j) < traceList[lead].getArr().get(ptQ)) {
                         qrcross = j;
                     }
                 }
-                speak = traceList[lead].getArr().get((int) ptJ);
-                rscross = (int) ptJ;
-                for (j = (int) (ptJ - 1); j >= ppeakat; j--) {
+                speak = traceList[lead].getArr().get(ptJ);
+                rscross = ptJ;
+                for (j = ptJ - 1; j >= ppeakat; j--) {
                     if (traceList[lead].getArr().get(j) < speak) {
                         speak = traceList[lead].getArr().get(j);
                     }
-                    if (traceList[lead].getArr().get(j) < traceList[lead].getArr().get((int) ptQ)) {
+                    if (traceList[lead].getArr().get(j) < traceList[lead].getArr().get(ptQ)) {
                         rscross = j;
                     }
                 }
@@ -353,7 +346,7 @@ public class Interpretation1 {
                 }
                 tanaDetails[lead].setQa(0d);
                 tanaDetails[lead].setRa(0d);
-                tanaDetails[lead].setSa((npeak - traceList[lead].getArr().get((int) ptQ)) / 819.2);
+                tanaDetails[lead].setSa((npeak - traceList[lead].getArr().get(ptQ)) / 819.2);
             }
             pos1 = pos2 = pos3 = -1;
             for (i = qons[0] + 1; i < qons[1]; i++) { // if(
@@ -503,7 +496,7 @@ public class Interpretation1 {
 
             if (tanaDetails[lead].getQrsok()) {
                 //valst = traceList[lead].arr[ptst] - traceList[lead].arr[ptq];
-                valst = traceList[lead].getArr().get((int) ptSt) - traceList[lead].getArr().get((int) ptQ);
+                valst = traceList[lead].getArr().get(ptSt) - traceList[lead].getArr().get(ptQ);
                 //	tanaDetails[lead].st = ((valst * 500) / 4096) / 10;
                 tanaDetails[lead].setSt(((valst * 500) / 4096) / 10);
                 // 100lL
@@ -522,7 +515,7 @@ public class Interpretation1 {
 					/*vall = traceList[lead].arr[parseInt(center + off)]
 							- traceList[lead].arr[parseInt(center - off)];*/
 
-                    vall = traceList[lead].getArr().get((int) (center + off)) - traceList[lead].getArr().get((int) (center - off));
+                    vall = traceList[lead].getArr().get(center + off) - traceList[lead].getArr().get(center - off);
 
                     vall = vall * 1000 / 40;
                     //tanaDetails[lead].stslop = ((vall * 50) / 4096) / 10; // mV/s
@@ -535,11 +528,7 @@ public class Interpretation1 {
 
             }
 
-
-            return true;
-
-        } // end of else loop
-
+        }
     }
 
     public void isT(int lead, int i) {
@@ -561,7 +550,7 @@ public class Interpretation1 {
             jmax = k;
         }
         slope = 0;
-        for (j = (int) jmin; j < jmax; j++) {
+        for (j = jmin; j < jmax; j++) {
             //if( Math.abs(tv1[j]) > slope)
             if (Math.abs(tv1[j]) > slope) {
                 slope = Math.abs(tv1[j]);
@@ -575,7 +564,7 @@ public class Interpretation1 {
         if (slope > AnalysisObjectConstant.TSLOPMAX) {
             slope = AnalysisObjectConstant.TSLOPMAX;
         }
-        for (done = false, j = (int) jmin; !done && j < jmax; j++) {
+        for (done = false, j = jmin; !done && j < jmax; j++) {
             for (gotit = true, k = 0; gotit && k < AnalysisObjectConstant.TSTICKL; k++) {
                 //if( Math.abs(tv1[j+k]) > slope)
                 if (Math.abs(tv1[j + k]) > slope) {
@@ -822,7 +811,7 @@ public class Interpretation1 {
             uAnaObject.setQrs(qrsDuration / qrsCount);
         }
         if (qtCount > 0) {//Log.d("Log :: ","qt:::"+qt);
-            uAnaObject.setQt((double) (qtInterval / qtCount));
+            uAnaObject.setQt(qtInterval / qtCount);
         }
         if (qtcCount > 0) {
             //Log.d("Log :: ","qtc:::"+qtc);
