@@ -7,20 +7,20 @@ public class Uanar {
 	private double paxis;
 	private double qaxis;
 	private double taxis;
-	private float pd;
-	private float qrs;
-	private Double qt;
-	private Double qtc;
-	private float pr; // typeana
-	private float rr;
-	private float hr;
+	private double pd;
+	private double qrs;
+	private double qt;
+	private double qtc;
+	private double pr; // typeana
+	private double rr;
+	private double hr;
 	private float rrave;
 	private float rrmin;
 	private float rrmax;
 	private ArrayList<Float> res;
 
 	public Uanar(float Age, int Paxis, int Qaxis, int Taxis, float Pd, float Qrs,
-			Double Qt, Double Qtc, float Pr, float Rr, int Hr, float Rrave, float Rrmin,
+			double Qt, double Qtc, float Pr, float Rr, int Hr, float Rrave, float Rrmin,
 			float Rrmax, ArrayList<Float> res2) {
 		age=Age;
 		paxis=Paxis;
@@ -72,19 +72,19 @@ public class Uanar {
 		this.taxis = taxis;
 	}
 
-	public float getPd() {
+	public double getPd() {
 		return pd;
 	}
 
-	public void setPd(float pd) {
+	public void setPd(double pd) {
 		this.pd = pd;
 	}
 
-	public float getQrs() {
+	public double getQrs() {
 		return qrs;
 	}
 
-	public void setQrs(float qrs) {
+	public void setQrs(double qrs) {
 		this.qrs = qrs;
 	}
 
@@ -92,7 +92,7 @@ public class Uanar {
 		return qt;
 	}
 
-	public void setQt(Double qt) {
+	public void setQt(double qt) {
 		this.qt = qt;
 	}
 
@@ -100,31 +100,31 @@ public class Uanar {
 		return qtc;
 	}
 
-	public void setQtc(Double qtc) {
+	public void setQtc(double qtc) {
 		this.qtc = qtc;
 	}
 
-	public float getPr() {
+	public double getPr() {
 		return pr;
 	}
 
-	public void setPr(float pr) {
+	public void setPr(double pr) {
 		this.pr = pr;
 	}
 
-	public float getRr() {
+	public double getRr() {
 		return rr;
 	}
 
-	public void setRr(float rr) {
+	public void setRr(double rr) {
 		this.rr = rr;
 	}
 
-	public float getHr() {
+	public double getHr() {
 		return hr;
 	}
 
-	public void setHr(float hr) {
+	public void setHr(double hr) {
 		this.hr = hr;
 	}
 

@@ -372,9 +372,9 @@ public class QRS {
     public InterpretationResult DetailedAnalysis(EcgsLeadData[] msAnalysisArray, FindQRSResultData qrsResultData) {
         double[] msAnaPoints = qrsResultData.msAnaPoints;
         Interpretation1 obj = new Interpretation1();
-        obj.InitializeAnalysis(qrsResultData.heartRate);
+        obj.InitializeAnalysis();
         obj.FillInputData(msAnalysisArray, msAnaPoints,0);
-        return obj.analyse();
+        return obj.analyse(qrsResultData.heartRate);
     }
 }
   class QrsDetectionStats {
