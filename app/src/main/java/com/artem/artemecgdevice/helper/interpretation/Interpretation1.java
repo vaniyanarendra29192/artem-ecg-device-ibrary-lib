@@ -9,22 +9,17 @@ import java.util.ArrayList;
 
 public class Interpretation1 {
     float pd, pr, qt, qrs, rr;
-
     Double qtc;
     double intercommonhret;
     int ptq, ptj, ptst, pttend;
     int pdcnt, prcnt, hrat, hratcnt, rrcnt, qrscnt;
     int qtcnt, qtccnt;
-
     int[] tv1 = new int[AnalysisObjectConstant.TRACEWID];
-
     Tana[] tanaDetails = new Tana[AnalysisObjectConstant.MAXTRACE];
     Trace[] traceList = new Trace[AnalysisObjectConstant.MAXTRACE];
     Uanar uanaObject;
-    Trace[] traceDetails;
-    ArrayList<Integer> pts = new ArrayList<Integer>();
     DecimalFormat decim = new DecimalFormat("0.00");
-    ArrayList<Float> Res = new ArrayList<Float>();
+
 
     public void InitializeAnalysis(double commonhret) {
         intercommonhret = commonhret;
@@ -73,8 +68,9 @@ public class Interpretation1 {
             anaP(i);
             anaT(i);
             anaparam(i);
-            upuana(i);
+
         }
+        upuana();
         anaaxis();
         String strHr = String.valueOf(intercommonhret).split("\\.")[0];
         if (strHr.equals("0")) {
@@ -812,7 +808,7 @@ public class Interpretation1 {
         return ((ang * 180.0 / 3.14)); //M_PI
     }
 
-    public void upuana(int lead) {
+    public void upuana() {
         if (hratcnt > 0) {
             uanaObject.setHr(hrat / hratcnt);
         }
