@@ -231,7 +231,7 @@ public class QRS {
         } while (cuts < 5 && threshold > 30);
 
         // Step 2: If enough QRS detected, refine threshold
-        if (cuts >= 5) {
+        if (cuts >= 0) {
             threshold = refineThreshold(threshold);
             minFlatV = clamp(minFlatV);
 
@@ -377,14 +377,6 @@ public class QRS {
         return obj.analyse(qrsResultData.heartRate);
     }
 }
-  class QrsDetectionStats {
-    int totalQRS;
-    int pvcCount;
-    int totalRRIntervals;
-    int rrSummation;
-}
 
-  class HeartRateResult {
-    float heartRate;
-    float rrInterval;
-}
+
+
