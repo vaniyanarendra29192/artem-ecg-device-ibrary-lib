@@ -1,18 +1,14 @@
 package com.artem.artemecgdevice.helper.interpretation;
 
-import android.util.Log;
 import java.util.Arrays;
 
 public class QRS {
-
     FindQRSResultData qrsResultData = new FindQRSResultData();
-
 
     public EcgsLeadData[] _5000TO2400(EcgsLeadData[] data10sec) {
         if (data10sec == null || data10sec.length == 0) {
             return new EcgsLeadData[0];
         }
-
         EcgsLeadData[] output = new EcgsLeadData[2400];
         int counter = 0;
         // Start from 1 since even indices are skipped anyway
@@ -22,12 +18,10 @@ public class QRS {
                 output[counter++] = data10sec[i];
             }
         }
-
         return output;
     }
 
-
-    public InterpretationResult findInterpretationResult(EcgsLeadData[] _12leadArray5000)  {
+    public InterpretationResult findInterpretationResult(EcgsLeadData[] _12leadArray5000) {
         qrsResultData.setSamples2400(_5000TO2400(_12leadArray5000));
         EcgsLeadData[] msAnalysisArray = qrsResultData.getSamples2400();
         NegativelPositiveQrs[] negativePositiveQrs = qrsResultData.getNegativePositiveQrs();
@@ -61,8 +55,7 @@ public class QRS {
                 // Step 2: advance k until pause satisfied
                 while (k < length - Constant.AQRSPAUSE) {
                     int l = 0;
-                    while (l < Constant.AQRSPAUSE &&
-                            Math.abs(msAnaDataDifference[k + l].getvalueByLeadname(LNo)) < Constant.AQRSTHRESH) {
+                    while (l < Constant.AQRSPAUSE && Math.abs(msAnaDataDifference[k + l].getvalueByLeadname(LNo)) < Constant.AQRSTHRESH) {
                         l++;
                     }
                     if (l == Constant.AQRSPAUSE) break; // valid QRS region found
@@ -138,7 +131,6 @@ public class QRS {
             }
         }
         log("TotalPosQRS = " + lTotalPosQrs + " PosQRSCount = " + iPosQrsCount);
-
         // --- QS wave detection (Negative QRS) ---
         for (int i = 0; i < Constant.TOTAL_RHYTHM_LEADS; i++) {
             int[] result = findMaxQrsLead(false, negativePositiveQrs); // returns {leadIndex, maxValue}
@@ -152,17 +144,14 @@ public class QRS {
             }
         }
         log("TotalNegQRS = " + lTotalNegQrs + " NegQRSCount = " + iNegQrsCount);
-
         // --- Decision Logic ---
         if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS && iNegQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
             if (lTotalPosQrs >= lTotalNegQrs) {
                 log("Equal count, RS wins");
                 iQrsLead = Arrays.copyOf(iPosQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-
             } else {
                 log("Equal count, QS wins");
                 iQrsLead = Arrays.copyOf(iNegQrsLead, Constant.TOTAL_RHYTHM_LEADS);
-
             }
         } else if (iPosQrsCount == Constant.TOTAL_RHYTHM_LEADS) {
             log("RS wins");
@@ -210,8 +199,9 @@ public class QRS {
      * Logging wrapper
      */
     private void log(String msg) {
-        Log.d("ORS Log : ", msg);
+        System.out.println("ORS Log : " + msg);
     }
+
 
     public void FindQRSComplex(EcgsLeadData[] msAnalysisArray, EcgsLeadData[] analysisDifference) {
         if (msAnalysisArray == null || analysisDifference == null || msAnalysisArray.length == 0) {
@@ -231,7 +221,14 @@ public class QRS {
         } while (cuts < 5 && threshold > 30);
 
         // Step 2: If enough QRS detected, refine threshold
-        if (cuts >= 0) {
+        if (cuts >= 5) {
+            minFlatV = (threshold / 2);
+            if (minFlatV < Constant.MINFLATV) {
+                minFlatV = Constant.MINFLATV;
+            }
+            if (minFlatV > Constant.MAXFLATV) {
+                minFlatV = Constant.MAXFLATV;
+            }
             threshold = refineThreshold(threshold);
             minFlatV = clamp(minFlatV);
 
@@ -246,16 +243,13 @@ public class QRS {
             qrsResultData.setMsQPoint(msAnaPoints);
             qrsResultData.setHeartRate(hrResult.heartRate);
 
-            Log.d("ORS Log : ", "msHeartRate= " + hrResult.heartRate +
-                    " totalQRS= " + stats.totalQRS +
-                    " PVC= " + stats.pvcCount +
-                    " RRIntervals= " + stats.totalRRIntervals +
-                    " RR= " + hrResult.rrInterval);
+            System.out.println("ORS Log : " + "msHeartRate= " + hrResult.heartRate + " totalQRS= " + stats.totalQRS + " PVC= " + stats.pvcCount + " RRIntervals= " + stats.totalRRIntervals + " RR= " + hrResult.rrInterval);
         } else {
             // Not enough QRS complexes
             qrsResultData.setHeartRate(0);
         }
     }
+
     private int countCuts(EcgsLeadData[] diff, int threshold, int size) {
         int cuts = 0;
         for (int i = 0; i < size; i++) {
@@ -281,91 +275,190 @@ public class QRS {
     private int clamp(int val) {
         return Math.max(Constant.MINFLATV, Math.min(val, Constant.MAXFLATV));
     }
+
     private HeartRateResult computeHeartRate(QrsDetectionStats stats) {
         HeartRateResult result = new HeartRateResult();
+
         if (stats.totalRRIntervals >= 1) {
-            result.rrInterval = (float) stats.rrSummation / stats.totalRRIntervals;
+            result.rrInterval = (float) stats.rrSummation / (float) stats.totalRRIntervals;
             if (result.rrInterval < Constant.MAX_MED_WIDTH) {
-                result.heartRate = 60f * Constant.TEAK_PER_SECOND / result.rrInterval;
+                // Formula matching the OLD method
+                result.heartRate = 60 * Constant.TEAK_PER_SECOND / result.rrInterval;
+            } else {
+                result.heartRate = 0;
+                result.rrInterval = 0;
             }
+        } else {
+            result.heartRate = 0;
+            result.rrInterval = 0;
         }
+
         return result;
     }
-    private QrsDetectionStats detectQRS(
-            EcgsLeadData[] diff,
-            double[] msAnaPoints,
-            int threshold,
-            int minFlatV
-    ) {
+
+    private QrsDetectionStats detectQRS(EcgsLeadData[] diff, double[] msAnaPoints, int threshold, int minFlatV) {
         QrsDetectionStats stats = new QrsDetectionStats();
         int size = diff.length;
-
-        int prevQRS = -1; // for RR interval calc
+        int prevQPoint = 0;
+        int totalQRSComplex = 0;
+        int pvcCount = 0;
+        int rrSummation = 0;
+        int totalRRIntervals = 0;
+        int averageQpointAt = 0, averageJpointAt = 0, count = 0;
 
         for (int i = 0; i < size; i++) {
-            // Peak detection
-            if (diff[i].getL1() > threshold) {
-                int qPoint = findQPoint(diff, i, minFlatV);
-                int jPoint = findJPoint(diff, i, size, minFlatV);
+            int differenceValue = diff[i].getL1();
 
-                if (qPoint >= 0 && jPoint > qPoint) {
-                    // Mark QRS
-                    msAnaPoints[qPoint] = 1;  // Q
-                    msAnaPoints[i] = 2;       // R
-                    msAnaPoints[jPoint] = 3;  // S/J
+            if (differenceValue > threshold) {
+                // Find maximum value in QRS window
+                int maximumValue = differenceValue;
+                int maximumValueAt = i;
+                int endPoint = i + Constant.MAXIMUM_QRS_WIDTH;
 
-                    stats.totalQRS++;
-
-                    // RR interval
-                    if (prevQRS > 0) {
-                        int rr = i - prevQRS;
-                        if (rr > 0) {
-                            stats.totalRRIntervals++;
-                            stats.rrSummation += rr;
+                // Search for peak within window
+                if (differenceValue >= 0) {
+                    for (int j = i + 1; j < size && j < endPoint && diff[j].getL1() > threshold; j++) {
+                        int currentValue = diff[j].getL1();
+                        if (maximumValue < currentValue) {
+                            maximumValue = currentValue;
+                            maximumValueAt = j;
                         }
                     }
-                    prevQRS = i;
+                } else {
+                    for (int j = i + 1; j < size && j < endPoint && diff[j].getL1() < (-1 * threshold); j++) {
+                        int currentValue = diff[j].getL1();
+                        if (maximumValue < currentValue) {
+                            maximumValue = currentValue;
+                            maximumValueAt = j;
+                        }
+                    }
+                }
 
-                    // PVC detection (simplified)
-                    if (jPoint - qPoint > Constant.MAXIMUM_QRS_WIDTH) {
-                        stats.pvcCount++;
+                int qPoint = findQPoint(diff, maximumValueAt, minFlatV);
+                int jPoint = findJPoint(diff, maximumValueAt, size, minFlatV);
+
+                if (qPoint >= 0 && jPoint >= 0 && (jPoint - qPoint) > Constant.MINIMUM_QRS_WIDTH) {
+                    msAnaPoints[maximumValueAt] = Constant.MAXIMUM_POINT;
+
+                    if ((jPoint - qPoint) < Constant.NORMAL_QRS_WIDTH) {
+                        averageQpointAt += maximumValueAt - qPoint;
+                        averageJpointAt += jPoint - maximumValueAt;
+                        count++;
+                    } else if ((jPoint - qPoint) < Constant.MAXIMUM_QRS_WIDTH) {
+                        pvcCount++;
+                    }
+
+                    // Calculate RR intervals
+                    if (prevQPoint > 0) {
+                        int currentQPoint = qPoint;
+                        int rrInterval = currentQPoint - prevQPoint;
+                        if (rrInterval < Constant.MAXIMUM_RR_INTERVAL && rrInterval > Constant.MINIMUM_RR_INTERVAL) {
+                            rrSummation += rrInterval;
+                            totalRRIntervals++;
+                        }
+                        prevQPoint = currentQPoint;
+                    } else {
+                        prevQPoint = qPoint;
                     }
 
                     // Skip ahead to avoid overlapping detection
-                    i = jPoint + Constant.MINFLATV;
+                    i = jPoint + (Constant.MAXIMUM_QRS_WIDTH / 2);
                 }
             }
         }
+
+        // Second pass - refine QRS marking similar to OLD method
+        if (count > 0) {
+            averageQpointAt = ((averageQpointAt / count) + 1) + 3;
+            averageJpointAt = (averageJpointAt / count + 1) + 3;
+
+            float[] qrsPoints = new float[50];
+            int totalQRSComplexes = 0;
+
+            // Collect all QRS points
+            for (int i = 0; i < size; i++) {
+                if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
+                    qrsPoints[totalQRSComplexes] = (float) i;
+                    totalQRSComplexes++;
+                }
+            }
+
+            // Refine QRS marking
+            totalQRSComplexes = 0;
+            for (int i = 0; i < size; i++) {
+                if (msAnaPoints[i] == Constant.MAXIMUM_POINT) {
+                    boolean validQRS = false;
+
+                    if (totalQRSComplexes != 0) {
+                        if ((qrsPoints[totalQRSComplexes] - qrsPoints[totalQRSComplexes - 1]) > Constant.MINIMUM_RR_INTERVAL) {
+                            validQRS = true;
+                        }
+                    } else {
+                        validQRS = true;
+                    }
+
+                    if (validQRS && (i - averageQpointAt) >= 0 && (i + averageJpointAt) < size && totalQRSComplex < Constant.MAX_QRS_COUNT) {
+                        msAnaPoints[i - averageQpointAt] = Constant.POINT_Q;
+                        msAnaPoints[i + averageJpointAt] = Constant.POINT_J;
+                        totalQRSComplex++;
+                    } else {
+                        msAnaPoints[i] = 0d;
+                    }
+                    totalQRSComplexes++;
+                }
+            }
+        }
+
+        stats.totalQRS = totalQRSComplex;
+        stats.pvcCount = pvcCount;
+        stats.totalRRIntervals = totalRRIntervals;
+        stats.rrSummation = rrSummation;
 
         return stats;
     }
 
     private int findQPoint(EcgsLeadData[] diff, int rIndex, int minFlatV) {
-        for (int i = rIndex; i >= Math.max(0, rIndex - Constant.MAXIMUM_QRS_WIDTH); i--) {
-            if (isFlat(diff, i, minFlatV)) {
-                return i;
+        int endPoint = rIndex - Constant.MAXIMUM_QRS_WIDTH;
+        if (endPoint < Constant.MINFLATH) {
+            endPoint = Constant.MINFLATH;
+        }
+
+        for (int j = rIndex; j > endPoint; j--) {
+            boolean isFlat = true;
+            for (int k = 0; k < Constant.MINFLATH && (j - k) >= 0; k++) {
+                int value = Math.abs(diff[j - k].getL1());
+                if (value >= minFlatV) {
+                    isFlat = false;
+                    break;
+                }
+            }
+            if (isFlat) {
+                return j;
             }
         }
         return -1;
     }
 
     private int findJPoint(EcgsLeadData[] diff, int rIndex, int size, int minFlatV) {
-        for (int i = rIndex; i < Math.min(size, rIndex + Constant.MAXIMUM_QRS_WIDTH); i++) {
-            if (isFlat(diff, i, minFlatV)) {
-                return i;
-            }
+        int endPoint = rIndex + Constant.MAXIMUM_QRS_WIDTH;
+        if (endPoint > (size - Constant.MINFLATH)) {
+            endPoint = size - Constant.MINFLATH;
         }
-        return size - 1;
-    }
 
-    private boolean isFlat(EcgsLeadData[] diff, int index, int minFlatV) {
-        // Check small window around index is "flat"
-        for (int k = 0; k < minFlatV && index + k < diff.length; k++) {
-            if (diff[index + k].getL1() > minFlatV) {
-                return false;
+        for (int j = rIndex; j < endPoint; j++) {
+            boolean isFlat = true;
+            for (int k = 0; k < Constant.MINFLATH && (j + k) < size; k++) {
+                int value = Math.abs(diff[j + k].getL1());
+                if (value >= minFlatV) {
+                    isFlat = false;
+                    break;
+                }
+            }
+            if (isFlat) {
+                return j;
             }
         }
-        return true;
+        return -1;
     }
 
 
@@ -373,10 +466,20 @@ public class QRS {
         double[] msAnaPoints = qrsResultData.msAnaPoints;
         Interpretation1 obj = new Interpretation1();
         obj.initializeAnalysis();
-        obj.fillInputData(msAnalysisArray, msAnaPoints,0);
+        obj.fillInputData(msAnalysisArray, msAnaPoints, 0);
         return obj.analyse(qrsResultData.heartRate);
     }
 }
 
+class QrsDetectionStats {
+    int totalQRS;
+    int pvcCount;
+    int totalRRIntervals;
+    int rrSummation;
+}
 
+class HeartRateResult {
+    float heartRate;
+    float rrInterval;
+}
 
