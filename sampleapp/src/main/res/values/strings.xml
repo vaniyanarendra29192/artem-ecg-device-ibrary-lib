@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Artem Library</string>
+    <string name="_30_hr">30 HR</string>
+    <string name="_60_hr">60 HR</string>
+    <string name="_120_hr">120 HR</string>
+    <string name="old_algoritham">OLD Algoritham</string>
+    <string name="new_algoritham">NEW Algoritham</string>
+    <string name="artem_device_library">Artem Device Library</string>
 </resources>

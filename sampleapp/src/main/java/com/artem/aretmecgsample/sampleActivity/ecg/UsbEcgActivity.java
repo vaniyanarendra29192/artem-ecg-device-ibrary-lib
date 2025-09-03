@@ -21,7 +21,7 @@ import com.artem.artemecgdevice.helper.ecg.ArtemUsbDeviceUpdates;
 import com.artem.artemecgdevice.helper.ecg.GraphHelper;
 import com.artem.artemecgdevice.helper.enumeration.ArtemUsbDeviceStatus;
 import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
+import com.artem.artemecgdevice.helper.interpretation_optimized.InterpretationResult;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;

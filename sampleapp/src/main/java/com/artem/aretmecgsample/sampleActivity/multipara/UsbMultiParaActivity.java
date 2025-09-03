@@ -1,9 +1,7 @@
 package com.artem.aretmecgsample.sampleActivity.multipara;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -12,12 +10,9 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 
-import com.artem.aretmecgsample.FileStorageHelper;
 import com.artem.aretmecgsample.R;
 import com.artem.artemecgdevice.ArtemDeviceHelper;
 import com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates;
@@ -29,7 +24,7 @@ import com.artem.artemecgdevice.helper.enumeration.ConnectionStatus;
 import com.artem.artemecgdevice.helper.enumeration.DeviceType;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaAcknowledgement;
 import com.artem.artemecgdevice.helper.enumeration.MultiParaCommand;
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
+import com.artem.artemecgdevice.helper.interpretation_optimized.InterpretationResult;
 import com.artem.artemecgdevice.helper.visualiser.ArtemECGVisualiser;
 import com.artem.artemecgdevice.helper.visualiser.ArtemVisualiserUpdates;
 import com.artem.artemecgdevice.helper.visualiser.ViewTypeVisualiser;
@@ -39,10 +34,6 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.text.DecimalFormat;
 
 public class UsbMultiParaActivity extends AppCompatActivity implements ArtemEcgUpdates, ArtemUsbDeviceUpdates, ArtemVisualiserUpdates, ArtemMultiParaUpdates {

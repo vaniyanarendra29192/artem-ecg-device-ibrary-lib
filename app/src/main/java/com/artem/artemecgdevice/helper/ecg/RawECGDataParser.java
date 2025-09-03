@@ -52,6 +52,18 @@ public class RawECGDataParser {
         return new ArrayList<>();
     }
 
+    public ArtemEcgDeviceSample _usbEcgRawDataToSamplesString(String rawEcgBytes) {
+        ArtemEcgDeviceSample artemEcgDeviceSample = null;
+            LinkedList<String> sampleList = new LinkedList<>(Arrays.asList(rawEcgBytes.split("@")));
+            for (int index = 0; index < sampleList.size(); index++) {
+                int[] sample = _stringToIntArray(sampleList.get(index));
+                if (sample.length == 8) {
+                    artemEcgDeviceSample = new ArtemEcgDeviceSample(sample);
+                }
+            }
+        return artemEcgDeviceSample;
+    }
+
     /**
      * Description : Bluetooth Communication Mode
      * ECG Raw data To Sample

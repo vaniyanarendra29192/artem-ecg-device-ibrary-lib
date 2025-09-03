@@ -1,4 +1,4 @@
-package com.artem.artemecgdevice.helper.interpretation;
+package com.artem.artemecgdevice.helper.interpretation_optimized;
 public class  AnalysisObjectConstant {
 public static final int TOTAL_LEADS=12;
 public static final int POINT_Q = 1;

@@ -1,4 +1,4 @@
-package com.artem.artemecgdevice.helper.interpretation;
+package com.artem.artemecgdevice.helper.interpretation_optimized;
 
 public class FindQRSResultData {
     double[] msAnaPoints;

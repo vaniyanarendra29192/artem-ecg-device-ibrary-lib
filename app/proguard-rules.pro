@@ -56,7 +56,7 @@ public *;
 
 -keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.ArtemEcgUpdates{
 public *;
-}-keepclasseswithmembers class com.artem.artemecgdevice.helper.interpretation.InterpretationResult{
+}-keepclasseswithmembers class com.artem.artemecgdevice.helper.interpretation_optimized.InterpretationResult{
 public *;
 }-keepclasseswithmembers class com.artem.artemecgdevice.helper.ecg.GraphHelper{
 public *;

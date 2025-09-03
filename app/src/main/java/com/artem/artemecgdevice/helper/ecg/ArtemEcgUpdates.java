@@ -1,6 +1,6 @@
 package com.artem.artemecgdevice.helper.ecg;
 
-import com.artem.artemecgdevice.helper.interpretation.InterpretationResult;
+import com.artem.artemecgdevice.helper.interpretation_optimized.InterpretationResult;
 
 public interface ArtemEcgUpdates {
 
