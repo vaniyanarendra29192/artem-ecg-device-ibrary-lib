@@ -418,42 +418,42 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
 
             switch (heartRate) {
                 case HEART_RATE_30:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_30.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_30.txt";
                     break;
 
                 case HEART_RATE_45:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_45.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_45.txt";
                     break;
                 case HEART_RATE_60:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_60.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_60.txt";
                     break;
 
                 case HEART_RATE_75:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_75.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_75.txt";
                     break;
 
                 case HEART_RATE_90:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_90.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_90.txt";
                     break;
 
                 case HEART_RATE_105:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_105.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_105.txt";
                     break;
 
                 case HEART_RATE_120:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_120.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_120.txt";
                     break;
 
                 case HEART_RATE_135:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_135.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_135.txt";
                     break;
 
                 case HEART_RATE_150:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_150.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_150.txt";
                     break;
 
                 case HEART_RATE_180:
-                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_180.txt";
+                    fileName = "SIMMULATOR/CARDIOSIM_II_ECG/Heart_Rate_180.txt";
                     break;
                 default:
                     fileName = "";
