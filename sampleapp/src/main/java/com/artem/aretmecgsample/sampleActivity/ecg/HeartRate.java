@@ -1,3 +1,3 @@
 package com.artem.aretmecgsample.sampleActivity.ecg;
 
-public enum HeartRate {HEART_RATE_30, HEART_RATE_60, HEART_RATE_120}
+public enum HeartRate {HEART_RATE_30, HEART_RATE_45, HEART_RATE_60, HEART_RATE_75, HEART_RATE_90, HEART_RATE_105, HEART_RATE_120, HEART_RATE_135, HEART_RATE_150, HEART_RATE_180}

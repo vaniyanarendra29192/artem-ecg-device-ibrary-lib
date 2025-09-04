@@ -72,12 +72,54 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
                 if (isChecked) {
                     heartRate = HeartRate.HEART_RATE_30;
                     binding.rb30Hr.setChecked(true);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
                     binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
                 } else {
                     binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
                     binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+        binding.rb45Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_45;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(true);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
                 }
             }
         });
@@ -87,12 +129,113 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
                 if (isChecked) {
                     heartRate = HeartRate.HEART_RATE_60;
                     binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(true);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
                     binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+
                 } else {
                     binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
                     binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+        binding.rb75Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_75;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(true);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+        binding.rb90Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_90;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(true);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+        binding.rb105Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_105;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(true);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
                 }
             }
         });
@@ -102,15 +245,116 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
                 if (isChecked) {
                     heartRate = HeartRate.HEART_RATE_120;
                     binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
                     binding.rb120Hr.setChecked(true);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
                 } else {
                     binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
                     binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
                     binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
                 }
             }
         });
+        binding.rb135Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_135;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(true);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+        binding.rb150Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_150;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(true);
+                    binding.rb180Hr.setChecked(false);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+        binding.rb180Hr.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
+                if (isChecked) {
+                    heartRate = HeartRate.HEART_RATE_180;
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb105Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(true);
+                } else {
+                    binding.rb30Hr.setChecked(false);
+                    binding.rb45Hr.setChecked(false);
+                    binding.rb60Hr.setChecked(false);
+                    binding.rb75Hr.setChecked(false);
+                    binding.rb90Hr.setChecked(false);
+                    binding.rb120Hr.setChecked(false);
+                    binding.rb135Hr.setChecked(false);
+                    binding.rb150Hr.setChecked(false);
+                    binding.rb180Hr.setChecked(false);
+                }
+            }
+        });
+
+
         binding.btnEcgUsb.setOnClickListener(view -> {
             Intent in = new Intent(DeviceSelectionActivity.this, UsbEcgActivity.class);
             startActivity(in);
@@ -171,15 +415,45 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
     private void readRawEcgDataFromFile(HeartRate heartRate, AlgoType algoType) {
         try {
             String fileName = "";
+
             switch (heartRate) {
                 case HEART_RATE_30:
-                    fileName = "hr_30.txt";
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_30.txt";
+                    break;
+
+                case HEART_RATE_45:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_45.txt";
                     break;
                 case HEART_RATE_60:
-                    fileName = "hr_60.txt";
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_60.txt";
                     break;
+
+                case HEART_RATE_75:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_75.txt";
+                    break;
+
+                case HEART_RATE_90:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_90.txt";
+                    break;
+
+                case HEART_RATE_105:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_105.txt";
+                    break;
+
                 case HEART_RATE_120:
-                    fileName = "hr_120.txt";
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_120.txt";
+                    break;
+
+                case HEART_RATE_135:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_135.txt";
+                    break;
+
+                case HEART_RATE_150:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_150.txt";
+                    break;
+
+                case HEART_RATE_180:
+                    fileName = "CARDIOSIM_II_ECG_SIMULATOR/Heart_Rate_180.txt";
                     break;
                 default:
                     fileName = "";
@@ -205,15 +479,13 @@ public class DeviceSelectionActivity extends AppCompatActivity implements Blueto
             for (int i = 0; i < _rawEcgSamples.size(); i++) {
                 System.out.println("Sample " + i + " : " + _rawEcgSamples.get(i));
 
-                if (counter == 5000)
-                    break;
+                if (counter == 5000) break;
                 double[] filteredSample = _filterHelper.getEcgFilteredSamples(_rawEcgSamples.get(i), false);
                 _efWithoutScaleList.add(filteredSample);
                 counter++;
             }
-            if (algoType == AlgoType.Standard)
-                _calculateHrMeasurementsByStandardCode();
-            else if(algoType == AlgoType.Optimized) {
+            if (algoType == AlgoType.Standard) _calculateHrMeasurementsByStandardCode();
+            else if (algoType == AlgoType.Optimized) {
                 _calculateHrMeasurementsByOptimizedCode();
             }
 

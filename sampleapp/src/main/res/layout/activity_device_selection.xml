@@ -66,7 +66,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="vertical">
 
                         <RadioGroup
                             android:id="@+id/radioGroup"
@@ -77,10 +77,17 @@
 
                             <RadioButton
                                 android:id="@+id/rb30Hr"
-                                android:checked="true"
+                                android:checked="false"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/_30_hr" />
+
+                            <RadioButton
+                                android:id="@+id/rb45Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="45 HR" />
 
                             <RadioButton
                                 android:id="@+id/rb60Hr"
@@ -90,11 +97,61 @@
                                 android:text="@string/_60_hr" />
 
                             <RadioButton
+                                android:id="@+id/rb75Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="75 HR" />
+
+                            <RadioButton
+                                android:id="@+id/rb90Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="90 HR" />
+
+
+                        </RadioGroup>
+
+                        <RadioGroup
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <RadioButton
+                                android:id="@+id/rb105Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="105 HR" />
+
+
+                            <RadioButton
                                 android:id="@+id/rb120Hr"
                                 android:checked="false"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/_120_hr" />
+
+                            <RadioButton
+                                android:id="@+id/rb135Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="135 HR" />
+
+                            <RadioButton
+                                android:id="@+id/rb150Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="150 HR" />
+
+                            <RadioButton
+                                android:id="@+id/rb180Hr"
+                                android:checked="false"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="180 HR" />
                         </RadioGroup>
 
                     </LinearLayout>
