@@ -1,0 +1,27 @@
+[INFO] 2025-09-05 10:35:15.680 Starting ECG data reading process...
+[INFO] 2025-09-05 10:35:15.688 Successfully read file: ecg_raw_data.txt (340135 bytes)
+[INFO] 2025-09-05 10:35:15.710 Parsed 5001 ECG samples from the file
+[INFO] 2025-09-05 10:35:15.710 === ECG Sample Analysis ===
+[INFO] 2025-09-05 10:35:15.730 Building ECG lead data from filtered samples...
+
+=== Starting QRS Analysis ===
+Processing 5000 ECG lead samples...
+ORS Log : rs_qs_wave_detection_auto
+ORS Log : TotalPosQRS = 521 PosQRSCount = 3
+ORS Log : TotalNegQRS = 450 NegQRSCount = 3
+ORS Log : Equal count, RS wins
+QRS Info: msHeartRate= 182.72328 iTotal_QRS_Complexes = 27 msTotalPVC= 0.0 iTotal_RR_Intervals= 26 msRRIntervalmsRRInterval= 78.80769
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+[DEBUG Log :: ] hrat:-184.11967779056386
+QRS analysis completed successfully. [{"uom":"bpm","name":"HR","value":"182"},{"uom":"ms","name":"PR","value":"0.0"},{"uom":"ms","name":"ST","value":"1.55"},{"uom":"ms","name":"R-R","value":"329.17"},{"uom":"ms","name":"QT","value":"0.0"},{"uom":"ms","name":"QTc","value":"0.0"},{"uom":"ms","name":"QRs","value":"116.67"},{"uom":"deg","name":"P","value":"0.0"},{"uom":"deg","name":"QRS","value":"49.84"},{"uom":"deg","name":"T","value":"0.0"}]
+[INFO] 2025-09-05 10:35:15.763 ECG data processing completed successfully
